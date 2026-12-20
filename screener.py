@@ -1,0 +1,367 @@
+"""
+매일 장 마감 후 S&P500 / 나스닥100 / 러셀2000 종목을 스캔해
+'추세 눌림목' 셋업 후보를 docs/data.json 으로 저장하는 스크리너.
+
+규칙 출처(공개 방법론을 규칙화):
+  - 추세 템플릿 / 거래량·변동성 수축: Mark Minervini (Trend Template, VCP)
+  - 돌파 거래량, 7~8% 손절 상한, 실적 직전 회피: William O'Neil (CAN SLIM)
+  - 10/21 EMA 눌림목, 전일 고가 돌파 진입: Qullamaggie, Linda Raschke
+투자 권유가 아니라 '규칙에 맞는 후보'를 뽑는 도구입니다.
+"""
+from __future__ import annotations
+
+import io
+import json
+import math
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+OUT_DIR = ROOT / "docs"
+HIST_DIR = ROOT / "history"
+TICKER_DIR = ROOT / "tickers"
+
+# ───────────────────────── 설정값 (여기만 바꿔도 됩니다) ─────────────────────────
+CFG = {
+    # 유동성
+    "min_price": 10.0,
+    "min_dollar_vol": 20_000_000,     # 50일 평균 거래대금
+    # 눌림목
+    "pullback_days_min": 3,
+    "pullback_days_max": 10,
+    "pullback_max_depth": 0.15,       # 고점 대비 최대 15%
+    "prior_runup_min": 0.15,          # 고점 직전 30일 상승폭 15% 이상
+    # 거래량 수축
+    "dryup_ratio": 0.60,              # 눌림 구간 거래량 / 50일 평균
+    # 가격 규칙
+    "max_risk": 0.08,                 # 진입~손절 최대 8%
+    "min_r": 2.5,                     # 최소 손익비
+    "target_mode": "measured",        # "measured"(구조적 목표) 또는 "fixed"
+    "fixed_r": 3.0,
+    # 실적
+    "earnings_block_days": 14,        # 달력일 기준(≈10거래일) 이내면 제외
+    # 기타
+    "min_rs_rank": 70,
+    "min_score": 50,
+    "max_results": 30,
+}
+# ─────────────────────────────────────────────────────────────────────────────
+
+UA = {"User-Agent": "Mozilla/5.0 (setup-screener)"}
+
+
+# ============================== 1. 종목 리스트 ==============================
+def _read_html(url: str) -> list[pd.DataFrame]:
+    import requests
+    r = requests.get(url, headers=UA, timeout=30)
+    r.raise_for_status()
+    return pd.read_html(io.StringIO(r.text))
+
+
+def get_universe() -> pd.DataFrame:
+    """ticker, name, sector, index 컬럼의 DataFrame. 실패 시 tickers/*.csv 로 대체."""
+    frames = []
+
+    # S&P 500
+    try:
+        t = _read_html("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies")[0]
+        frames.append(pd.DataFrame({
+            "ticker": t["Symbol"], "name": t["Security"],
+            "sector": t["GICS Sector"], "index": "S&P500"}))
+    except Exception as e:
+        print("[warn] S&P500 목록 실패:", e)
+
+    # Nasdaq 100
+    try:
+        for t in _read_html("https://en.wikipedia.org/wiki/Nasdaq-100"):
+            cols = {c.lower(): c for c in t.columns.astype(str)}
+            if "ticker" in cols and ("company" in cols or "security" in cols):
+                sec = next((cols[c] for c in cols if "sector" in c), None)
+                frames.append(pd.DataFrame({
+                    "ticker": t[cols["ticker"]],
+                    "name": t[cols.get("company", cols.get("security"))],
+                    "sector": t[sec] if sec else "",
+                    "index": "NDX100"}))
+                break
+    except Exception as e:
+        print("[warn] 나스닥100 목록 실패:", e)
+
+    # Russell 2000 (iShares IWM 보유종목 CSV)
+    try:
+        import requests
+        url = ("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/"
+               "1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund")
+        txt = requests.get(url, headers=UA, timeout=30).text
+        start = txt.find("Ticker,")
+        t = pd.read_csv(io.StringIO(txt[start:]), on_bad_lines="skip")
+        t = t[t["Asset Class"] == "Equity"]
+        frames.append(pd.DataFrame({
+            "ticker": t["Ticker"], "name": t["Name"].str.title(),
+            "sector": t["Sector"], "index": "R2000"}))
+    except Exception as e:
+        print("[warn] 러셀2000 목록 실패:", e)
+
+    # 수동 목록(선택): tickers/*.csv  (ticker,name,sector,index)
+    for f in TICKER_DIR.glob("*.csv"):
+        try:
+            frames.append(pd.read_csv(f))
+        except Exception as e:
+            print(f"[warn] {f.name} 읽기 실패:", e)
+
+    if not frames:
+        sys.exit("종목 목록을 하나도 가져오지 못했습니다.")
+
+    u = pd.concat(frames, ignore_index=True).dropna(subset=["ticker"])
+    u["ticker"] = (u["ticker"].astype(str).str.strip().str.upper()
+                   .str.replace(".", "-", regex=False))
+    u = u[u["ticker"].str.match(r"^[A-Z][A-Z\-]{0,6}$")]
+    # 여러 지수에 속한 종목은 하나로 합치고 지수명은 이어붙임
+    u = (u.groupby("ticker", as_index=False)
+           .agg({"name": "first", "sector": "first",
+                 "index": lambda s: "·".join(sorted(set(s)))}))
+    return u
+
+
+# ============================== 2. 가격 데이터 ==============================
+def download_prices(tickers: list[str], chunk: int = 150) -> dict[str, pd.DataFrame]:
+    import yfinance as yf
+    out: dict[str, pd.DataFrame] = {}
+    for i in range(0, len(tickers), chunk):
+        part = tickers[i:i + chunk]
+        for attempt in range(3):
+            try:
+                df = yf.download(part, period="2y", interval="1d", auto_adjust=True,
+                                 group_by="ticker", threads=True, progress=False)
+                break
+            except Exception as e:
+                print(f"[warn] 다운로드 재시도 {attempt + 1}:", e)
+                time.sleep(10)
+        else:
+            continue
+        for t in part:
+            try:
+                d = df[t] if len(part) > 1 else df
+                d = d.dropna(how="all")
+                if len(d) >= 260:
+                    out[t] = d[["Open", "High", "Low", "Close", "Volume"]].copy()
+            except KeyError:
+                pass
+        print(f"  {min(i + chunk, len(tickers))}/{len(tickers)} 다운로드")
+        time.sleep(2)
+    return out
+
+
+# ============================== 3. 지표 계산 ==============================
+def rs_raw(close: pd.Series) -> float:
+    """IBD식 가중 수익률: 최근 3개월에 가중치 2배."""
+    c = close.values
+    if len(c) < 253:
+        return np.nan
+    r = lambda n: c[-1] / c[-1 - n] - 1
+    return 0.4 * r(63) + 0.2 * r(126) + 0.2 * r(189) + 0.2 * r(252)
+
+
+def atr(d: pd.DataFrame, n: int = 14) -> pd.Series:
+    pc = d["Close"].shift()
+    tr = pd.concat([d["High"] - d["Low"], (d["High"] - pc).abs(),
+                    (d["Low"] - pc).abs()], axis=1).max(axis=1)
+    return tr.rolling(n).mean()
+
+
+def clamp(x, lo=0.0, hi=1.0):
+    return max(lo, min(hi, x))
+
+
+def analyze(d: pd.DataFrame, rs_rank: float) -> dict | None:
+    """한 종목 분석. 셋업이 아니면 None."""
+    c, h, l, v = d["Close"], d["High"], d["Low"], d["Volume"]
+    close = float(c.iloc[-1])
+
+    sma50, sma150, sma200 = (c.rolling(n).mean() for n in (50, 150, 200))
+    ema10, ema21 = c.ewm(span=10).mean(), c.ewm(span=21).mean()
+    a = atr(d)
+    vol50 = v.rolling(50).mean()
+    hi52, lo52 = h.iloc[-252:].max(), l.iloc[-252:].min()
+    A = float(a.iloc[-1])
+    if not A or math.isnan(A):
+        return None
+
+    # ── 유동성 ──
+    if close < CFG["min_price"] or close * vol50.iloc[-1] < CFG["min_dollar_vol"]:
+        return None
+
+    # ── 1) 미너비니 추세 템플릿 8개 조건 ──
+    s50, s150, s200 = sma50.iloc[-1], sma150.iloc[-1], sma200.iloc[-1]
+    tt = [
+        close > s150 and close > s200,
+        s150 > s200,
+        s200 > sma200.iloc[-22],                 # 200일선 1개월 이상 상승
+        s50 > s150 > s200,
+        close > s50 * 0.97,                      # 눌림 중이므로 50일선 3% 여유
+        close >= lo52 * 1.30,
+        close >= hi52 * 0.75,
+        rs_rank >= CFG["min_rs_rank"],
+    ]
+    # 핵심 조건(장기 추세·정배열·고점 근처)은 반드시 충족
+    if not (tt[0] and tt[1] and tt[3] and tt[6]):
+        return None
+    trend_cnt = sum(tt)
+
+    # ── 2) 눌림목 ──
+    win = h.iloc[-(CFG["pullback_days_max"] + 1):]
+    swing_hi = float(win.max())
+    hi_pos = len(h) - len(win) + int(np.argmax(win.values))
+    days = len(h) - 1 - hi_pos
+    if not (CFG["pullback_days_min"] <= days <= CFG["pullback_days_max"]):
+        return None
+    depth = (swing_hi - close) / swing_hi
+    if depth > CFG["pullback_max_depth"] or depth < 0.02:
+        return None
+    base_lo = float(l.iloc[max(0, hi_pos - 30):hi_pos + 1].min())
+    runup = swing_hi / base_lo - 1
+    if runup < CFG["prior_runup_min"]:
+        return None
+    pb_low = float(l.iloc[hi_pos + 1:].min())
+    # 10/21 EMA 근처까지 내려왔는지 (ATR 단위 거리)
+    dist = min(abs(pb_low - ema10.iloc[-1]), abs(pb_low - ema21.iloc[-1])) / A
+    if close < ema21.iloc[-1] - 1.0 * A:      # 21EMA를 크게 이탈하면 탈락
+        return None
+
+    # ── 3) 거래량 수축 ──
+    pb_vol = float(v.iloc[hi_pos + 1:].mean())
+    dry = pb_vol / float(vol50.iloc[-1])
+
+    # ── 4) 변동성 수축 ──
+    atr_contract = A / float(a.iloc[-30]) if a.iloc[-30] else 1
+    tight = float((h.iloc[-3:].max() - l.iloc[-3:].min()) / close)
+
+    # ── 가격 계산 ──
+    entry = float(h.iloc[-1]) * 1.001                 # 오늘 고가 돌파 시 매수
+    stop = pb_low - 0.1 * A                           # 눌림 저점 바로 아래
+    risk = (entry - stop) / entry
+    if risk <= 0 or risk > CFG["max_risk"]:
+        return None
+    if CFG["target_mode"] == "fixed":
+        target = entry + CFG["fixed_r"] * (entry - stop)
+    else:                                             # 측정 이동: 고점 + (고점-눌림저점)
+        target = swing_hi + (swing_hi - pb_low)
+    r_mult = (target - entry) / (entry - stop)
+    if r_mult < CFG["min_r"]:
+        return None
+
+    # ── 점수 (100점) ──
+    sc_trend = 25 * trend_cnt / 8
+    sc_rs = 25 * clamp(rs_rank / 100)
+    # 깊이 5~10%가 최적, EMA에 가까울수록 가산
+    depth_q = 1 - clamp(abs(depth - 0.075) / 0.075)
+    sc_pb = 20 * (0.6 * depth_q + 0.4 * (1 - clamp(dist / 1.5)))
+    sc_vol = 15 * clamp((1.0 - dry) / (1.0 - 0.4))    # 0.4 이하 만점, 1.0 이상 0점
+    sc_volat = 15 * (0.5 * clamp((1.2 - atr_contract) / 0.5)
+                     + 0.5 * clamp((0.08 - tight) / 0.06))
+    score = sc_trend + sc_rs + sc_pb + sc_vol + sc_volat
+
+    tags = ["추세 눌림목"]
+    if dry <= CFG["dryup_ratio"]:
+        tags.append("거래량 수축")
+    if tight <= 0.03:
+        tags.append("타이트")
+    if trend_cnt == 8:
+        tags.append("추세 템플릿")
+
+    return {
+        "price": round(close, 2),
+        "entry": round(entry, 2), "target": round(target, 2), "stop": round(stop, 2),
+        "r": round(r_mult, 2), "risk_pct": round(risk * 100, 1),
+        "score": round(score, 1),
+        "breakdown": {"추세": round(sc_trend, 1), "상대강도": round(sc_rs, 1),
+                      "눌림": round(sc_pb, 1), "거래량": round(sc_vol, 1),
+                      "변동성": round(sc_volat, 1)},
+        "rs_rank": int(round(rs_rank)),
+        "pullback_days": int(days), "depth_pct": round(depth * 100, 1),
+        "dryup": round(dry, 2),
+        "breakout_vol": int(vol50.iloc[-1] * 1.4),     # 진입일 필요 거래량(50일 평균 +40%)
+        "tags": tags,
+    }
+
+
+# ============================== 4. 실적 발표일 ==============================
+def next_earnings(ticker: str):
+    import yfinance as yf
+    try:
+        cal = yf.Ticker(ticker).calendar
+        dates = cal.get("Earnings Date") if isinstance(cal, dict) else None
+        if dates:
+            ds = [pd.Timestamp(x).date() for x in dates]
+            today = datetime.now(timezone.utc).date()
+            fut = [x for x in ds if x >= today]
+            return min(fut) if fut else None
+    except Exception:
+        pass
+    return None
+
+
+# ============================== 5. 실행 ==============================
+def run():
+    t0 = time.time()
+    uni = get_universe()
+    print(f"유니버스 {len(uni)}종목")
+    prices = download_prices(uni["ticker"].tolist())
+    print(f"가격 데이터 {len(prices)}종목")
+
+    rs = pd.Series({t: rs_raw(d["Close"]) for t, d in prices.items()}).dropna()
+    rs_rank = rs.rank(pct=True) * 99
+
+    meta = uni.set_index("ticker")
+    rows = []
+    for t, d in prices.items():
+        if t not in rs_rank:
+            continue
+        try:
+            res = analyze(d, float(rs_rank[t]))
+        except Exception as e:
+            print(f"[warn] {t}:", e)
+            continue
+        if res and res["score"] >= CFG["min_score"]:
+            m = meta.loc[t]
+            res.update({"ticker": t, "name": str(m["name"]),
+                        "sector": str(m["sector"] or ""), "index": m["index"]})
+            rows.append(res)
+
+    rows.sort(key=lambda x: x["score"], reverse=True)
+
+    # 실적 발표일 확인 (후보만)
+    today = datetime.now(timezone.utc).date()
+    final = []
+    for r in rows:
+        ed = next_earnings(r["ticker"])
+        r["earnings"] = ed.isoformat() if ed else None
+        if ed and (ed - today).days <= CFG["earnings_block_days"]:
+            continue
+        final.append(r)
+        if len(final) >= CFG["max_results"]:
+            break
+
+    last_bar = max(d.index[-1] for d in prices.values())
+    payload = {
+        "as_of": pd.Timestamp(last_bar).strftime("%Y-%m-%d"),
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "universe": len(prices),
+        "count": len(final),
+        "rules": CFG,
+        "items": final,
+    }
+    OUT_DIR.mkdir(exist_ok=True)
+    HIST_DIR.mkdir(exist_ok=True)
+    txt = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
+    (OUT_DIR / "data.json").write_text(txt, encoding="utf-8")
+    (HIST_DIR / f"{payload['as_of']}.json").write_text(txt, encoding="utf-8")
+    print(f"완료: {len(final)}개 후보, {time.time() - t0:.0f}초")
+
+
+if __name__ == "__main__":
+    run()

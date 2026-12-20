@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1efe9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="셋업">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>오늘의 셋업</title>
+<style>
+  :root{
+    --bg:#f1efe9; --card:#fdfcf7; --ink:#1b1b1a; --sub:#6b6a66; --line:#dcd9d0;
+    --entry:#9a6a12; --entry-bg:#f1ebe2; --tgt:#137a45; --tgt-bg:#e3ece6;
+    --stop:#b3231f; --stop-bg:#f6e6e2; --chip-red:#f3e1dd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+  header h1{font-size:22px;margin:6px 0 2px}
+  header .meta{color:var(--sub);font-size:13px}
+  .bar{display:flex;gap:8px;margin:14px 0 6px;align-items:center}
+  .seg{display:flex;background:#e6e3db;border-radius:999px;padding:3px}
+  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub)}
+  .seg button.on{background:var(--card);color:var(--ink);font-weight:600}
+  select{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 8px;font-size:13px}
+  .head{display:flex;justify-content:space-between;color:var(--sub);font-weight:700;margin:12px 4px 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px 14px;margin-bottom:12px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .tk{font-size:28px;font-weight:800;letter-spacing:-.5px}
+  .nm{color:var(--sub);font-size:15px;margin-top:2px}
+  .score{font-family:ui-monospace,Menlo,monospace;font-size:24px;color:#555}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .tag{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--entry);font-weight:600}
+  .tag.red{background:var(--chip-red);border-color:transparent;color:var(--stop)}
+  .tag.grn{background:var(--tgt-bg);border-color:transparent;color:var(--tgt)}
+  .px{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .px div{border-radius:14px;padding:10px 10px 12px}
+  .px small{display:block;color:var(--sub);font-size:12px;margin-bottom:4px}
+  .px b{font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:600}
+  .e{background:var(--entry-bg)} .e b{color:var(--entry)}
+  .t{background:var(--tgt-bg)} .t b{color:var(--tgt)}
+  .s{background:var(--stop-bg)} .s b{color:var(--stop)}
+  .rr{color:var(--sub);font-size:14px;margin:12px 2px}
+  .foot{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .pill.warn{border-color:var(--stop);color:var(--stop)}
+  .sec{color:var(--sub);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adopt{border:1px solid #bbb;background:none;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700}
+  .adopt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  details{margin-top:10px;font-size:13px;color:var(--sub)}
+  details summary{cursor:pointer}
+  .bd{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:8px}
+  .bd i{display:block;height:6px;border-radius:3px;background:#d9d4c7}
+  .bd i span{display:block;height:100%;border-radius:3px;background:var(--entry)}
+  .kv{margin-top:8px;line-height:1.7}
+  .empty{text-align:center;color:var(--sub);padding:40px 10px}
+  .note{color:var(--sub);font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>오늘의 셋업</h1>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </header>
+
+  <div class="bar">
+    <div class="seg">
+      <button id="tabAll" class="on">후보</button>
+      <button id="tabMine">채택</button>
+    </div>
+    <select id="sort">
+      <option value="score">점수순</option>
+      <option value="r">손익비순</option>
+      <option value="risk_pct">리스크 낮은순</option>
+    </select>
+  </div>
+
+  <div class="head"><span>종목</span><span id="cnt"></span></div>
+  <div id="list"></div>
+
+  <p class="note">규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>
+  진입가는 마지막 거래일 고가 돌파 기준이고, 진입일 거래량이 50일 평균보다 40% 이상 많을 때를 확인 조건으로 봅니다.</p>
+</div>
+
+<script>
+const KEY = "adopted_v1";
+let data = null, tab = "all";
+const $ = s => document.querySelector(s);
+const fmt = n => Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch {} };
+
+function earnBadge(d){
+  if(!d) return "";
+  const days = Math.round((new Date(d) - new Date()) / 864e5);
+  const [, m, dd] = d.split("-");
+  return `<span class="pill ${days <= 21 ? "warn" : ""}">실적 ${+m}/${+dd}</span>`;
+}
+
+function card(it, adopted){
+  const on = !!adopted[it.ticker];
+  const tags = it.tags.map(t => {
+    const cls = t === "거래량 수축" ? "red" : (t === "추세 템플릿" ? "grn" : "");
+    return `<span class="tag ${cls}">${t}</span>`;
+  }).join("");
+  const max = {"추세":25,"상대강도":25,"눌림":20,"거래량":15,"변동성":15};
+  const bd = Object.entries(it.breakdown || {}).map(([k,v]) =>
+    `<span>${k}</span><i><span style="width:${v/max[k]*100}%"></span></i><span>${v}/${max[k]}</span>`).join("");
+  const since = on ? `<div class="kv">채택일 ${adopted[it.ticker].date} · 당시 진입가 ${fmt(adopted[it.ticker].entry)}</div>` : "";
+  return `<div class="card">
+    <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
+      <div class="score">${it.score.toFixed(1)}</div></div>
+    <div class="tags">${tags}</div>
+    <div class="px">
+      <div class="e"><small>진입가</small><b>${fmt(it.entry)}</b></div>
+      <div class="t"><small>목표가</small><b>${fmt(it.target)}</b></div>
+      <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
+    </div>
+    <div class="rr">${it.r.toFixed(2)}R · 리스크 ${it.risk_pct}%</div>
+    <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
+      <button class="adopt ${on ? "on" : ""}" data-t="${it.ticker}">${on ? "채택됨" : "채택"}</button></div>
+    <details><summary>점수 상세</summary>
+      <div class="bd">${bd}</div>
+      <div class="kv">종가 ${fmt(it.price)} · RS ${it.rs_rank} · 눌림 ${it.pullback_days}일 / -${it.depth_pct}%<br>
+      눌림 거래량 50일 평균의 ${Math.round(it.dryup*100)}% · 진입일 필요 거래량 ${(it.breakout_vol/1e6).toFixed(1)}M<br>
+      지수 ${it.index}</div>${since}
+    </details>
+  </div>`;
+}
+
+function render(){
+  const adopted = load();
+  let items = data ? [...data.items] : [];
+  if(tab === "mine"){
+    // 오늘 목록에 없는 채택 종목도 채택 당시 정보로 보여줌
+    const today = new Map(items.map(i => [i.ticker, i]));
+    items = Object.keys(adopted).map(t => today.get(t) || adopted[t].snap);
+  }
+  const k = $("#sort").value;
+  items.sort((a,b) => k === "risk_pct" ? a[k]-b[k] : b[k]-a[k]);
+  $("#cnt").textContent = items.length + "개";
+  $("#list").innerHTML = items.length ? items.map(i => card(i, adopted)).join("")
+    : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".adopt"); if(!b) return;
+  const a = load(), t = b.dataset.t;
+  if(a[t]) delete a[t];
+  else { const it = data.items.find(i => i.ticker === t) || a[t]?.snap;
+         a[t] = {date: data.as_of, entry: it.entry, snap: it}; }
+  save(a); render();
+});
+$("#tabAll").onclick = () => { tab = "all"; $("#tabAll").classList.add("on"); $("#tabMine").classList.remove("on"); render(); };
+$("#tabMine").onclick = () => { tab = "mine"; $("#tabMine").classList.add("on"); $("#tabAll").classList.remove("on"); render(); };
+$("#sort").onchange = render;
+
+async function init(){
+  try{
+    data = window.DEMO_DATA || await (await fetch("data.json", {cache:"no-store"})).json();
+    $("#meta").textContent = `${data.as_of} 마감 기준 · ${data.universe.toLocaleString()}종목 스캔`;
+  }catch(e){
+    $("#meta").textContent = "데이터를 불러오지 못했어요. 첫 스캔이 끝났는지 확인해 주세요.";
+    data = {items:[], as_of:""};
+  }
+  render();
+}
+init();
+if("serviceWorker" in navigator && !window.DEMO_DATA) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
