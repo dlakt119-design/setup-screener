@@ -52,59 +52,102 @@ CFG = {
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
-UA = {"User-Agent": "Mozilla/5.0 (setup-screener)"}
+UA = {
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"),
+    "Accept": "text/html,text/csv,application/xhtml+xml,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+SOURCES: dict[str, str] = {}      # 목록별 결과 기록 (data.json 에 저장)
 
 
 # ============================== 1. 종목 리스트 ==============================
-def _read_html(url: str) -> list[pd.DataFrame]:
+def _get(url: str) -> str:
     import requests
-    r = requests.get(url, headers=UA, timeout=30)
+    r = requests.get(url, headers=UA, timeout=40)
     r.raise_for_status()
-    return pd.read_html(io.StringIO(r.text))
+    return r.text
+
+
+def _read_html(url: str) -> list[pd.DataFrame]:
+    return pd.read_html(io.StringIO(_get(url)))
+
+
+def _pick(cols: dict, *names):
+    """소문자 컬럼명 사전에서 후보 이름 중 처음 맞는 원래 컬럼명."""
+    for n in names:
+        for low, orig in cols.items():
+            if low == n or low.startswith(n):
+                return orig
+    return None
+
+
+def _wiki_table(url: str, min_rows: int) -> pd.DataFrame | None:
+    """티커 컬럼(Ticker/Symbol)이 있고 행이 충분한 첫 표."""
+    for t in _read_html(url):
+        if isinstance(t.columns, pd.MultiIndex):
+            t.columns = [c[-1] for c in t.columns]
+        cols = {str(c).strip().lower(): c for c in t.columns}
+        tk = _pick(cols, "ticker", "symbol")
+        nm = _pick(cols, "company", "security", "name")
+        if tk is not None and nm is not None and len(t) >= min_rows:
+            sec = _pick(cols, "gics sector", "sector", "industry")
+            return pd.DataFrame({"ticker": t[tk], "name": t[nm],
+                                 "sector": t[sec] if sec is not None else ""})
+    return None
+
+
+def _ishares_r2000() -> pd.DataFrame | None:
+    urls = [
+        "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/"
+        "1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund",
+        "https://www.ishares.com/us/products/239710/fund/"
+        "1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund",
+    ]
+    last = None
+    for url in urls:
+        try:
+            txt = _get(url).lstrip("\ufeff")
+            start = txt.find("Ticker,")
+            if start < 0:
+                last = f"CSV 형식 아님(앞부분: {txt[:80]!r})"
+                continue
+            t = pd.read_csv(io.StringIO(txt[start:]), on_bad_lines="skip")
+            if "Asset Class" in t.columns:
+                t = t[t["Asset Class"].astype(str).str.strip() == "Equity"]
+            t = t.dropna(subset=["Ticker"])
+            if len(t) > 1000:
+                return pd.DataFrame({
+                    "ticker": t["Ticker"],
+                    "name": t["Name"].astype(str).str.title(),
+                    "sector": t.get("Sector", "")})
+            last = f"행 수 부족 {len(t)}"
+        except Exception as e:
+            last = repr(e)[:200]
+    raise RuntimeError(last)
 
 
 def get_universe() -> pd.DataFrame:
     """ticker, name, sector, index 컬럼의 DataFrame. 실패 시 tickers/*.csv 로 대체."""
     frames = []
-
-    # S&P 500
-    try:
-        t = _read_html("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies")[0]
-        frames.append(pd.DataFrame({
-            "ticker": t["Symbol"], "name": t["Security"],
-            "sector": t["GICS Sector"], "index": "S&P500"}))
-    except Exception as e:
-        print("[warn] S&P500 목록 실패:", e)
-
-    # Nasdaq 100
-    try:
-        for t in _read_html("https://en.wikipedia.org/wiki/Nasdaq-100"):
-            cols = {c.lower(): c for c in t.columns.astype(str)}
-            if "ticker" in cols and ("company" in cols or "security" in cols):
-                sec = next((cols[c] for c in cols if "sector" in c), None)
-                frames.append(pd.DataFrame({
-                    "ticker": t[cols["ticker"]],
-                    "name": t[cols.get("company", cols.get("security"))],
-                    "sector": t[sec] if sec else "",
-                    "index": "NDX100"}))
-                break
-    except Exception as e:
-        print("[warn] 나스닥100 목록 실패:", e)
-
-    # Russell 2000 (iShares IWM 보유종목 CSV)
-    try:
-        import requests
-        url = ("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/"
-               "1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund")
-        txt = requests.get(url, headers=UA, timeout=30).text
-        start = txt.find("Ticker,")
-        t = pd.read_csv(io.StringIO(txt[start:]), on_bad_lines="skip")
-        t = t[t["Asset Class"] == "Equity"]
-        frames.append(pd.DataFrame({
-            "ticker": t["Ticker"], "name": t["Name"].str.title(),
-            "sector": t["Sector"], "index": "R2000"}))
-    except Exception as e:
-        print("[warn] 러셀2000 목록 실패:", e)
+    jobs = [
+        ("S&P500", lambda: _wiki_table(
+            "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 400)),
+        ("NDX100", lambda: _wiki_table(
+            "https://en.wikipedia.org/wiki/Nasdaq-100", 90)),
+        ("R2000", _ishares_r2000),
+    ]
+    for name, fn in jobs:
+        try:
+            df = fn()
+            if df is None or df.empty:
+                raise RuntimeError("표를 찾지 못함")
+            df["index"] = name
+            frames.append(df)
+            SOURCES[name] = f"ok {len(df)}"
+        except Exception as e:
+            SOURCES[name] = f"실패: {str(e)[:200]}"
+        print(f"[목록] {name}: {SOURCES[name]}")
 
     # 수동 목록(선택): tickers/*.csv  (ticker,name,sector,index)
     for f in TICKER_DIR.glob("*.csv"):
@@ -351,6 +394,8 @@ def run():
         "as_of": pd.Timestamp(last_bar).strftime("%Y-%m-%d"),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "universe": len(prices),
+        "requested": len(uni),
+        "sources": SOURCES,
         "count": len(final),
         "rules": CFG,
         "items": final,
