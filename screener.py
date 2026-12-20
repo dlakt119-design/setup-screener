@@ -127,15 +127,95 @@ def _ishares_r2000() -> pd.DataFrame | None:
     raise RuntimeError(last)
 
 
+NASDAQ_HDR = {
+    "User-Agent": UA["User-Agent"],
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Origin": "https://www.nasdaq.com",
+    "Referer": "https://www.nasdaq.com/",
+}
+
+
+def _nasdaq_json(url: str) -> dict:
+    import requests
+    r = requests.get(url, headers=NASDAQ_HDR, timeout=60)
+    r.raise_for_status()
+    return r.json()
+
+
+def _wiki_headers(url: str) -> str:
+    """진단용: 페이지 표들의 헤더 요약."""
+    try:
+        out = []
+        for t in _read_html(url)[:8]:
+            out.append(f"{len(t)}행:{[str(c)[:20] for c in list(t.columns)[:4]]}")
+        return " | ".join(out)[:300]
+    except Exception as e:
+        return repr(e)[:150]
+
+
+def _ndx() -> pd.DataFrame | None:
+    url = "https://en.wikipedia.org/wiki/Nasdaq-100"
+    errs = []
+    try:
+        df = _wiki_table(url, 90)
+        if df is not None:
+            return df
+        errs.append("위키 표 없음 → " + _wiki_headers(url))
+    except Exception as e:
+        errs.append("위키 " + repr(e)[:150])
+    # 예비: Nasdaq 공식 구성종목 목록
+    try:
+        rows = _nasdaq_json(
+            "https://api.nasdaq.com/api/quote/list-type/nasdaq100")["data"]["data"]["rows"]
+        df = pd.DataFrame(rows)
+        if len(df) >= 90:
+            return pd.DataFrame({"ticker": df["symbol"], "name": df["companyName"],
+                                 "sector": df.get("sector", "")})
+        errs.append(f"nasdaq 행 수 {len(df)}")
+    except Exception as e:
+        errs.append("nasdaq " + repr(e)[:150])
+    raise RuntimeError(" / ".join(errs))
+
+
+def _smallcap_nasdaq() -> pd.DataFrame:
+    """러셀2000 근사: 미국 상장 보통주 중 시가총액 3억~80억 달러."""
+    rows = _nasdaq_json("https://api.nasdaq.com/api/screener/stocks"
+                        "?tableonly=true&limit=10000&download=true")["data"]["rows"]
+    df = pd.DataFrame(rows)
+    df["mc"] = pd.to_numeric(df["marketCap"].astype(str).str.replace(",", ""),
+                             errors="coerce")
+    df = df[df["mc"].between(3e8, 8e9)]
+    df = df[df["symbol"].astype(str).str.match(r"^[A-Z]{1,5}$")]
+    if "country" in df.columns:
+        df = df[df["country"].astype(str).str.contains("United States", na=False)]
+    name = df["name"].astype(str)
+    bad = r"(?i)\b(?:warrant|right|unit|preferred|depositary|notes?|trust)\b"
+    df = df[~name.str.contains(bad, regex=True)]
+    if len(df) < 800:
+        raise RuntimeError(f"소형주 행 수 부족 {len(df)}")
+    return pd.DataFrame({"ticker": df["symbol"], "name": df["name"],
+                         "sector": df.get("sector", "")})
+
+
+def _r2000() -> pd.DataFrame:
+    try:
+        return _ishares_r2000()
+    except Exception as e:
+        first = str(e)[:80]
+    df = _smallcap_nasdaq()
+    SOURCES["R2000_note"] = f"iShares 실패({first}) → 시총 3억~80억$ 미국 소형주로 대체"
+    return df
+
+
 def get_universe() -> pd.DataFrame:
     """ticker, name, sector, index 컬럼의 DataFrame. 실패 시 tickers/*.csv 로 대체."""
     frames = []
     jobs = [
         ("S&P500", lambda: _wiki_table(
             "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 400)),
-        ("NDX100", lambda: _wiki_table(
-            "https://en.wikipedia.org/wiki/Nasdaq-100", 90)),
-        ("R2000", _ishares_r2000),
+        ("NDX100", _ndx),
+        ("R2000", _r2000),
     ]
     for name, fn in jobs:
         try:
