@@ -1,12 +1,12 @@
 {
  "as_of": "2026-12-18",
- "generated_at": "2026-12-20T14:08:10+00:00",
+ "generated_at": "2026-12-20T14:14:50+00:00",
  "universe": 500,
  "requested": 503,
  "sources": {
   "S&P500": "ok 503",
-  "NDX100": "실패: 표를 찾지 못함",
-  "R2000": "실패: CSV 형식 아님(앞부분: '<!DOCTYPE html>\\n<html xmlns=\"http://www.w3.org/1999/xhtml\" prefix=\"og: http://og')"
+  "NDX100": "실패: 위키 표 없음 → 11행:['0', '1'] | 2행:['Category', 'All-Time Highs[13]', 'All-Time Highs[13].1'] | 41행:['Year', 'Closing level', 'Change in Index in P', 'Change in Index in\\xa0%'] | 31행:['Milestone (closing)[",
+  "R2000": "실패: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=60)"
  },
  "count": 21,
  "rules": {
