@@ -138,7 +138,7 @@ NASDAQ_HDR = {
 
 def _nasdaq_json(url: str) -> dict:
     import requests
-    r = requests.get(url, headers=NASDAQ_HDR, timeout=60)
+    r = requests.get(url, headers=NASDAQ_HDR, timeout=20)
     r.raise_for_status()
     return r.json()
 
@@ -158,10 +158,23 @@ def _ndx() -> pd.DataFrame | None:
     url = "https://en.wikipedia.org/wiki/Nasdaq-100"
     errs = []
     try:
-        df = _wiki_table(url, 90)
-        if df is not None:
-            return df
-        errs.append("위키 표 없음 → " + _wiki_headers(url))
+        html = _get(url)
+        for kw in ({"attrs": {"id": "constituents"}}, {"match": "Ticker"}, {"match": "Symbol"}):
+            try:
+                tables = pd.read_html(io.StringIO(html), **kw)
+            except ValueError:
+                continue
+            for t in tables:
+                if isinstance(t.columns, pd.MultiIndex):
+                    t.columns = [c[-1] for c in t.columns]
+                cols = {str(c).strip().lower(): c for c in t.columns}
+                tk = _pick(cols, "ticker", "symbol")
+                nm = _pick(cols, "company", "security", "name")
+                if tk is not None and nm is not None and 90 <= len(t) <= 110:
+                    sec = _pick(cols, "gics sector", "icb industry", "sector", "industry")
+                    return pd.DataFrame({"ticker": t[tk], "name": t[nm],
+                                         "sector": t[sec] if sec is not None else ""})
+        errs.append("위키 표 없음(" + str(len(html)) + "자)")
     except Exception as e:
         errs.append("위키 " + repr(e)[:150])
     # 예비: Nasdaq 공식 구성종목 목록
@@ -178,24 +191,25 @@ def _ndx() -> pd.DataFrame | None:
     raise RuntimeError(" / ".join(errs))
 
 
-def _smallcap_nasdaq() -> pd.DataFrame:
-    """러셀2000 근사: 미국 상장 보통주 중 시가총액 3억~80억 달러."""
-    rows = _nasdaq_json("https://api.nasdaq.com/api/screener/stocks"
-                        "?tableonly=true&limit=10000&download=true")["data"]["rows"]
-    df = pd.DataFrame(rows)
-    df["mc"] = pd.to_numeric(df["marketCap"].astype(str).str.replace(",", ""),
-                             errors="coerce")
-    df = df[df["mc"].between(3e8, 8e9)]
-    df = df[df["symbol"].astype(str).str.match(r"^[A-Z]{1,5}$")]
-    if "country" in df.columns:
-        df = df[df["country"].astype(str).str.contains("United States", na=False)]
-    name = df["name"].astype(str)
-    bad = r"(?i)\b(?:warrant|right|unit|preferred|depositary|notes?|trust)\b"
-    df = df[~name.str.contains(bad, regex=True)]
-    if len(df) < 800:
-        raise RuntimeError(f"소형주 행 수 부족 {len(df)}")
-    return pd.DataFrame({"ticker": df["symbol"], "name": df["name"],
-                         "sector": df.get("sector", "")})
+BAD_NAME = r"(?i)\b(?:warrants?|rights?|units?|preferred|depositary|notes?|debentures?|trust|fund|etf|etn)\b"
+
+
+def _all_us_common() -> pd.DataFrame:
+    """Nasdaq Trader 공식 상장 목록: 나스닥·NYSE·NYSE American 보통주 전체."""
+    base = "https://www.nasdaqtrader.com/dynamic/SymDir/"
+    a = pd.read_csv(io.StringIO(_get(base + "nasdaqlisted.txt")), sep="|", dtype=str)
+    a = a[(a["ETF"] == "N") & (a["Test Issue"] == "N")]
+    a = a.rename(columns={"Symbol": "sym", "Security Name": "nm"})
+    b = pd.read_csv(io.StringIO(_get(base + "otherlisted.txt")), sep="|", dtype=str)
+    b = b[(b["ETF"] == "N") & (b["Test Issue"] == "N") & b["Exchange"].isin(["N", "A"])]
+    b = b.rename(columns={"ACT Symbol": "sym", "Security Name": "nm"})
+    df = pd.concat([a[["sym", "nm"]], b[["sym", "nm"]]]).dropna()
+    df = df[df["sym"].str.match(r"^[A-Z]{1,5}$")]
+    df = df[~df["nm"].str.contains(BAD_NAME, regex=True)]
+    df["nm"] = df["nm"].str.replace(r"\s*-?\s*(Class [A-Z] )?Common Stock.*$", "", regex=True)
+    if len(df) < 2000:
+        raise RuntimeError(f"상장 목록 행 수 부족 {len(df)}")
+    return pd.DataFrame({"ticker": df["sym"], "name": df["nm"], "sector": ""})
 
 
 def _r2000() -> pd.DataFrame:
@@ -203,8 +217,10 @@ def _r2000() -> pd.DataFrame:
         return _ishares_r2000()
     except Exception as e:
         first = str(e)[:80]
-    df = _smallcap_nasdaq()
-    SOURCES["R2000_note"] = f"iShares 실패({first}) → 시총 3억~80억$ 미국 소형주로 대체"
+    df = _all_us_common()
+    df.attrs["label"] = "US상장"
+    SOURCES["R2000_note"] = (f"iShares 실패({first}) → 미국 상장 보통주 전체로 대체"
+                             "(가격·거래대금 필터로 소형~중형주까지 스캔)")
     return df
 
 
@@ -222,11 +238,11 @@ def get_universe() -> pd.DataFrame:
             df = fn()
             if df is None or df.empty:
                 raise RuntimeError("표를 찾지 못함")
-            df["index"] = name
+            df["index"] = df.attrs.get("label", name)
             frames.append(df)
             SOURCES[name] = f"ok {len(df)}"
         except Exception as e:
-            SOURCES[name] = f"실패: {str(e)[:200]}"
+            SOURCES[name] = f"실패: {str(e)[:400]}"
         print(f"[목록] {name}: {SOURCES[name]}")
 
     # 수동 목록(선택): tickers/*.csv  (ticker,name,sector,index)
@@ -463,6 +479,12 @@ def run():
     for r in rows:
         ed = next_earnings(r["ticker"])
         r["earnings"] = ed.isoformat() if ed else None
+        if not r.get("sector") or r["sector"] == "nan":
+            try:
+                import yfinance as yf
+                r["sector"] = yf.Ticker(r["ticker"]).info.get("sector") or ""
+            except Exception:
+                r["sector"] = ""
         if ed and (ed - today).days <= CFG["earnings_block_days"]:
             continue
         final.append(r)
