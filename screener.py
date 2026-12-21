@@ -6,6 +6,7 @@
   - 추세 템플릿 / 거래량·변동성 수축: Mark Minervini (Trend Template, VCP)
   - 돌파 거래량, 7~8% 손절 상한, 실적 직전 회피: William O'Neil (CAN SLIM)
   - 10/21 EMA 눌림목, 전일 고가 돌파 진입: Qullamaggie, Linda Raschke
+  - 거래량 3배 돌파, 돌파가 +5% 추격 금지, 15~20% 일부 매도: Dan Zanger
 투자 권유가 아니라 '규칙에 맞는 후보'를 뽑는 도구입니다.
 """
 from __future__ import annotations
@@ -49,6 +50,15 @@ CFG = {
     "min_rs_rank": 70,
     "min_score": 50,
     "max_results": 30,
+    # 잰거 돌파 (기존 규칙과 별도로 '잰거 돌파'·'돌파 대기' 목록을 만듦)
+    "zg_pivot_days": 60,              # 돌파 기준 고점: 직전 60거래일(약 3개월) 최고가
+    "zg_pivot_min_age": 5,            # 그 고점이 최소 5거래일 전에 만들어졌을 것
+    "zg_vol_mult": 3.0,               # 돌파일 거래량 ≥ 50일 평균 × 3
+    "zg_max_extend": 0.05,            # 돌파가보다 5% 넘게 오르면 추격 금지
+    "zg_watch_within": 0.05,          # 돌파가 아래 5% 이내면 '돌파 대기'
+    "zg_take_profit": [0.15, 0.20],   # 일부 매도 구간
+    "zg_target": 0.20,                # 손익비 계산용 목표(+20%)
+    "zg_max_watch": 30,
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -424,8 +434,73 @@ def analyze(d: pd.DataFrame, rs_rank: float) -> dict | None:
         "pullback_days": int(days), "depth_pct": round(depth * 100, 1),
         "dryup": round(dry, 2),
         "breakout_vol": int(vol50.iloc[-1] * 1.4),     # 진입일 필요 거래량(50일 평균 +40%)
+        "zanger_vol": int(vol50.iloc[-1] * CFG["zg_vol_mult"]),  # 잰거 기준 필요 거래량(3배)
+        "ema21": round(float(ema21.iloc[-1]), 2),
         "tags": tags,
     }
+
+
+# ============================== 3-2. 잰거 돌파 ==============================
+def zanger_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
+    """마지막 거래일 기준 잰거 돌파/돌파 대기 판정.
+
+    돌파가(pivot) = 직전 60거래일 최고가(오늘 제외, 5거래일 이상 전에 만든 고점).
+    - 'breakout': 오늘 종가가 돌파가를 처음 넘음(어제 종가는 아래).
+                  거래량 배수(오늘 거래량 / 직전 50일 평균)를 함께 기록.
+    - 'watch'   : 종가가 돌파가 아래 5% 이내.
+    종가가 50일선·200일선 아래인 종목과 RS 70 미만은 제외.
+    """
+    c, h, l, v = d["Close"], d["High"], d["Low"], d["Volume"]
+    n = CFG["zg_pivot_days"]
+    if len(d) < max(n + 2, 210):
+        return None
+    close, prev = float(c.iloc[-1]), float(c.iloc[-2])
+    vol50 = float(v.iloc[-51:-1].mean())          # 오늘 제외 50일 평균
+    if close < CFG["min_price"] or close * vol50 < CFG["min_dollar_vol"] or vol50 <= 0:
+        return None
+    sma50 = float(c.iloc[-50:].mean())
+    sma200 = float(c.iloc[-200:].mean())
+    if not (close > sma50 and close > sma200) or rs_rank < CFG["min_rs_rank"]:
+        return None
+
+    win = h.iloc[-(n + 1):-1]
+    pivot = float(win.max())
+    age = len(win) - 1 - int(np.argmax(win.values))   # 고점 이후 지난 거래일(어제=0)
+    if age + 1 < CFG["zg_pivot_min_age"]:
+        return None
+
+    vol_x = float(v.iloc[-1]) / vol50
+    ext = close / pivot - 1
+    ema21 = float(c.ewm(span=21).mean().iloc[-1])
+    need_vol = int(vol50 * CFG["zg_vol_mult"])
+    base = {
+        "price": round(close, 2), "pivot": round(pivot, 2),
+        "pivot_date": pd.Timestamp(win.index[int(np.argmax(win.values))]).strftime("%Y-%m-%d"),
+        "vol50": int(vol50), "need_vol": need_vol, "rs_rank": int(round(rs_rank)),
+        "ema21": round(ema21, 2),
+    }
+
+    if close > pivot and prev <= pivot:
+        # 손절: 돌파일 저점 바로 아래, 단 진입가 대비 최대 8%
+        entry = close
+        stop = max(float(l.iloc[-1]) * 0.995, entry * (1 - CFG["max_risk"]))
+        risk = (entry - stop) / entry
+        r_mult = CFG["zg_target"] / risk if risk > 0 else 0
+        zanger = vol_x >= CFG["zg_vol_mult"]
+        chase = ext > CFG["zg_max_extend"]
+        return {**base, "kind": "breakout",
+                "vol_x": round(vol_x, 2), "volume": int(v.iloc[-1]),
+                "ext_pct": round(ext * 100, 1),
+                "open_gap_pct": round((float(d["Open"].iloc[-1]) / pivot - 1) * 100, 1),
+                "zanger": bool(zanger), "chase": bool(chase),
+                "entry": round(entry, 2), "stop": round(stop, 2),
+                "risk_pct": round(risk * 100, 1), "r": round(r_mult, 2),
+                "tp": [round(entry * (1 + x), 2) for x in CFG["zg_take_profit"]]}
+    if close <= pivot and (pivot - close) / pivot <= CFG["zg_watch_within"]:
+        return {**base, "kind": "watch",
+                "gap_pct": round((pivot / close - 1) * 100, 1),
+                "tp": [round(pivot * (1 + x), 2) for x in CFG["zg_take_profit"]]}
+    return None
 
 
 # ============================== 4. 실적 발표일 ==============================
@@ -456,10 +531,19 @@ def run():
     rs_rank = rs.rank(pct=True) * 99
 
     meta = uni.set_index("ticker")
-    rows = []
+    rows, zg_rows = [], []
     for t, d in prices.items():
         if t not in rs_rank:
             continue
+        try:
+            z = zanger_check(d, float(rs_rank[t]))
+            if z:
+                m = meta.loc[t]
+                z.update({"ticker": t, "name": str(m["name"]),
+                          "sector": str(m["sector"] or ""), "index": m["index"]})
+                zg_rows.append(z)
+        except Exception as e:
+            print(f"[warn] 잰거 {t}:", e)
         try:
             res = analyze(d, float(rs_rank[t]))
         except Exception as e:
@@ -491,6 +575,23 @@ def run():
         if len(final) >= CFG["max_results"]:
             break
 
+    # 잰거 돌파 / 돌파 대기: 실적 발표 10거래일(14일) 이내면 '실적 임박' 표시 후 뒤로 보냄
+    def _earn(r):
+        ed = next_earnings(r["ticker"])
+        r["earnings"] = ed.isoformat() if ed else None
+        r["earnings_soon"] = bool(ed and (ed - today).days <= CFG["earnings_block_days"])
+        return r
+
+    breakouts = [r for r in zg_rows if r["kind"] == "breakout" and r["r"] >= CFG["min_r"]
+                 and r["vol_x"] >= 1.4]               # 오닐 기준(+40%) 미만 돌파는 생략
+    breakouts.sort(key=lambda r: (not r["zanger"], r["chase"], -r["vol_x"]))
+    breakouts = [_earn(r) for r in breakouts[:CFG["max_results"]]]
+    breakouts.sort(key=lambda r: (not r["zanger"], r["chase"] or r["earnings_soon"], -r["vol_x"]))
+    watch = [r for r in zg_rows if r["kind"] == "watch"]
+    watch.sort(key=lambda r: (r["gap_pct"], -r["rs_rank"]))
+    watch = [_earn(r) for r in watch[:CFG["zg_max_watch"]]]
+    watch.sort(key=lambda r: (r["earnings_soon"], r["gap_pct"]))
+
     last_bar = max(d.index[-1] for d in prices.values())
     payload = {
         "as_of": pd.Timestamp(last_bar).strftime("%Y-%m-%d"),
@@ -501,13 +602,16 @@ def run():
         "count": len(final),
         "rules": CFG,
         "items": final,
+        "breakouts": breakouts,
+        "watch": watch,
     }
     OUT_DIR.mkdir(exist_ok=True)
     HIST_DIR.mkdir(exist_ok=True)
     txt = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
     (OUT_DIR / "data.json").write_text(txt, encoding="utf-8")
     (HIST_DIR / f"{payload['as_of']}.json").write_text(txt, encoding="utf-8")
-    print(f"완료: {len(final)}개 후보, {time.time() - t0:.0f}초")
+    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, "
+          f"{time.time() - t0:.0f}초")
 
 
 if __name__ == "__main__":
