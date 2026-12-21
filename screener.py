@@ -7,6 +7,7 @@
   - 돌파 거래량, 7~8% 손절 상한, 실적 직전 회피: William O'Neil (CAN SLIM)
   - 10/21 EMA 눌림목, 전일 고가 돌파 진입: Qullamaggie, Linda Raschke
   - 거래량 3배 돌파, 돌파가 +5% 추격 금지, 15~20% 일부 매도: Dan Zanger
+  - 2B 가짜 돌파 경고(돌파 뒤 며칠 안에 다시 아래로 마감): Victor Sperandeo
 투자 권유가 아니라 '규칙에 맞는 후보'를 뽑는 도구입니다.
 """
 from __future__ import annotations
@@ -59,6 +60,8 @@ CFG = {
     "zg_take_profit": [0.15, 0.20],   # 일부 매도 구간
     "zg_target": 0.20,                # 손익비 계산용 목표(+20%)
     "zg_max_watch": 30,
+    # 스퍼랜디 2B (가짜 돌파 경고): 돌파 뒤 며칠 안에 종가가 돌파가 아래로 돌아오면 경고
+    "fb_days": 5,                     # 돌파 뒤 5거래일 안
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -436,6 +439,7 @@ def analyze(d: pd.DataFrame, rs_rank: float) -> dict | None:
         "breakout_vol": int(vol50.iloc[-1] * 1.4),     # 진입일 필요 거래량(50일 평균 +40%)
         "zanger_vol": int(vol50.iloc[-1] * CFG["zg_vol_mult"]),  # 잰거 기준 필요 거래량(3배)
         "ema21": round(float(ema21.iloc[-1]), 2),
+        "swing_hi": round(swing_hi, 2),
         "tags": tags,
     }
 
@@ -503,6 +507,41 @@ def zanger_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
     return None
 
 
+# ============================== 3-3. 2B 가짜 돌파 ==============================
+def failed_breakout(d: pd.DataFrame, rs_rank: float) -> dict | None:
+    """스퍼랜디 2B 경고: 최근 5거래일 안에 돌파가(직전 60거래일 고점)를 종가로 넘었는데
+    오늘 종가가 다시 그 돌파가 아래로 내려온 경우.
+    앱은 🔥 돌파 탭에 떴던 것(listed)만 목록으로 보여 주고, 나머지는 눌림목·채택 카드에
+    같은 종목이 있을 때 경고 표시로만 씁니다.
+
+    공매도 신호가 아니라, 돌파 후보·채택 종목이 '가짜 돌파'일 수 있다는 경고입니다.
+    돌파 뒤 가장 높았던 가격(돌파 고점)을 다시 넘으면 경고가 풀린 것으로 봅니다.
+    """
+    c, h = d["Close"], d["High"]
+    for k in range(1, CFG["fb_days"] + 1):          # 가장 최근 돌파부터
+        z = zanger_check(d.iloc[:-k], rs_rank)
+        if not z or z["kind"] != "breakout":
+            continue
+        close, pivot = float(c.iloc[-1]), z["pivot"]
+        if close >= pivot:
+            return None
+        bo_i = len(d) - 1 - k                        # 돌파일 위치
+        top = float(h.iloc[bo_i:].max())             # 돌파 뒤 가장 높았던 가격
+        below = next(j for j in range(bo_i + 1, len(d)) if c.iloc[j] < pivot)
+        return {
+            "kind": "fail", "price": round(close, 2), "pivot": pivot,
+            "pivot_date": z["pivot_date"],
+            "breakout_date": pd.Timestamp(d.index[bo_i]).strftime("%Y-%m-%d"),
+            "fail_date": pd.Timestamp(d.index[below]).strftime("%Y-%m-%d"),
+            "days": int(k), "top": round(top, 2),
+            "below_pct": round((1 - close / pivot) * 100, 1),
+            "vol_x": z["vol_x"], "zanger": z["zanger"], "rs_rank": z["rs_rank"],
+            # 그날 🔥 돌파 탭에 떴던 돌파인지 (거래량 1.4배 이상, 손익비 2.5R 이상)
+            "listed": bool(z["r"] >= CFG["min_r"] and z["vol_x"] >= 1.4),
+        }
+    return None
+
+
 # ============================== 4. 실적 발표일 ==============================
 def next_earnings(ticker: str):
     import yfinance as yf
@@ -531,7 +570,7 @@ def run():
     rs_rank = rs.rank(pct=True) * 99
 
     meta = uni.set_index("ticker")
-    rows, zg_rows = [], []
+    rows, zg_rows, fails = [], [], []
     for t, d in prices.items():
         if t not in rs_rank:
             continue
@@ -544,6 +583,14 @@ def run():
                 zg_rows.append(z)
         except Exception as e:
             print(f"[warn] 잰거 {t}:", e)
+        try:
+            f = failed_breakout(d, float(rs_rank[t]))
+            if f:
+                m = meta.loc[t]
+                f.update({"ticker": t, "name": str(m["name"]), "index": m["index"]})
+                fails.append(f)
+        except Exception as e:
+            print(f"[warn] 2B {t}:", e)
         try:
             res = analyze(d, float(rs_rank[t]))
         except Exception as e:
@@ -592,6 +639,9 @@ def run():
     watch = [_earn(r) for r in watch[:CFG["zg_max_watch"]]]
     watch.sort(key=lambda r: (r["earnings_soon"], r["gap_pct"]))
 
+    # 2B 경고: 최근 돌파부터, 잰거(3배) 돌파 먼저
+    fails.sort(key=lambda r: (not r["listed"], r["days"], not r["zanger"], -r["vol_x"]))
+
     last_bar = max(d.index[-1] for d in prices.values())
     payload = {
         "as_of": pd.Timestamp(last_bar).strftime("%Y-%m-%d"),
@@ -604,13 +654,14 @@ def run():
         "items": final,
         "breakouts": breakouts,
         "watch": watch,
+        "fails": fails,
     }
     OUT_DIR.mkdir(exist_ok=True)
     HIST_DIR.mkdir(exist_ok=True)
     txt = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
     (OUT_DIR / "data.json").write_text(txt, encoding="utf-8")
     (HIST_DIR / f"{payload['as_of']}.json").write_text(txt, encoding="utf-8")
-    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, "
+    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 2B 경고 {len(fails)}개, "
           f"{time.time() - t0:.0f}초")
 
 
