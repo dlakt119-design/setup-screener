@@ -542,6 +542,24 @@ def failed_breakout(d: pd.DataFrame, rs_rank: float) -> dict | None:
     return None
 
 
+# ============================== 3-4. 시장 상태(참고용) ==============================
+def market_state(as_of: pd.Timestamp) -> dict | None:
+    """S&P500 ETF(SPY) 종가가 200일선 위인지 아래인지. 앱 맨 위 한 줄 표시용이며
+    후보를 거르거나 점수를 바꾸지 않습니다(근거: tools/backtest_market.py).
+    못 구하거나 스캔 날짜와 다르면 None → 앱은 줄을 숨깁니다."""
+    try:
+        d = download_prices(["SPY", "QQQ"])["SPY"].loc[:as_of]   # 2개 이상이어야 표 모양이 같음
+        c = d["Close"].dropna()
+        if len(c) < 200 or c.index[-1] != as_of:
+            raise RuntimeError(f"SPY 데이터 부족 또는 날짜 다름({c.index[-1] if len(c) else '없음'})")
+        close, sma200 = float(c.iloc[-1]), float(c.iloc[-200:].mean())
+        return {"ticker": "SPY", "close": round(close, 2), "sma200": round(sma200, 2),
+                "above200": bool(close > sma200), "gap_pct": round((close / sma200 - 1) * 100, 2)}
+    except Exception as e:
+        print("[warn] 시장 상태:", e)
+        return None
+
+
 # ============================== 4. 실적 발표일 ==============================
 def next_earnings(ticker: str):
     import yfinance as yf
@@ -651,6 +669,7 @@ def run():
         "sources": SOURCES,
         "count": len(final),
         "rules": CFG,
+        "market": market_state(last_bar),
         "items": final,
         "breakouts": breakouts,
         "watch": watch,

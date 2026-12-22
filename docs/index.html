@@ -92,6 +92,10 @@
   .head.fbh{margin-top:26px;color:var(--warn)}
   .wline .dn{color:var(--warn);font-weight:800}
   .wsub{font-size:13px;color:var(--sub);margin-top:4px}
+  /* 시장 상태(참고용 한 줄) */
+  .mkt{margin-top:8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--ink)}
+  .mkt summary{line-height:1.5}
+  .mkt .kv{font-size:13px}
   .empty.sm{padding:14px 10px;font-size:13px}
 </style>
 </head>
@@ -100,6 +104,7 @@
   <header>
     <h1>오늘의 셋업</h1>
     <div class="meta" id="meta">불러오는 중…</div>
+    <div id="mkt"></div>
   </header>
 
   <div class="bar">
@@ -253,6 +258,15 @@ function fbSection(){
       : `<div class="empty sm">최근 5거래일 안에 돌파했다가 다시 내려온 종목이 없어요.</div>`);
 }
 
+function marketLine(){
+  const m = data && data.market;
+  if(!m) return "";                         // 예전 데이터이거나 못 구한 날은 숨김
+  return `<details class="mkt"><summary>시장 참고 · S&amp;P500이 200일선 <b>${m.above200 ? "위" : "아래"}</b> <span class="nw">(${m.gap_pct > 0 ? "+" : ""}${m.gap_pct.toFixed(2)}%)</span></summary>
+    <div class="kv">S&amp;P500 ETF(SPY) 종가 ${fmt(m.close)} · 200일선 ${fmt(m.sma200)}<br>
+    2008년 같은 긴 하락장에서는 200일선 아래에서 나온 후보의 성적이 더 나빴어요. 다만 다른 해에는 차이가 뚜렷하지 않아서, 후보 목록은 이 표시와 상관없이 그대로 보여 줘요. 매수·매도 신호가 아닌 참고용이에요.</div>
+  </details>`;
+}
+
 function render(){
   $("#note").innerHTML = NOTES[tab];
   $("#sort").style.display = (tab === "all" || tab === "mine") ? "" : "none";
@@ -299,6 +313,7 @@ async function init(){
   try{
     data = window.DEMO_DATA || await (await fetch("data.json", {cache:"no-store"})).json();
     $("#meta").textContent = `${data.as_of} 마감 기준 · ${data.universe.toLocaleString()}종목 스캔`;
+    $("#mkt").innerHTML = marketLine();
   }catch(e){
     $("#meta").textContent = "데이터를 불러오지 못했어요. 첫 스캔이 끝났는지 확인해 주세요.";
     data = {items:[], as_of:""};
