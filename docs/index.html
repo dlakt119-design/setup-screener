@@ -86,6 +86,10 @@
   .sell{margin-top:8px;line-height:1.75;color:var(--ink)}
   .sell li{margin-left:-18px}
   .wcard details{margin-top:6px}
+  /* 회사 실적(참고용) */
+  .fund summary{line-height:1.6}
+  .fund .up{color:var(--ok);font-weight:700} .fund .down{color:var(--warn);font-weight:700}
+  .fund .caut{color:var(--warn)}
   /* 2B 가짜 돌파 경고 */
   .card.fb{border-color:#e2b27a;box-shadow:inset 4px 0 0 var(--warn)}
   .badge.fb{background:var(--warn-bg);color:var(--warn)}
@@ -153,6 +157,34 @@ function earnBadge(d){
   return `<span class="pill ${days <= 21 ? "warn" : ""}">실적 ${+m}/${+dd}</span>`;
 }
 
+// 회사 실적(참고용): 후보 선정과 점수에는 쓰지 않음
+function growth(g){
+  if(!g) return `<span>자료 없음</span>`;
+  const txt = {to_profit: "흑자 전환", to_loss: "적자 전환", loss: g.down ? "적자 커짐" : "적자 계속"}[g.kind]
+    || (g.pct >= 1000 ? "10배 넘게 늘어남" : (g.pct > 0 ? "+" : "") + g.pct + "%");
+  const cls = g.down ? "down" : (g.kind === "to_profit" || g.pct > 0 ? "up" : "");
+  return `<span class="${cls}">${txt}</span>`;
+}
+function fundLine(it){
+  if(!("fund" in it)) return "";                 // 예전 데이터에는 없음
+  const f = it.fund;
+  if(!f) return `<div class="kv" style="font-size:13px;color:var(--sub)">회사 실적 · 자료 없음</div>`;
+  const [y, m] = f.quarter.split("-");
+  const why = {loss: "적자라 계산 안 됨", currency: "달러로 발표하지 않는 회사라 계산 안 함",
+    unclear: "자료가 서로 맞지 않아 계산 안 함", missing: "자료 없음"}[f.per_note];
+  const per = f.per !== null ? `PER ${f.per >= 10 ? Math.round(f.per) : f.per}` : (f.per_note === "loss" ? "PER 없음(적자)" : "PER 없음");
+  const drops = [f.rev && f.rev.down ? "매출" : "", f.eps && f.eps.down ? "이익" : ""].filter(Boolean);
+  const caut = [
+    drops.length ? `${drops.join("과 ")}이 1년 전보다 줄었어요.${f.per !== null ? " PER이 낮아도 싼 게 아닐 수 있어요." : ""}` : "",
+    f.one_off ? "최근 1년 이익의 대부분이 한 분기에 몰려 있어요. 일회성 이익이면 PER이 실제보다 낮게 보일 수 있어요." : "",
+  ].filter(Boolean).map(t => `<br><span class="caut">⚠️ ${t}</span>`).join("");
+  return `<details class="fund"><summary>회사 실적 · <span class="nw">${per}</span> · <span class="nw">이익 ${growth(f.eps)}</span> · <span class="nw">매출 ${growth(f.rev)}</span></summary>
+    <div class="kv">PER: ${f.per !== null ? `주가가 최근 1년 1주당 이익의 ${per.slice(4)}배` : why}<br>
+    이익·매출: ${y}년 ${+m}월에 끝난 분기를 1년 전 같은 분기와 비교 (이익은 1주당 기준)${caut}<br>
+    참고용이에요. 후보를 고르거나 점수를 매기는 데는 쓰지 않아요.</div>
+  </details>`;
+}
+
 function card(it, adopted){
   const on = !!adopted[it.ticker];
   const tags = it.tags.map(t => {
@@ -175,6 +207,7 @@ function card(it, adopted){
     <div class="rr">${it.r.toFixed(2)}R · 리스크 ${it.risk_pct}%</div>
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       <button class="adopt ${on ? "on" : ""}" data-t="${it.ticker}">${on ? "채택됨" : "채택"}</button></div>
+    ${fundLine(it)}
     <details><summary>점수 상세</summary>
       <div class="bd">${bd}</div>
       <div class="kv">종가 ${fmt(it.price)} · RS ${it.rs_rank} · 눌림 ${it.pullback_days}일 / -${it.depth_pct}%<br>
@@ -215,6 +248,7 @@ function brkCard(it){
       <div><small>돌파가</small><b>${fmt(it.pivot)}</b></div>
       <div><small>돌파가에서</small><b class="${it.chase ? "o" : "g"}">+${it.ext_pct}%</b></div>
     </div>
+    ${fundLine(it)}
     <details><summary>매도 기준 · 상세</summary>${sellGuide(it)}
       <div class="kv">종가 ${fmt(it.price)} · ${it.r.toFixed(2)}R · RS ${it.rs_rank}<br>
       그날 거래량 ${shares(it.volume)} / 50일 평균 ${shares(it.vol50)}<br>
@@ -229,6 +263,7 @@ function watchCard(it){
     <div class="wrow"><span class="tk">${it.ticker}</span><span class="nm">${it.name}</span>
       ${it.earnings_soon ? `<span class="tag org">실적 ${md(it.earnings)}</span>` : ""}${fbTag(it.ticker)}</div>
     <div class="wline"><span class="nw">돌파가 <b>${fmt(it.pivot)}</b></span> · <span class="left nw">${it.gap_pct}% 남음</span> · <span class="nw">필요 거래량 <b>${shares(it.need_vol)}</b></span></div>
+    ${fundLine(it)}
     <details><summary>매도 기준 · 상세</summary>${sellGuide(it)}
       <div class="kv">종가 ${fmt(it.price)} · RS ${it.rs_rank} · 50일 평균 거래량 ${shares(it.vol50)}<br>
       돌파가는 ${md(it.pivot_date)} 고점${it.earnings ? ` · 다음 실적 ${md(it.earnings)}` : ""}</div>
