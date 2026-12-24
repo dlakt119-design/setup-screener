@@ -558,6 +558,108 @@ def next_earnings(ticker: str):
     return None
 
 
+# ============================== 4-2. 회사 실적(참고용) ==============================
+def _report_currency(ticker: str) -> str | None:
+    """재무제표에 쓰인 통화. 주가(달러)와 다르면 PER을 계산하면 안 됩니다."""
+    import requests
+    try:
+        r = requests.get(
+            "https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/"
+            f"timeseries/{ticker}", headers=UA, timeout=20,
+            params={"symbol": ticker, "type": "quarterlyNetIncome",
+                    "period1": 1483142400, "period2": int(time.time())})
+        r.raise_for_status()
+        cur = {v["currencyCode"] for x in r.json()["timeseries"]["result"]
+               for v in x.get("quarterlyNetIncome", []) if v}
+        return cur.pop() if len(cur) == 1 else None
+    except Exception:
+        return None
+
+
+def _growth(now: float, prev: float) -> dict:
+    """1년 전 같은 분기와 비교. 어느 한쪽이 적자(0 이하)면 %가 뜻이 없어 말로 표시."""
+    if prev > 0 and now > 0:
+        return {"kind": "pct", "pct": round((now / prev - 1) * 100), "down": bool(now < prev)}
+    if prev > 0:
+        return {"kind": "to_loss", "down": True}
+    if now > 0:
+        return {"kind": "to_profit", "down": False}
+    return {"kind": "loss", "down": bool(now < prev)}
+
+
+def summarize_fundamentals(q: pd.DataFrame, price: float, currency: str | None,
+                           splits: pd.Series, today) -> dict | None:
+    """분기 손익계산서로 PER과 1년 전 같은 분기 대비 이익·매출 증가를 정리."""
+    def row(name):
+        x = q.loc[name] if name in q.index else pd.Series(dtype=float)
+        return pd.to_numeric(x, errors="coerce").dropna().sort_index()
+
+    eps, rev = row("Diluted EPS"), row("Total Revenue")
+    if eps.empty:
+        return None
+    last = eps.index[-1]
+    if (pd.Timestamp(today) - last).days > 200:         # 너무 오래된 실적은 쓰지 않음
+        return None
+
+    def year_ago(s):
+        """마지막 분기와 1년 전 같은 분기의 값."""
+        prev = [v for d, v in s.items() if 350 <= (last - d).days <= 380]
+        return (float(s[last]), float(prev[0])) if last in s.index and prev else None
+
+    # Yahoo 값끼리 앞뒤가 맞는지: 1주당 이익 ≈ 순이익 ÷ 주식 수
+    ni, sh = row("Net Income Common Stockholders"), row("Diluted Average Shares")
+
+    def odd(d):
+        if d not in ni.index or not sh.get(d):
+            return False
+        calc = float(ni[d] / sh[d])
+        return abs(calc - eps[d]) > max(0.1, 0.5 * max(abs(calc), abs(eps[d])))
+
+    out = {"quarter": last.strftime("%Y-%m-%d"), "per": None, "per_note": None,
+           "eps": None, "rev": None, "one_off": False}
+    e, r = year_ago(eps), year_ago(rev)
+    split_dates = [pd.Timestamp(d).tz_localize(None) for d in splits.index]
+    yr = [d for d in eps.index if (last - d).days <= 380]
+    if e and not any(odd(d) for d in (yr[0], last)) and not any(d > yr[0] for d in split_dates):
+        out["eps"] = _growth(*e)
+    if r and r[1] > 0:
+        out["rev"] = {"kind": "pct", "pct": round((r[0] / r[1] - 1) * 100),
+                      "down": bool(r[0] < r[1])}
+
+    q4 = eps.iloc[-4:]
+    if len(q4) < 4 or (last - q4.index[0]).days > 290:   # 최근 4개 분기가 이어져야 함
+        out["per_note"] = "missing"
+    elif (any(odd(d) for d in q4.index) or any(d > q4.index[0] for d in split_dates)
+          or (len(ni) and ni.index[-1] > last)):          # 순이익만 새 분기가 나온 경우
+        out["per_note"] = "unclear"
+    elif q4.sum() <= 0:
+        out["per_note"] = "loss"
+    elif currency != "USD":
+        out["per_note"] = "currency" if currency else "missing"
+    else:
+        out["per"] = round(price / float(q4.sum()), 1)
+        out["one_off"] = bool(q4.max() > 0.6 * q4.sum())  # 한 분기 이익이 대부분을 차지
+    return out
+
+
+def fundamentals(ticker: str, price: float) -> dict | None:
+    """앱의 '회사 실적' 줄에만 쓰는 참고 정보. 후보 선정·점수·순서에는 쓰지 않습니다.
+    못 구하면 None → 앱은 '자료 없음'으로 표시합니다."""
+    import yfinance as yf
+    try:
+        t = yf.Ticker(ticker)
+        q = t.quarterly_income_stmt
+        if q is None or q.empty:
+            return None
+        h = t.history(period="2y", auto_adjust=False)
+        sp = h["Stock Splits"] if "Stock Splits" in h else pd.Series(dtype=float)
+        return summarize_fundamentals(q, price, _report_currency(ticker), sp[sp != 0],
+                                      datetime.now(timezone.utc).date())
+    except Exception as e:
+        print(f"[warn] 실적 {ticker}:", e)
+        return None
+
+
 # ============================== 5. 실행 ==============================
 def run():
     t0 = time.time()
@@ -638,6 +740,12 @@ def run():
     watch.sort(key=lambda r: (r["gap_pct"], -r["rs_rank"]))
     watch = [_earn(r) for r in watch[:CFG["zg_max_watch"]]]
     watch.sort(key=lambda r: (r["earnings_soon"], r["gap_pct"]))
+
+    # 회사 실적(참고용): 목록과 순서가 모두 정해진 뒤에 붙이기만 함
+    shown = final + breakouts + watch
+    for r in shown:
+        r["fund"] = fundamentals(r["ticker"], r["price"])
+    print(f"회사 실적 {sum(r['fund'] is not None for r in shown)}/{len(shown)}개")
 
     # 2B 경고: 최근 돌파부터, 잰거(3배) 돌파 먼저
     fails.sort(key=lambda r: (not r["listed"], r["days"], not r["zanger"], -r["vol_x"]))
