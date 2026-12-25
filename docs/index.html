@@ -11,80 +11,81 @@
 <title>오늘의 셋업</title>
 <style>
   :root{
-    --bg:#f1efe9; --card:#fdfcf7; --ink:#1b1b1a; --sub:#6b6a66; --line:#dcd9d0;
+    --bg:#f1efe9; --card:#fdfcf7; --ink:#1b1b1a; --sub:#45443f; --line:#dcd9d0;
     --entry:#9a6a12; --entry-bg:#f1ebe2; --tgt:#137a45; --tgt-bg:#e3ece6;
     --stop:#b3231f; --stop-bg:#f6e6e2; --chip-red:#f3e1dd;
   }
   *{box-sizing:border-box}
+  button,select{font-family:inherit;font-weight:500}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;font-weight:500;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
   header h1{font-size:22px;margin:6px 0 2px}
-  header .meta{color:var(--sub);font-size:13px}
+  header .meta{color:var(--sub);font-size:15px}
   .bar{display:flex;gap:8px;margin:14px 0 6px;align-items:center}
   .seg{display:flex;background:#e6e3db;border-radius:999px;padding:3px}
-  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub)}
-  .seg button.on{background:var(--card);color:var(--ink);font-weight:600}
-  select{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 8px;font-size:13px}
+  .seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:16px;color:var(--sub)}
+  .seg button.on{background:var(--card);color:var(--ink);font-weight:700}
+  select{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 8px;font-size:15px}
   .head{display:flex;justify-content:space-between;color:var(--sub);font-weight:700;margin:12px 4px 8px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px 14px;margin-bottom:12px}
   .top{display:flex;justify-content:space-between;align-items:flex-start}
   .tk{font-size:28px;font-weight:800;letter-spacing:-.5px}
-  .nm{color:var(--sub);font-size:15px;margin-top:2px}
+  .nm{color:var(--sub);font-size:16.5px;margin-top:2px}
   .score{font-family:ui-monospace,Menlo,monospace;font-size:24px;color:#555}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-  .tag{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--entry);font-weight:600}
+  .tag{font-size:15px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--entry);font-weight:600}
   .tag.red{background:var(--chip-red);border-color:transparent;color:var(--stop)}
   .tag.src{background:#e6e3db;border-color:transparent;color:var(--ink)}
   .tag.src.pp{background:var(--ink);color:#fff}
   .tag.grn{background:var(--tgt-bg);border-color:transparent;color:var(--tgt)}
   .px{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .px div{border-radius:14px;padding:10px 10px 12px}
-  .px small{display:block;color:var(--sub);font-size:12px;margin-bottom:4px}
+  .px small{display:block;color:var(--sub);font-size:14px;margin-bottom:4px}
   .px b{font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:600}
   .e{background:var(--entry-bg)} .e b{color:var(--entry)}
   .t{background:var(--tgt-bg)} .t b{color:var(--tgt)}
   .s{background:var(--stop-bg)} .s b{color:var(--stop)}
-  .rr{color:var(--sub);font-size:14px;margin:12px 2px}
+  .rr{color:var(--sub);font-size:16px;margin:12px 2px}
   .foot{display:flex;align-items:center;gap:10px;margin-top:6px}
-  .pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .pill{font-size:15px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
   .pill.warn{border-color:var(--stop);color:var(--stop)}
-  .sec{color:var(--sub);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .adopt{border:1px solid #bbb;background:none;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700}
+  .sec{color:var(--sub);font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adopt{border:1px solid #bbb;background:none;border-radius:999px;padding:9px 18px;font-size:16.5px;font-weight:700}
   .adopt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  details{margin-top:10px;font-size:13px;color:var(--sub)}
+  details{margin-top:10px;font-size:15px;color:var(--sub)}
   details summary{cursor:pointer}
   .bd{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:8px}
   .bd i{display:block;height:6px;border-radius:3px;background:#d9d4c7}
   .bd i span{display:block;height:100%;border-radius:3px;background:var(--entry)}
   .kv{margin-top:8px;line-height:1.7}
   .empty{text-align:center;color:var(--sub);padding:40px 10px}
-  .note{color:var(--sub);font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
+  .note{color:var(--sub);font-size:14px;text-align:center;margin-top:20px;line-height:1.6}
   /* 잰거 돌파 · 돌파 대기 */
   :root{--ok:#137a45; --ok-bg:#e3ece6; --warn:#b5600b; --warn-bg:#fbeedd}
   .bar{flex-wrap:wrap}
-  .seg{max-width:100%}
-  .seg button{padding:7px 9px;font-size:13.5px;white-space:nowrap}
-  @media (max-width:389px){ .seg button{padding:7px 6px;font-size:12.5px} .px div{padding:10px 7px 12px} .px b{font-size:15px} }
+  .seg{width:100%}
+  .seg button{flex:1 1 auto;padding:8px 4px;font-size:15.5px;letter-spacing:-.3px;white-space:nowrap}
+  @media (max-width:389px){ .seg button{padding:8px 2px;font-size:14.5px} .px div{padding:10px 7px 12px} .px b{font-size:15px} }
   .nw{white-space:nowrap}
   .card.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
   .card.warn{border-color:#e2b27a;box-shadow:inset 4px 0 0 var(--warn)}
-  .badge{display:inline-block;font-size:14px;font-weight:800;padding:6px 12px;border-radius:999px}
+  .badge{display:inline-block;flex:none;white-space:nowrap;font-size:16px;font-weight:800;padding:6px 12px;border-radius:999px}
   .badge.ok{background:var(--ok-bg);color:var(--ok)}
   .badge.no{background:#ebe8e0;color:var(--sub)}
   .tag.org{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
   .big{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
   .big div{background:#f2f0ea;border-radius:14px;padding:10px 10px 12px}
-  .big small{display:block;color:var(--sub);font-size:12px;margin-bottom:4px}
+  .big small{display:block;color:var(--sub);font-size:14px;margin-bottom:4px}
   .big b{font-family:ui-monospace,Menlo,monospace;font-size:18px}
   .big b.g{color:var(--ok)} .big b.o{color:var(--warn)}
   .wcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
   .wcard.warn{box-shadow:inset 4px 0 0 var(--warn)}
   .wrow{display:flex;align-items:baseline;gap:8px}
   .wrow .tk{font-size:20px}
-  .wrow .nm{flex:1;font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .wline{font-size:15px;margin-top:4px}
+  .wrow .nm{flex:1;font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wline{font-size:16.5px;margin-top:4px}
   .wline b{font-family:ui-monospace,Menlo,monospace}
   .wline .left{color:var(--ok);font-weight:800}
   .sell{margin-top:8px;line-height:1.75;color:var(--ink)}
@@ -103,16 +104,16 @@
   /* 돌파폭(ATR)·거래량 참고 표시 */
   .ref summary{line-height:1.9;color:var(--ink)}
   .ref table{width:100%;border-collapse:collapse;margin:8px 0;text-align:center}
-  .ref th,.ref td{padding:6px 4px;border:1px solid var(--line);font-weight:400}
+  .ref th,.ref td{padding:6px 4px;border:1px solid var(--line);font-weight:500}
   .ref td.now{background:#ebe8e0;color:var(--ink);font-weight:800}
   /* 2B 가짜 돌파 경고 */
   .card.fb{border-color:#e2b27a;box-shadow:inset 4px 0 0 var(--warn)}
   .badge.fb{background:var(--warn-bg);color:var(--warn)}
   .head.fbh{margin-top:26px;color:var(--warn)}
   .wline .dn{color:var(--warn);font-weight:800}
-  .wsub{font-size:13px;color:var(--sub);margin-top:4px}
+  .wsub{font-size:15px;color:var(--sub);margin-top:4px}
   /* 시장 상태(참고용 한 줄) */
-  .mkt{margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:14px}
+  .mkt{margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:16px}
   .mkt summary{display:flex;align-items:center;gap:12px;list-style:none}
   .mkt summary::-webkit-details-marker{display:none}
   .mkt summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--sub);transform:rotate(90deg)}
@@ -121,9 +122,9 @@
   .mkt.dn .ic{background:var(--warn-bg);color:var(--warn)}
   .mkt .st{display:block;font-size:17px;font-weight:700;color:var(--ink);line-height:1.35}
   .mkt .st b{color:var(--ok);font-weight:800} .mkt.dn .st b{color:var(--warn)}
-  .mkt .ds{display:block;font-size:13px;color:var(--sub);margin-top:2px}
-  .mkt .kv{font-size:13px;border-top:1px solid var(--line);padding-top:8px;margin-top:10px;word-break:keep-all}
-  .empty.sm{padding:14px 10px;font-size:13px}
+  .mkt .ds{display:block;font-size:15px;color:var(--sub);margin-top:2px}
+  .mkt .kv{font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:10px;word-break:keep-all}
+  .empty.sm{padding:14px 10px;font-size:15px}
 </style>
 </head>
 <body>
@@ -199,7 +200,7 @@ function growth(g){
 function fundLine(it){
   if(!("fund" in it)) return "";                 // 예전 데이터에는 없음
   const f = it.fund;
-  if(!f) return `<div class="kv" style="font-size:13px;color:var(--sub)">회사 실적 · 자료 없음</div>`;
+  if(!f) return `<div class="kv" style="font-size:15px;color:var(--sub)">회사 실적 · 자료 없음</div>`;
   const [y, m] = f.quarter.split("-");
   const why = {loss: "적자라 계산 안 됨", currency: "달러로 발표하지 않는 회사라 계산 안 함",
     unclear: "자료가 서로 맞지 않아 계산 안 함", missing: "자료 없음"}[f.per_note];
@@ -230,7 +231,7 @@ const ymd = d => { const [y, m, dd] = d.split("-"); return `${y.slice(2)}년 ${+
 function stageLine(it){
   if(!("base" in it)) return "";                 // 예전 데이터에는 없음
   const b = it.base;
-  if(!b) return `<div class="kv" style="font-size:13px;color:var(--sub)">돌파 단계 · 자료 없음</div>`;
+  if(!b) return `<div class="kv" style="font-size:15px;color:var(--sub)">돌파 단계 · 자료 없음</div>`;
   const n = b.stage, hit = it.kind === "breakout";
   const under = b.base && b.base.pivot > it.price;
   const txt = b.state === "breakout" ? `이번에 ${n}단계 돌파`
@@ -371,7 +372,7 @@ function pocketCard(it, adopted){
     <div class="rr">손절 -${it.risk_pct}% · 하락일 최대 거래량의 ${it.vol_x.toFixed(1)}배</div>
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, rec)}</div>
-    ${rec ? `<div class="kv" style="font-size:13px;color:var(--sub)">채택일 ${rec.date} · ${!mine ? `당시 종가 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 포켓 피벗 목록에 없어 채택 때 정보예요"}</div>` : ""}
+    ${rec ? `<div class="kv" style="font-size:15px;color:var(--sub)">채택일 ${rec.date} · ${!mine ? `당시 종가 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 포켓 피벗 목록에 없어 채택 때 정보예요"}</div>` : ""}
     ${stageLine(it)}
     ${fundLine(it)}
     <details><summary>신호 · 매도 기준 · 투자 비중</summary>
