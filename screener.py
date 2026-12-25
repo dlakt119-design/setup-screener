@@ -24,6 +24,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from pandas.tseries.holiday import (AbstractHolidayCalendar, GoodFriday, Holiday, USLaborDay,
+                                    USMartinLutherKingJr, USMemorialDay, USPresidentsDay,
+                                    USThanksgivingDay, nearest_workday, sunday_to_monday)
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "docs"
@@ -48,7 +51,9 @@ CFG = {
     "target_mode": "measured",        # "measured"(구조적 목표) 또는 "fixed"
     "fixed_r": 3.0,
     # 실적
-    "earnings_block_days": 14,        # 달력일 기준(≈10거래일) 이내면 제외
+    "earnings_block_days": 10,        # 실적 발표까지 이 거래일 수 이내면 제외 (휴장일은 빼고 셈)
+    # 데이터 점검
+    "min_coverage": 0.70,             # 주가를 받은 종목이 이 비율보다 적으면 저장하지 않고 중단
     # 기타
     "min_rs_rank": 70,
     "min_score": 50,
@@ -102,6 +107,42 @@ UA = {
 SOURCES: dict[str, str] = {}      # 목록별 결과 기록 (data.json 에 저장)
 
 
+# ============================== 0. 미국 장 달력 ==============================
+class NYSEHolidays(AbstractHolidayCalendar):
+    """뉴욕증권거래소 정기 휴장일. 국가 애도일 같은 임시 휴장은 들어 있지 않습니다."""
+    rules = [
+        Holiday("새해", month=1, day=1, observance=sunday_to_monday),   # 토요일이면 대체 휴장 없음
+        USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+        Holiday("준틴스", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+        Holiday("독립기념일", month=7, day=4, observance=nearest_workday),
+        USLaborDay, USThanksgivingDay,
+        Holiday("성탄절", month=12, day=25, observance=nearest_workday),
+    ]
+
+
+def trading_days_until(day, today) -> int:
+    """today 다음 날부터 day 까지의 거래일 수. 오늘이면 0."""
+    hol = NYSEHolidays().holidays(pd.Timestamp(today), pd.Timestamp(day))
+    return int(np.busday_count(np.datetime64(today, "D") + 1, np.datetime64(day, "D") + 1,
+                               holidays=hol.values.astype("datetime64[D]")))
+
+
+def is_half_day(day) -> bool:
+    """오후 1시에 일찍 끝나는 날: 추수감사절 다음 날, 독립기념일 전날(7/3), 성탄절 전날(12/24)."""
+    d = pd.Timestamp(day)
+    if d.month == 11:
+        return d.weekday() == 4 and 23 <= d.day <= 29         # 넷째 목요일의 다음 날
+    return (d.month, d.day) in ((7, 3), (12, 24)) and d.weekday() <= 3
+
+
+def last_closed_day() -> pd.Timestamp:
+    """이미 마감한 날짜 중 가장 늦은 날(뉴욕 시간). 장중에 실행하면 어제가 됩니다."""
+    now = pd.Timestamp.now(tz="America/New_York").tz_localize(None)
+    close = pd.Timedelta(hours=13 if is_half_day(now) else 16, minutes=15)
+    today = now.normalize()
+    return today if now >= today + close else today - pd.Timedelta(days=1)
+
+
 # ============================== 1. 종목 리스트 ==============================
 def _get(url: str) -> str:
     import requests
@@ -123,7 +164,7 @@ def _pick(cols: dict, *names):
     return None
 
 
-def _wiki_table(url: str, min_rows: int) -> pd.DataFrame | None:
+def _wiki_table(url: str, min_rows: int, max_rows: int = 10_000) -> pd.DataFrame | None:
     """티커 컬럼(Ticker/Symbol)이 있고 행이 충분한 첫 표."""
     for t in _read_html(url):
         if isinstance(t.columns, pd.MultiIndex):
@@ -131,8 +172,8 @@ def _wiki_table(url: str, min_rows: int) -> pd.DataFrame | None:
         cols = {str(c).strip().lower(): c for c in t.columns}
         tk = _pick(cols, "ticker", "symbol")
         nm = _pick(cols, "company", "security", "name")
-        if tk is not None and nm is not None and len(t) >= min_rows:
-            sec = _pick(cols, "gics sector", "sector", "industry")
+        if tk is not None and nm is not None and min_rows <= len(t) <= max_rows:
+            sec = _pick(cols, "gics sector", "icb industry", "sector", "industry")
             return pd.DataFrame({"ticker": t[tk], "name": t[nm],
                                  "sector": t[sec] if sec is not None else ""})
     return None
@@ -184,40 +225,17 @@ def _nasdaq_json(url: str) -> dict:
     return r.json()
 
 
-def _wiki_headers(url: str) -> str:
-    """진단용: 페이지 표들의 헤더 요약."""
-    try:
-        out = []
-        for t in _read_html(url)[:8]:
-            out.append(f"{len(t)}행:{[str(c)[:20] for c in list(t.columns)[:4]]}")
-        return " | ".join(out)[:300]
-    except Exception as e:
-        return repr(e)[:150]
-
-
 def _ndx() -> pd.DataFrame | None:
-    url = "https://en.wikipedia.org/wiki/Nasdaq-100"
     errs = []
-    try:
-        html = _get(url)
-        for kw in ({"attrs": {"id": "constituents"}}, {"match": "Ticker"}, {"match": "Symbol"}):
-            try:
-                tables = pd.read_html(io.StringIO(html), **kw)
-            except ValueError:
-                continue
-            for t in tables:
-                if isinstance(t.columns, pd.MultiIndex):
-                    t.columns = [c[-1] for c in t.columns]
-                cols = {str(c).strip().lower(): c for c in t.columns}
-                tk = _pick(cols, "ticker", "symbol")
-                nm = _pick(cols, "company", "security", "name")
-                if tk is not None and nm is not None and 90 <= len(t) <= 110:
-                    sec = _pick(cols, "gics sector", "icb industry", "sector", "industry")
-                    return pd.DataFrame({"ticker": t[tk], "name": t[nm],
-                                         "sector": t[sec] if sec is not None else ""})
-        errs.append("위키 표 없음(" + str(len(html)) + "자)")
-    except Exception as e:
-        errs.append("위키 " + repr(e)[:150])
+    # 구성 종목 표는 2026년에 별도 문서로 옮겨짐. 다시 합쳐질 때를 대비해 원래 문서도 확인
+    for page in ("List_of_NASDAQ-100_companies", "Nasdaq-100"):
+        try:
+            df = _wiki_table("https://en.wikipedia.org/wiki/" + page, 90, 110)
+            if df is not None:
+                return df
+            errs.append(f"위키 {page} 표 없음")
+        except Exception as e:
+            errs.append(f"위키 {page} " + repr(e)[:150])
     # 예비: Nasdaq 공식 구성종목 목록
     try:
         rows = _nasdaq_json(
@@ -312,6 +330,7 @@ def download_prices(tickers: list[str], chunk: int = 150, period: str = "2y",
                     min_len: int = 260) -> dict[str, pd.DataFrame]:
     import yfinance as yf
     out: dict[str, pd.DataFrame] = {}
+    closed = last_closed_day()
     for i in range(0, len(tickers), chunk):
         part = tickers[i:i + chunk]
         for attempt in range(3):
@@ -327,7 +346,8 @@ def download_prices(tickers: list[str], chunk: int = 150, period: str = "2y",
         for t in part:
             try:
                 d = df[t] if len(part) > 1 else df
-                d = d.dropna(how="all")
+                d = d.dropna(subset=["Open", "High", "Low", "Close"])
+                d = d[d.index <= closed]               # 아직 안 끝난 오늘 장은 쓰지 않음
                 if len(d) >= min_len:
                     out[t] = d[["Open", "High", "Low", "Close", "Volume"]].copy()
             except KeyError:
@@ -414,7 +434,10 @@ def analyze(d: pd.DataFrame, rs_rank: float) -> dict | None:
         return None
 
     # ── 3) 거래량 수축 ──
-    pb_vol = float(v.iloc[hi_pos + 1:].mean())
+    # 일찍 끝나는 날은 거래 시간이 짧아 거래량이 적을 뿐이라 평균에서 뺌
+    pb = v.iloc[hi_pos + 1:]
+    full = pb[[not is_half_day(x) for x in pb.index]]
+    pb_vol = float((full if len(full) else pb).mean())
     dry = pb_vol / float(vol50.iloc[-1])
 
     # ── 4) 변동성 수축 ──
@@ -664,7 +687,7 @@ def pick_pockets(rows: list[dict], today) -> tuple[list[dict], int]:
             continue
         ed = next_earnings(r["ticker"])
         r["earnings"] = ed.isoformat() if ed else None
-        if ed and (ed - today).days <= CFG["earnings_block_days"]:
+        if ed and trading_days_until(ed, today) <= CFG["earnings_block_days"]:
             continue
         out.append(r)
     return out, checked
@@ -1027,16 +1050,57 @@ def fundamentals(ticker: str, price: float, sector: str = "") -> dict | None:
 
 
 # ============================== 5. 실행 ==============================
+def fill_sector(r: dict) -> None:
+    """미국 상장 목록에는 업종이 없어, 화면에 나올 종목만 Yahoo에서 채움."""
+    if r.get("sector") not in (None, "", "nan"):
+        return
+    import yfinance as yf
+    try:
+        r["sector"] = yf.Ticker(r["ticker"]).info.get("sector") or ""
+    except Exception:
+        r["sector"] = ""
+
+
+def json_safe(x):
+    """NaN·무한대가 하나라도 있으면 앱이 data.json 전체를 못 읽으므로 빈 값(null)으로 바꿈."""
+    if isinstance(x, dict):
+        return {k: json_safe(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [json_safe(v) for v in x]
+    if isinstance(x, (float, np.floating)):
+        return float(x) if math.isfinite(x) else None
+    return x
+
+
+def recorded_after_close(path: Path, as_of: str) -> bool:
+    """그날 장이 끝난 뒤 만든 기록이 이미 있는지. 있으면 휴장일 재실행 등으로 덮어쓰지 않습니다."""
+    try:
+        made = pd.Timestamp(json.loads(path.read_text(encoding="utf-8"))["generated_at"])
+    except (OSError, ValueError, KeyError):
+        return False
+    close = pd.Timestamp(as_of, tz="America/New_York") + pd.Timedelta(
+        hours=13 if is_half_day(as_of) else 16)
+    return made >= close
+
+
 def run():
     t0 = time.time()
     uni = get_universe()
     print(f"유니버스 {len(uni)}종목")
     prices = download_prices(uni["ticker"].tolist())
     print(f"가격 데이터 {len(prices)}종목")
+    if len(prices) < len(uni) * CFG["min_coverage"]:
+        sys.exit(f"주가를 {len(uni)}종목 중 {len(prices)}개만 받아 중단합니다. 앱에는 이전 결과가 그대로 남습니다.")
+
+    # 기준일 = 가장 많은 종목의 마지막 거래일. 거래정지 등으로 그날 주가가 없는 종목은 뺌
+    last_bar = pd.Series([d.index[-1] for d in prices.values()]).mode().iloc[-1]
+    stale = sorted(t for t, d in prices.items() if d.index[-1] != last_bar)
+    prices = {t: d for t, d in prices.items() if d.index[-1] == last_bar}
+    if stale:
+        print(f"{last_bar:%Y-%m-%d} 주가가 없어 뺀 종목 {len(stale)}개:", ", ".join(stale[:30]))
 
     rs = pd.Series({t: rs_raw(d["Close"]) for t, d in prices.items()}).dropna()
     rs_rank = rs.rank(pct=True) * 99
-    last_bar = max(d.index[-1] for d in prices.values())
 
     meta = uni.set_index("ticker")
     rows, zg_rows, pp_rows, fails, pins = [], [], [], [], {}
@@ -1060,7 +1124,7 @@ def run():
         except Exception as e:
             print(f"[warn] 잰거 {t}:", e)
         try:
-            p = pocket_check(d, float(rs_rank[t])) if d.index[-1] == last_bar else None
+            p = pocket_check(d, float(rs_rank[t]))
             if p:
                 m = meta.loc[t]
                 p.update({"ticker": t, "name": str(m["name"]),
@@ -1087,8 +1151,8 @@ def run():
                         "sector": str(m["sector"] or ""), "index": m["index"]})
             rows.append(res)
 
-    # 하루 급등 뒤 가격이 묶인 종목은 세 목록에서 빼고, 무엇을 뺐는지 따로 남김
-    near = {r["ticker"] for r in rows} | {
+    # 하루 급등 뒤 가격이 묶인 종목은 네 목록에서 빼고, 무엇을 뺐는지 따로 남김
+    near = {r["ticker"] for r in rows + pp_rows} | {
         r["ticker"] for r in zg_rows
         if r["kind"] == "watch" or (r["r"] >= CFG["min_r"] and r["vol_x"] >= 1.4)}
     pinned = [pins[t] for t in sorted(near) if t in pins]
@@ -1104,23 +1168,19 @@ def run():
     for r in rows:
         ed = next_earnings(r["ticker"])
         r["earnings"] = ed.isoformat() if ed else None
-        if not r.get("sector") or r["sector"] == "nan":
-            try:
-                import yfinance as yf
-                r["sector"] = yf.Ticker(r["ticker"]).info.get("sector") or ""
-            except Exception:
-                r["sector"] = ""
-        if ed and (ed - today).days <= CFG["earnings_block_days"]:
+        fill_sector(r)
+        if ed and trading_days_until(ed, today) <= CFG["earnings_block_days"]:
             continue
         final.append(r)
         if len(final) >= CFG["max_results"]:
             break
 
-    # 잰거 돌파 / 돌파 대기: 실적 발표 10거래일(14일) 이내면 '실적 임박' 표시 후 뒤로 보냄
+    # 잰거 돌파 / 돌파 대기: 실적 발표 10거래일 이내면 '실적 임박' 표시 후 뒤로 보냄
     def _earn(r):
         ed = next_earnings(r["ticker"])
         r["earnings"] = ed.isoformat() if ed else None
-        r["earnings_soon"] = bool(ed and (ed - today).days <= CFG["earnings_block_days"])
+        fill_sector(r)                         # 금융회사는 현금흐름을 계산하지 않으므로 꼭 필요
+        r["earnings_soon"] = bool(ed and trading_days_until(ed, today) <= CFG["earnings_block_days"])
         return r
 
     breakouts = [r for r in zg_rows if r["kind"] == "breakout" and r["r"] >= CFG["min_r"]
@@ -1173,9 +1233,13 @@ def run():
     }
     OUT_DIR.mkdir(exist_ok=True)
     HIST_DIR.mkdir(exist_ok=True)
-    txt = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
+    txt = json.dumps(json_safe(payload), ensure_ascii=False, indent=1, default=str, allow_nan=False)
     (OUT_DIR / "data.json").write_text(txt, encoding="utf-8")
-    (HIST_DIR / f"{payload['as_of']}.json").write_text(txt, encoding="utf-8")
+    hist = HIST_DIR / f"{payload['as_of']}.json"
+    if recorded_after_close(hist, payload["as_of"]):
+        print(f"{hist.name} 기록이 이미 있어 그대로 둡니다(앱 화면만 갱신).")
+    else:
+        hist.write_text(txt, encoding="utf-8")
     print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 포켓 피벗 {len(pockets)}개, 2B 경고 {len(fails)}개, 가격 묶임 제외 {len(pinned)}개, "
           f"{time.time() - t0:.0f}초")
 
