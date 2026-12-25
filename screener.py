@@ -521,9 +521,13 @@ def zanger_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
         r_mult = CFG["zg_target"] / risk if risk > 0 else 0
         zanger = vol_x >= CFG["zg_vol_mult"]
         chase = ext > CFG["zg_max_extend"]
+        # 참고 표시용(선정·순서에는 쓰지 않음): 돌파 전날까지의 14일 평균 변동폭과, 그 몇 배만큼 돌파가를 넘었는지
+        atr14 = float(atr(d).iloc[-2])
+        ext_atr = round((close - pivot) / atr14, 2) if atr14 > 0 else None
         return {**base, "kind": "breakout",
                 "vol_x": round(vol_x, 2), "volume": int(v.iloc[-1]),
                 "ext_pct": round(ext * 100, 1),
+                "atr": round(atr14, 2), "ext_atr": ext_atr,
                 "open_gap_pct": round((float(d["Open"].iloc[-1]) / pivot - 1) * 100, 1),
                 "zanger": bool(zanger), "chase": bool(chase),
                 "entry": round(entry, 2), "stop": round(stop, 2),
