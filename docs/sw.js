@@ -1,4 +1,4 @@
-const CACHE = "setup-v16";
+const CACHE = "setup-v17";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -19,7 +19,12 @@ self.addEventListener("fetch", e => {
     e.respondWith(fetch(e.request, page ? {cache: "no-cache"} : undefined).then(r => {
       if (!r.ok) throw new Error(r.status);          // 오류 화면으로 저장본을 덮어쓰지 않음
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); return r;
-    }).catch(() => caches.match(key).then(r => r || Response.error())));
+    }).catch(() => caches.match(key).then(r => {
+      if (!r) return Response.error();
+      if (page) return r;
+      const headers = new Headers(r.headers); headers.set("X-Saved", "1");   // 저장본이라고 앱에 알림
+      return new Response(r.body, {headers});
+    })));
   } else {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
   }
