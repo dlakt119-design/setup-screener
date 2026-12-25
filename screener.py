@@ -62,6 +62,11 @@ CFG = {
     "zg_max_watch": 30,
     # 스퍼랜디 2B (가짜 돌파 경고): 돌파 뒤 며칠 안에 종가가 돌파가 아래로 돌아오면 경고
     "fb_days": 5,                     # 돌파 뒤 5거래일 안
+    # 하루 급등 뒤 가격이 묶인 종목(인수 발표가 흔한 이유) 제외. 근거: tools/backtest_pinned.py
+    "pin_lookback": 126,              # 최근 126거래일(약 6개월)에서
+    "pin_jump": 0.12,                 # 하루 12% 이상 오른 날을 찾고
+    "pin_min_days": 10,               # 그 뒤 10거래일 이상 동안
+    "pin_range": 0.04,                # 종가 최고~최저 차이가 4% 이하면 '묶임'
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -542,6 +547,28 @@ def failed_breakout(d: pd.DataFrame, rs_rank: float) -> dict | None:
     return None
 
 
+# ============================== 3-3-2. 하루 급등 뒤 가격 묶임 ==============================
+def pinned_after_jump(d: pd.DataFrame) -> dict | None:
+    """하루에 크게 뛴 뒤 종가가 거의 안 움직이는 종목.
+    인수 발표가 나면 주가가 인수 가격 근처에 묶여 더 오를 여지가 적은데,
+    차트로는 '타이트한 자리'처럼 보입니다. 뉴스를 읽지 않으므로 인수라고 단정하지 않습니다."""
+    c = d["Close"].iloc[-(CFG["pin_lookback"] + 1):]
+    chg = (c / c.shift(1) - 1).iloc[1:]
+    if chg.empty or chg.isna().all():
+        return None
+    j = int(np.nanargmax(chg.values))
+    after = c.iloc[j + 1:]                       # 급등한 날 종가부터 오늘까지
+    days = len(after) - 1
+    if chg.iloc[j] < CFG["pin_jump"] or days < CFG["pin_min_days"]:
+        return None
+    rng = float(after.max() / after.min() - 1)
+    if rng > CFG["pin_range"]:
+        return None
+    return {"jump_date": pd.Timestamp(chg.index[j]).strftime("%Y-%m-%d"),
+            "jump_pct": round(float(chg.iloc[j]) * 100, 1), "days": days,
+            "range_pct": round(rng * 100, 1), "price": round(float(c.iloc[-1]), 2)}
+
+
 # ============================== 3-4. 시장 상태(참고용) ==============================
 def market_state(as_of: pd.Timestamp) -> dict | None:
     """S&P500 ETF(SPY) 종가가 200일선 위인지 아래인지. 앱 맨 위 한 줄 표시용이며
@@ -747,10 +774,17 @@ def run():
     rs_rank = rs.rank(pct=True) * 99
 
     meta = uni.set_index("ticker")
-    rows, zg_rows, fails = [], [], []
+    rows, zg_rows, fails, pins = [], [], [], {}
     for t, d in prices.items():
         if t not in rs_rank:
             continue
+        try:
+            pin = pinned_after_jump(d)
+            if pin:
+                m = meta.loc[t]
+                pins[t] = {"ticker": t, "name": str(m["name"]), **pin}
+        except Exception as e:
+            print(f"[warn] 가격 묶임 {t}:", e)
         try:
             z = zanger_check(d, float(rs_rank[t]))
             if z:
@@ -778,6 +812,14 @@ def run():
             res.update({"ticker": t, "name": str(m["name"]),
                         "sector": str(m["sector"] or ""), "index": m["index"]})
             rows.append(res)
+
+    # 하루 급등 뒤 가격이 묶인 종목은 세 목록에서 빼고, 무엇을 뺐는지 따로 남김
+    near = {r["ticker"] for r in rows} | {
+        r["ticker"] for r in zg_rows
+        if r["kind"] == "watch" or (r["r"] >= CFG["min_r"] and r["vol_x"] >= 1.4)}
+    pinned = [pins[t] for t in sorted(near) if t in pins]
+    rows = [r for r in rows if r["ticker"] not in pins]
+    zg_rows = [r for r in zg_rows if r["ticker"] not in pins]
 
     rows.sort(key=lambda x: x["score"], reverse=True)
 
@@ -841,13 +883,14 @@ def run():
         "breakouts": breakouts,
         "watch": watch,
         "fails": fails,
+        "pinned": pinned,
     }
     OUT_DIR.mkdir(exist_ok=True)
     HIST_DIR.mkdir(exist_ok=True)
     txt = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
     (OUT_DIR / "data.json").write_text(txt, encoding="utf-8")
     (HIST_DIR / f"{payload['as_of']}.json").write_text(txt, encoding="utf-8")
-    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 2B 경고 {len(fails)}개, "
+    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 2B 경고 {len(fails)}개, 가격 묶임 제외 {len(pinned)}개, "
           f"{time.time() - t0:.0f}초")
 
 
