@@ -36,6 +36,8 @@
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
   .tag{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--entry);font-weight:600}
   .tag.red{background:var(--chip-red);border-color:transparent;color:var(--stop)}
+  .tag.src{background:#e6e3db;border-color:transparent;color:var(--ink)}
+  .tag.src.pp{background:var(--ink);color:#fff}
   .tag.grn{background:var(--tgt-bg);border-color:transparent;color:var(--tgt)}
   .px{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .px div{border-radius:14px;padding:10px 10px 12px}
@@ -168,6 +170,12 @@ const fbTag = t => { const f = fails().get(t);
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch {} };
 
+// 채택 기록의 열쇠: 눌림목은 티커 그대로(예전 기록과 같음), 포켓 피벗은 앞에 "pocket:"을 붙여 따로 저장
+const adoptKey = it => (it.kind === "pocket" ? "pocket:" : "") + it.ticker;
+const adoptBtn = (it, on) => `<button class="adopt ${on ? "on" : ""}" data-t="${adoptKey(it)}">${on ? "채택됨" : "채택"}</button>`;
+const fromTag = it => tab !== "mine" ? "" : it.kind === "pocket"
+  ? `<span class="tag src pp">포켓 피벗에서 채택</span>` : `<span class="tag src">눌림목에서 채택</span>`;
+
 function earnBadge(d){
   if(!d) return "";
   const days = Math.round((new Date(d) - new Date()) / 864e5);
@@ -235,7 +243,7 @@ function stageLine(it){
 
 function card(it, adopted){
   const on = !!adopted[it.ticker];
-  const tags = it.tags.map(t => {
+  const tags = fromTag(it) + it.tags.map(t => {
     const cls = t === "거래량 수축" ? "red" : (t === "추세 템플릿" ? "grn" : "");
     return `<span class="tag ${cls}">${t}</span>`;
   }).join("") + fbTag(it.ticker) + pinTag(it.ticker);
@@ -254,7 +262,7 @@ function card(it, adopted){
     </div>
     <div class="rr">${it.r.toFixed(2)}R · 리스크 ${it.risk_pct}%</div>
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
-      <button class="adopt ${on ? "on" : ""}" data-t="${it.ticker}">${on ? "채택됨" : "채택"}</button></div>
+      ${adoptBtn(it, on)}</div>
     ${stageLine(it)}
     ${fundLine(it)}
     <details><summary>점수 상세</summary>
@@ -323,20 +331,23 @@ function watchCard(it){
 }
 
 // 포켓 피벗: 돌파 전에 하락일 거래량을 모두 넘는 매수세가 들어온 종목
-function pocketCard(it){
+function pocketCard(it, adopted){
+  const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec;
   const pct = n => Math.min(25, Math.floor(n / it.risk_pct * 100));    // 계좌의 n%만 잃도록 할 때 투자 비중(한 종목 최대 25%)
   const when = it.days === 0 ? "마지막 거래일" : `${it.days}거래일 전`;
   return `<div class="card">
     <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
       <span class="badge ${it.days === 0 ? "ok" : "no"} nw">${md(it.signal_date)} 신호</span></div>
-    <div class="tags">${fbTag(it.ticker)}${it.expiry ? `<span class="tag org">옵션 만기일 거래량</span>` : ""}<span class="tag">${it.line}일선에서 상승</span><span class="tag grn">순이익률 ${it.margin_pct}%</span><span class="tag grn">ROE ${it.roe_pct}%</span></div>
+    <div class="tags">${fromTag(it)}${fbTag(it.ticker)}${it.expiry ? `<span class="tag org">옵션 만기일 거래량</span>` : ""}<span class="tag">${it.line}일선에서 상승</span><span class="tag grn">순이익률 ${it.margin_pct}%</span><span class="tag grn">ROE ${it.roe_pct}%</span></div>
     <div class="px">
-      <div class="e"><small>종가</small><b>${fmt(it.entry)}</b></div>
+      <div class="e"><small>${mine ? "채택 때 종가" : "종가"}</small><b>${fmt(it.entry)}</b></div>
       <div class="t"><small>매도 ${it.sell_line}일선</small><b>${fmt(it.sell_line === 10 ? it.sma10 : it.sma50)}</b></div>
       <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
     </div>
     <div class="rr">손절 -${it.risk_pct}% · 하락일 최대 거래량의 ${it.vol_x.toFixed(1)}배</div>
-    <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span></div>
+    <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
+      ${adoptBtn(it, rec)}</div>
+    ${rec ? `<div class="kv" style="font-size:13px;color:var(--sub)">채택일 ${rec.date} · ${!mine ? `당시 종가 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 포켓 피벗 목록에 없어 채택 때 정보예요"}</div>` : ""}
     ${stageLine(it)}
     ${fundLine(it)}
     <details><summary>신호 · 매도 기준 · 투자 비중</summary>
@@ -346,7 +357,7 @@ function pocketCard(it){
       10일선 ${fmt(it.sma10)} · 50일선 ${fmt(it.sma50)} · 가까운 선보다 ${it.ext_pct}% 위 · RS ${it.rs_rank}</div>
       <div class="kv"><b>매도 기준</b></div>
       <ol class="sell">
-        <li>손절 ${fmt(it.stop)} (종가 기준 -${it.risk_pct}%). 다른 가격에 샀다면 산 가격에서 -${it.risk_pct}%</li>
+        <li>손절 ${fmt(it.stop)} (${mine ? "채택 때 종가" : "종가"} 기준 -${it.risk_pct}%). 다른 가격에 샀다면 산 가격에서 -${it.risk_pct}%</li>
         <li>${it.sell_line === 10 ? `10일선을 ${Math.floor(it.held10 / 5)}주째 지키고 있어요. 10일선을 이탈하면 매도` : "10일선을 지킨 지 아직 7주가 안 됐어요. 50일선을 이탈하면 매도"}</li>
         <li>이탈: 종가가 선 아래로 내려간 다음 날, 전날 저가보다 더 떨어지는 것</li>
       </ol>
@@ -406,11 +417,12 @@ function marketLine(){
 function render(){
   $("#note").innerHTML = NOTES[tab];
   $("#sort").style.display = (tab === "all" || tab === "mine") ? "" : "none";
+  const adopted = load();
   if(tab === "pocket"){
     const list = data && data.pockets;
     $("#cnt").textContent = list ? `${list.length}개` : "";
     $("#list").innerHTML = !list ? `<div class="empty">다음 스캔부터 표시돼요.</div>`
-      : list.length ? `<div class="wsub" style="margin:0 4px 10px">차트 조건을 통과한 ${data.pockets_chart}개 중 이익·매출이 늘고 이익률과 ROE가 좋은 종목을 상대강도(RS) 높은 순으로 최대 10개 보여 줘요. 옵션 만기일에 나온 신호는 뒤에 둬요.</div>` + list.map(pocketCard).join("")
+      : list.length ? `<div class="wsub" style="margin:0 4px 10px">차트 조건을 통과한 ${data.pockets_chart}개 중 이익·매출이 늘고 이익률과 ROE가 좋은 종목을 상대강도(RS) 높은 순으로 최대 10개 보여 줘요. 옵션 만기일에 나온 신호는 뒤에 둬요.</div>` + list.map(i => pocketCard(i, adopted)).join("")
       : `<div class="empty">오늘은 조건에 맞는 종목이 없어요.</div>`;
     return;
   }
@@ -425,17 +437,21 @@ function render(){
     $("#list").innerHTML += pinSection();
     return;
   }
-  const adopted = load();
   let items = data ? [...data.items] : [];
   if(tab === "mine"){
     // 오늘 목록에 없는 채택 종목도 채택 당시 정보로 보여줌
-    const today = new Map(items.map(i => [i.ticker, i]));
-    items = Object.keys(adopted).map(t => today.get(t) || adopted[t].snap);
+    // 포켓 피벗은 종가와 손절가가 매일 바뀌므로 채택 당시 값으로 고정
+    const today = new Map([...items, ...((data && data.pockets) || [])].map(i => [adoptKey(i), i]));
+    items = Object.keys(adopted).map(k => {
+      const now = today.get(k), snap = adopted[k].snap;
+      return snap.kind === "pocket" && now ? {...now, live: true, entry: snap.entry, stop: snap.stop, risk_pct: snap.risk_pct} : now || snap;
+    });
   }
   const k = $("#sort").value;
-  items.sort((a,b) => k === "risk_pct" ? a[k]-b[k] : b[k]-a[k]);
-  $("#cnt").textContent = items.length + "개";
-  $("#list").innerHTML = items.length ? items.map(i => card(i, adopted)).join("")
+  items.sort((a,b) => k === "risk_pct" ? a[k]-b[k] : (b[k] ?? -1)-(a[k] ?? -1));   // 포켓 피벗은 점수가 없어 점수순에서 뒤로
+  const pp = items.filter(i => i.kind === "pocket").length;
+  $("#cnt").textContent = tab === "mine" && items.length ? `눌림목 ${items.length - pp} · 포켓 피벗 ${pp}` : items.length + "개";
+  $("#list").innerHTML = items.length ? items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : card(i, adopted)).join("")
     : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`;
   if(tab === "all") $("#list").innerHTML += pinSection();
 }
@@ -444,7 +460,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest(".adopt"); if(!b) return;
   const a = load(), t = b.dataset.t;
   if(a[t]) delete a[t];
-  else { const it = data.items.find(i => i.ticker === t) || a[t]?.snap;
+  else { const it = [...data.items, ...(data.pockets || [])].find(i => adoptKey(i) === t);
          a[t] = {date: data.as_of, entry: it.entry, snap: it}; }
   save(a); render();
 });
