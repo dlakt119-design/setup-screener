@@ -86,6 +86,7 @@
   .sell{margin-top:8px;line-height:1.75;color:var(--ink)}
   .sell li{margin-left:-18px}
   .wcard details{margin-top:6px}
+  .pin{margin-top:18px} .pin .wsub{margin-top:10px;line-height:1.6}
   /* 회사 실적(참고용) */
   .fund summary{line-height:1.6}
   .fund .up{color:var(--ok);font-weight:700} .fund .down{color:var(--warn);font-weight:700}
@@ -207,7 +208,7 @@ function card(it, adopted){
   const tags = it.tags.map(t => {
     const cls = t === "거래량 수축" ? "red" : (t === "추세 템플릿" ? "grn" : "");
     return `<span class="tag ${cls}">${t}</span>`;
-  }).join("") + fbTag(it.ticker);
+  }).join("") + fbTag(it.ticker) + pinTag(it.ticker);
   const max = {"추세":25,"상대강도":25,"눌림":20,"거래량":15,"변동성":15};
   const bd = Object.entries(it.breakdown || {}).map(([k,v]) =>
     `<span>${k}</span><i><span style="width:${v/max[k]*100}%"></span></i><span>${v}/${max[k]}</span>`).join("");
@@ -310,6 +311,18 @@ function fbSection(){
       : `<div class="empty sm">최근 5거래일 안에 돌파했다가 다시 내려온 종목이 없어요.</div>`);
 }
 
+// 하루 급등 뒤 가격이 묶여 목록에서 뺀 종목
+const pinTag = t => { const p = ((data && data.pinned) || []).find(x => x.ticker === t);
+  return p ? `<span class="tag org">가격 묶임 · ${md(p.jump_date)} 하루 +${Math.round(p.jump_pct)}% 뒤 제자리</span>` : ""; };
+function pinSection(){
+  const list = (data && data.pinned) || [];
+  if(!list.length) return "";
+  return `<details class="wcard pin"><summary>목록에서 뺀 종목 ${list.length}개 · 하루 급등 뒤 가격이 묶임</summary>
+    <div class="kv">하루에 12% 이상 뛴 뒤 10거래일 넘게 종가가 4% 안에서만 움직인 종목이에요. 인수 발표가 난 종목에서 흔하고, 그러면 인수 가격 근처에 묶여 더 오를 여지가 적어요. 뉴스를 읽고 판단한 것은 아니니 이유는 직접 확인해 주세요.</div>
+    ${list.map(p => `<div class="wsub"><b>${p.ticker}</b> ${p.name}<br>${md(p.jump_date)} 하루 +${p.jump_pct}% · 그 뒤 ${p.days}거래일 동안 ${p.range_pct}% 안에서 움직임 · 종가 ${fmt(p.price)}</div>`).join("")}
+  </details>`;
+}
+
 function marketLine(){
   const m = data && data.market;
   if(!m) return "";                         // 예전 데이터이거나 못 구한 날은 숨김
@@ -334,6 +347,7 @@ function render(){
       : list.length ? list.map(tab === "brk" ? brkCard : watchCard).join("")
       : `<div class="empty">${tab === "brk" ? "오늘 돌파한 종목이 없어요." : "돌파가 근처 종목이 없어요."}</div>`;
     if(tab === "brk") $("#list").innerHTML += fbSection();
+    $("#list").innerHTML += pinSection();
     return;
   }
   const adopted = load();
@@ -348,6 +362,7 @@ function render(){
   $("#cnt").textContent = items.length + "개";
   $("#list").innerHTML = items.length ? items.map(i => card(i, adopted)).join("")
     : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`;
+  if(tab === "all") $("#list").innerHTML += pinSection();
 }
 
 document.addEventListener("click", e => {
