@@ -124,6 +124,11 @@
   .mkt .st b{color:var(--ok);font-weight:800} .mkt.dn .st b{color:var(--warn)}
   .mkt .ds{display:block;font-size:15px;color:var(--sub);margin-top:2px}
   .mkt .kv{font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:10px;word-break:keep-all}
+  /* 자료 수신 상태 */
+  .fresh{margin-top:8px;font-size:15px;color:var(--sub);line-height:1.5;word-break:keep-all}
+  .fresh b{display:inline-block;margin-right:6px;padding:3px 11px;border-radius:999px;font-weight:800;background:var(--ok-bg);color:var(--ok)}
+  .fresh.late{padding:12px 14px;background:var(--warn-bg);border:1px solid #e2b27a;border-radius:16px;color:var(--ink)}
+  .fresh.late b{display:block;margin:0 0 2px;padding:0;background:none;color:var(--warn);font-size:17px}
   .empty.sm{padding:14px 10px;font-size:15px}
 </style>
 </head>
@@ -132,6 +137,7 @@
   <header>
     <h1>오늘의 셋업</h1>
     <div class="meta" id="meta">불러오는 중…</div>
+    <div id="fresh"></div>
     <div id="mkt"></div>
   </header>
 
@@ -439,6 +445,41 @@ function marketLine(){
   </details>`;
 }
 
+// ── 자료 수신 상태 ──
+// 날짜는 모두 UTC 자정의 밀리초로 계산해서 폰의 시간대와 상관없음
+const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), wday = t => new Date(t).getUTCDay();
+// 뉴욕증권거래소 정기 휴장일. screener.py 의 NYSEHolidays 와 같은 규칙(임시 휴장은 없음)
+function nyseHolidays(y){
+  const at = (m, d) => Date.UTC(y, m - 1, d);
+  const nth = (m, w, n) => { const f = at(m, 1); return f + ((w - wday(f) + 7) % 7 + (n - 1) * 7) * DAY; };
+  const near = t => t + (wday(t) === 6 ? -DAY : wday(t) === 0 ? DAY : 0);   // 토요일이면 금요일, 일요일이면 월요일
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19*a + b - Math.floor(b/4) - Math.floor((b - Math.floor((b+8)/25) + 1)/3) + 15) % 30,
+    l = (32 + 2*(b%4) + 2*Math.floor(c/4) - h - c%4) % 7, k = h + l - 7*Math.floor((a + 11*h + 22*l)/451) + 114;
+  const easter = at(Math.floor(k/31), k%31 + 1), ny = at(1, 1), may31 = at(5, 31);
+  return [wday(ny) === 0 ? ny + DAY : ny, nth(1, 1, 3), nth(2, 1, 3), easter - 2*DAY, may31 - (wday(may31) + 6) % 7 * DAY,
+    near(at(6, 19)), near(at(7, 4)), nth(9, 1, 1), nth(11, 4, 4), near(at(12, 25))].map(iso);
+}
+const isTrading = t => wday(t) % 6 !== 0 && !nyseHolidays(+iso(t).slice(0, 4)).includes(iso(t));
+const tradingDay = (t, step) => { do t += step * DAY; while(!isTrading(t)); return t; };   // t 다음(1) 또는 이전(-1) 거래일
+
+// 스캔은 거래일 22:30 UTC(다음 날 07:30 KST)에 시작. 늦게 시작하는 날을 감안해 09:00 KST(= 00:00 UTC)까지 기다린 뒤 판단
+function freshness(d, now){
+  const need = iso(tradingDay(Date.parse(iso(now)), -1));      // 지금쯤 들어와 있어야 할 마감일
+  if(d.as_of >= need) return {ok: true, next: tradingDay(Date.parse(d.as_of), 1) + DAY};   // 다음 자료가 들어올 한국 날짜
+  return {ok: false, need, ran: Date.parse(d.generated_at) >= Date.parse(need) + 22.5 * 36e5};
+}
+function freshLine(){
+  if(!data || !data.as_of || window.DEMO_DATA) return "";
+  const f = freshness(data, Date.now());
+  if(f.ok){
+    const today = iso(Date.now() + 9 * 36e5) === iso(f.next);
+    return `<div class="fresh"><b>자료 정상</b><span class="nw">다음 자료는 ${today ? "오늘" : `${md(iso(f.next))}(${"일월화수목금토"[wday(f.next)]})`} 아침 9시 전</span></div>`;
+  }
+  if(saved) return `<div class="fresh late"><b>새 자료를 확인하지 못했어요</b>인터넷 연결을 확인하고 앱을 다시 열어 주세요. 지금은 폰에 저장된 ${md(data.as_of)} 마감 자료예요.</div>`;
+  return `<div class="fresh late"><b>자료가 늦어지고 있어요</b>${md(f.need)} 마감 자료가 아직 없어요. 아래 목록은 ${md(data.as_of)} 마감 기준이에요.${
+    f.ran ? " 스캔은 돌았으니 미국 장이 임시로 쉰 날일 수도 있어요." : ""}</div>`;
+}
+
 function render(){
   $("#note").innerHTML = NOTES[tab];
   $("#sort").style.display = (tab === "all" || tab === "mine") ? "" : "none";
@@ -497,17 +538,32 @@ document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
 });
 $("#sort").onchange = render;
 
+let saved = false;                          // 인터넷이 안 돼 폰에 저장된 자료를 보여 주는 중인지
 async function init(){
+  const before = data && data.generated_at;
   try{
-    data = window.DEMO_DATA || await (await fetch("data.json", {cache:"no-store"})).json();
+    let d = window.DEMO_DATA;
+    if(!d){
+      const r = await fetch("data.json", {cache:"no-store"});
+      d = await r.json();
+      saved = r.headers.has("X-Saved");      // sw.js 가 저장본에 붙이는 표시
+    }
+    data = d;
     $("#meta").textContent = `${data.as_of} 마감 기준 · ${data.universe.toLocaleString()}종목 스캔`;
-    $("#mkt").innerHTML = marketLine();
   }catch(e){
-    $("#meta").textContent = "데이터를 불러오지 못했어요. 첫 스캔이 끝났는지 확인해 주세요.";
-    data = {items:[], as_of:""};
+    if(before) saved = true;                 // 다시 확인하다 실패하면 보던 자료를 그대로 둠
+    else{
+      $("#meta").textContent = "데이터를 불러오지 못했어요. 첫 스캔이 끝났는지 확인해 주세요.";
+      data = {items:[], as_of:""};
+    }
   }
+  $("#fresh").innerHTML = freshLine();
+  if(before && data.generated_at === before) return;   // 새 자료가 없으면 펼쳐 둔 카드를 그대로 둠
+  $("#mkt").innerHTML = marketLine();
   render();
 }
+// 켜 둔 앱으로 돌아오면 새 자료가 있는지 다시 확인
+document.addEventListener("visibilitychange", () => { if(!document.hidden) init(); });
 init();
 if("serviceWorker" in navigator && !window.DEMO_DATA) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
