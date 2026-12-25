@@ -8,6 +8,7 @@
   - 10/21 EMA 눌림목, 전일 고가 돌파 진입: Qullamaggie, Linda Raschke
   - 거래량 3배 돌파, 돌파가 +5% 추격 금지, 15~20% 일부 매도: Dan Zanger
   - 돌파 단계(베이스 카운트, 표시만): William O'Neil / IBD
+  - 포켓 피벗(돌파 전 매수세 포착): Chris Kacher & Gil Morales
   - 2B 가짜 돌파 경고(돌파 뒤 며칠 안에 다시 아래로 마감): Victor Sperandeo
 투자 권유가 아니라 '규칙에 맞는 후보'를 뽑는 도구입니다.
 """
@@ -74,6 +75,21 @@ CFG = {
     "bc_max_days": 252,               # 1년 넘게 쉬면 처음부터 다시 셈
     "bc_max_depth": 0.50,             # 고점에서 50% 넘게 빠지면 그 고점은 베이스로 보지 않음
     "bc_history": "5y",               # 단계를 셀 때 보는 기간
+    # 포켓 피벗 (기존 규칙과 별도로 '포켓 피벗' 목록을 만듦). 근거: tools/backtest_pocket.py
+    "pp_vol_days": 10,                # 최근 10거래일 중 하락한 날들의 거래량을 모두 넘어야 함
+    "pp_near": 0.02,                  # 그날 저가가 10일선·50일선의 2% 안까지 내려왔거나 그 아래였고
+    "pp_max_extend": 0.05,            # 종가는 그 이동평균선 위 5% 이내 (더 높으면 추격 금지)
+    "pp_down_days": 105,              # 105거래일(약 5개월) 전보다 낮으면 '오래 하락' 제외
+    "pp_v_drop": 0.12,                # 최근 급락 12% 이상 뒤
+    "pp_v_bounce": 0.08,              # 5거래일 안에 저점에서 8% 이상 튀면 'V자' 제외
+    "pp_wedge_up": 7,                 # 직전 10일 중 7일 이상 올랐는데
+    "pp_wedge_vol": 0.85,             # 거래량은 50일 평균의 85% 미만이면 '거래량 없는 상승' 제외
+    "pp_recent": 5,                   # 최근 5거래일 안에 나온 신호까지 보여 줌
+    "pp_hold_days": 35,               # 10일선을 7주(35거래일) 이상 지켰으면 10일선, 아니면 50일선이 매도 기준
+    "pp_max_results": 10,
+    "pp_check": 60,                   # 회사 실적을 확인할 최대 종목 수
+    "pp_min_roe": 0.17,               # 높은 자기자본이익률 기준(오닐 17%)
+    "pp_min_margin": 0.05,            # 건전한 이익률 기준(순이익률 5%)
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -520,6 +536,137 @@ def zanger_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
     return None
 
 
+# ============================== 3-2-2. 포켓 피벗 ==============================
+def expiry_days(index: pd.DatetimeIndex) -> np.ndarray:
+    """분기 옵션 만기일(3·6·9·12월 셋째 금요일, 휴장이면 직전 거래일)인지.
+    이날은 만기와 지수 종목 교체 때문에 거의 모든 종목의 거래량이 크게 늘어납니다."""
+    days = pd.DatetimeIndex(index).normalize()
+    third = [pd.Timestamp(y, m, 1) + pd.offsets.WeekOfMonth(week=2, weekday=4)
+             if pd.Timestamp(y, m, 1).weekday() != 4 else pd.Timestamp(y, m, 15)
+             for y in range(days[0].year, days[-1].year + 1) for m in (3, 6, 9, 12)]
+    pos = [days.searchsorted(t, side="right") - 1 for t in third if days[0] <= t <= days[-1]]
+    return np.isin(np.arange(len(days)), pos)
+
+
+def pocket_signals(d: pd.DataFrame) -> pd.DataFrame:
+    """날짜마다 포켓 피벗 조건을 판정(그날까지의 주가만 사용). 성과 확인 도구도 같은 함수를 씁니다.
+
+    volume : 오른 날이고, 거래량이 직전 10거래일 중 하락한 날들의 거래량을 모두 넘음
+    line   : 10일선(또는 50일선)까지 내려왔다가 그 위로 마감. 이미 5% 넘게 위면 0
+    skip_* : 사지 말아야 할 때 (200일선 아래 / 오래 하락 / V자 / 거래량 없는 상승)
+    """
+    c, h, l, v = d["Close"], d["High"], d["Low"], d["Volume"]
+    n, prev = CFG["pp_vol_days"], c.shift(1)
+    s10, s50, s200 = (c.rolling(k).mean() for k in (10, 50, 200))
+    vol50 = v.shift(1).rolling(50).mean()                       # 오늘 제외 50일 평균
+    down_max = v.where(c < prev, 0).shift(1).rolling(n).max()   # 하락일 중 최대 거래량
+
+    def at(ma):
+        return (l <= ma * (1 + CFG["pp_near"])) & (c > ma) & (c <= ma * (1 + CFG["pp_max_extend"]))
+
+    low5 = l.rolling(5).min()
+    fell = low5 / h.shift(5).rolling(10).max() - 1 <= -CFG["pp_v_drop"]
+    ups = (c > prev).astype(int).shift(1).rolling(10).sum()
+    out = pd.DataFrame({
+        "volume": (c > prev) & (down_max > 0) & (v > down_max),
+        "line": np.where(at(s10), 10, np.where(at(s50), 50, 0)),
+        "skip_below": ~((c > s50) & (c > s200)),
+        "skip_down": ~(c > c.shift(CFG["pp_down_days"])),
+        "skip_v": fell & (c / low5 - 1 >= CFG["pp_v_bounce"]),
+        "skip_wedge": ((ups >= CFG["pp_wedge_up"])
+                       & (v.shift(1).rolling(10).mean() < vol50 * CFG["pp_wedge_vol"])),
+        "liquid": (c >= CFG["min_price"]) & (c * vol50 >= CFG["min_dollar_vol"]),
+        "expiry": expiry_days(d.index),
+        "down_max": down_max, "vol50": vol50, "sma10": s10, "sma50": s50,
+    }, index=d.index)
+    skip = out[["skip_below", "skip_down", "skip_v", "skip_wedge"]].any(axis=1)
+    out["ok"] = out["volume"] & (out["line"] > 0) & out["liquid"] & ~skip
+    return out
+
+
+def pocket_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
+    """최근 5거래일 안에 포켓 피벗이 나왔고, 마지막 거래일에도 아직 유효한 종목.
+
+    유효: 50일선·200일선 위, 10일선이나 50일선의 5% 이내, 신호일 저가(손절선)를 깬 적 없음."""
+    d = d.dropna()
+    if len(d) < 210 or rs_rank < CFG["min_rs_rank"]:
+        return None
+    s = pocket_signals(d)
+    hits = np.where(s["ok"].iloc[-CFG["pp_recent"]:])[0]
+    if not len(hits):
+        return None
+    hits = hits + len(d) - CFG["pp_recent"]
+    normal = [k for k in hits if not s["expiry"].iloc[k]]     # 옵션 만기일이 아닌 신호 우선
+    i = int(normal[-1] if normal else hits[-1])               # 가장 최근 신호
+    c, l, last = d["Close"], d["Low"], s.iloc[-1]
+    close, sig_low = float(c.iloc[-1]), float(l.iloc[i]) * 0.995
+    if last["skip_below"] or l.iloc[i + 1:].min() < sig_low:
+        return None
+    ext = min(close / last[k] - 1 for k in ("sma10", "sma50") if close > last[k])
+    if ext > CFG["pp_max_extend"]:
+        return None
+    stop = max(sig_low, close * (1 - CFG["max_risk"]))
+    risk = (close - stop) / close
+    if risk <= 0 or CFG["zg_target"] / risk < CFG["min_r"]:
+        return None
+
+    # 매도 기준선: 10일선을 7주(35거래일) 이상 지켰으면 10일선, 아니면 50일선.
+    # 이탈 = 종가가 10일선 아래로 마감한 다음 날, 전날 저가를 깨고 내려감
+    broke = (c < s["sma10"]).shift(1, fill_value=False) & (l < l.shift(1))
+    at = np.where(broke)[0]
+    held = len(d) - 1 - int(at[-1]) if len(at) else len(d) - 1
+    vol = float(d["Volume"].iloc[i])
+    return {
+        "kind": "pocket", "price": round(close, 2),
+        "signal_date": pd.Timestamp(d.index[i]).strftime("%Y-%m-%d"), "days": len(d) - 1 - i,
+        "expiry": bool(s["expiry"].iloc[i]),
+        "volume": int(vol), "down_max": int(s["down_max"].iloc[i]),
+        "vol_x": round(vol / float(s["down_max"].iloc[i]), 2),
+        "line": int(s["line"].iloc[i]), "ext_pct": round(ext * 100, 1),
+        "sma10": round(float(last["sma10"]), 2), "sma50": round(float(last["sma50"]), 2),
+        "held10": held, "sell_line": 10 if held >= CFG["pp_hold_days"] else 50,
+        "entry": round(close, 2), "stop": round(stop, 2), "risk_pct": round(risk * 100, 1),
+        "r": round(CFG["zg_target"] / risk, 2), "rs_rank": int(round(rs_rank)),
+    }
+
+
+def pocket_company(r: dict) -> bool:
+    """튼튼한 회사인지: 이익·매출이 1년 전보다 늘고, 순이익률과 자기자본이익률이 기준 이상.
+    자료를 못 구한 항목이 있으면 통과시키지 않습니다. (업종 선두 여부는 RS 70 이상으로 대신 봅니다)"""
+    import yfinance as yf
+    try:
+        info = yf.Ticker(r["ticker"]).info
+    except Exception as e:
+        print(f"[warn] 포켓 피벗 회사 정보 {r['ticker']}:", e)
+        return False
+    margin, roe = info.get("profitMargins"), info.get("returnOnEquity")
+    r["sector"] = r.get("sector") if r.get("sector") not in (None, "", "nan") else info.get("sector") or ""
+    if margin is None or roe is None or margin < CFG["pp_min_margin"] or roe < CFG["pp_min_roe"]:
+        return False
+    r["margin_pct"], r["roe_pct"] = round(margin * 100), round(roe * 100)
+    r["fund"] = fundamentals(r["ticker"], r["price"], r["sector"])
+    grew = lambda g: bool(g) and (g["kind"] == "to_profit" or (g["kind"] == "pct" and g["pct"] > 0))
+    return bool(r["fund"]) and grew(r["fund"]["eps"]) and grew(r["fund"]["rev"])
+
+
+def pick_pockets(rows: list[dict], today) -> tuple[list[dict], int]:
+    """옵션 만기일이 아닌 신호 먼저, 그다음 RS 높은 순으로 회사 실적과 발표일을 확인해 최대 10개. (목록, 회사 실적을 확인한 종목 수)"""
+    rows = sorted(rows, key=lambda r: (r["expiry"], -r["rs_rank"], r["ticker"]))[:CFG["pp_check"]]
+    out, checked = [], 0
+    for r in rows:
+        if len(out) >= CFG["pp_max_results"]:
+            break
+        checked += 1
+        if not pocket_company(r):
+            continue
+        ed = next_earnings(r["ticker"])
+        r["earnings"] = ed.isoformat() if ed else None
+        if ed and (ed - today).days <= CFG["earnings_block_days"]:
+            continue
+        out.append(r)
+    return out, checked
+
+
 # ============================== 3-3. 2B 가짜 돌파 ==============================
 def failed_breakout(d: pd.DataFrame, rs_rank: float) -> dict | None:
     """스퍼랜디 2B 경고: 최근 5거래일 안에 돌파가(직전 60거래일 고점)를 종가로 넘었는데
@@ -886,9 +1033,10 @@ def run():
 
     rs = pd.Series({t: rs_raw(d["Close"]) for t, d in prices.items()}).dropna()
     rs_rank = rs.rank(pct=True) * 99
+    last_bar = max(d.index[-1] for d in prices.values())
 
     meta = uni.set_index("ticker")
-    rows, zg_rows, fails, pins = [], [], [], {}
+    rows, zg_rows, pp_rows, fails, pins = [], [], [], [], {}
     for t, d in prices.items():
         if t not in rs_rank:
             continue
@@ -908,6 +1056,15 @@ def run():
                 zg_rows.append(z)
         except Exception as e:
             print(f"[warn] 잰거 {t}:", e)
+        try:
+            p = pocket_check(d, float(rs_rank[t])) if d.index[-1] == last_bar else None
+            if p:
+                m = meta.loc[t]
+                p.update({"ticker": t, "name": str(m["name"]),
+                          "sector": str(m["sector"] or ""), "index": m["index"]})
+                pp_rows.append(p)
+        except Exception as e:
+            print(f"[warn] 포켓 피벗 {t}:", e)
         try:
             f = failed_breakout(d, float(rs_rank[t]))
             if f:
@@ -934,6 +1091,7 @@ def run():
     pinned = [pins[t] for t in sorted(near) if t in pins]
     rows = [r for r in rows if r["ticker"] not in pins]
     zg_rows = [r for r in zg_rows if r["ticker"] not in pins]
+    pp_rows = [r for r in pp_rows if r["ticker"] not in pins]
 
     rows.sort(key=lambda x: x["score"], reverse=True)
 
@@ -972,16 +1130,21 @@ def run():
     watch = [_earn(r) for r in watch[:CFG["zg_max_watch"]]]
     watch.sort(key=lambda r: (r["earnings_soon"], r["gap_pct"]))
 
+    # 포켓 피벗: 회사 실적까지 통과한 종목만 최대 10개
+    pockets, checked = pick_pockets(pp_rows, today)
+    print(f"포켓 피벗 차트 통과 {len(pp_rows)}개, 회사 실적 확인 {checked}개, 최종 {len(pockets)}개")
+
     # 회사 실적(참고용): 목록과 순서가 모두 정해진 뒤에 붙이기만 함
-    shown = final + breakouts + watch
+    shown = final + breakouts + watch + pockets
     for r in shown:
+        if r.get("kind") == "pocket":              # 고를 때 이미 확인함
+            continue
         r["fund"] = fundamentals(r["ticker"], r["price"], r.get("sector") or "")
     funds = [r["fund"] for r in shown if r["fund"]]
     print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
           f"현금 {sum(bool(f['cash']) for f in funds)}개")
 
     # 돌파 단계(표시용): 이것도 목록과 순서를 바꾸지 않음
-    last_bar = max(d.index[-1] for d in prices.values())
     add_stages(shown, last_bar)
     print(f"돌파 단계 {sum(bool(r['base']) for r in shown)}/{len(shown)}개")
 
@@ -1000,6 +1163,8 @@ def run():
         "items": final,
         "breakouts": breakouts,
         "watch": watch,
+        "pockets": pockets,
+        "pockets_chart": len(pp_rows),         # 차트 조건만 통과한 종목 수
         "fails": fails,
         "pinned": pinned,
     }
@@ -1008,7 +1173,7 @@ def run():
     txt = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
     (OUT_DIR / "data.json").write_text(txt, encoding="utf-8")
     (HIST_DIR / f"{payload['as_of']}.json").write_text(txt, encoding="utf-8")
-    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 2B 경고 {len(fails)}개, 가격 묶임 제외 {len(pinned)}개, "
+    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 포켓 피벗 {len(pockets)}개, 2B 경고 {len(fails)}개, 가격 묶임 제외 {len(pinned)}개, "
           f"{time.time() - t0:.0f}초")
 
 
