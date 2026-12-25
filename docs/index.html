@@ -181,15 +181,24 @@ function fundLine(it){
   const why = {loss: "적자라 계산 안 됨", currency: "달러로 발표하지 않는 회사라 계산 안 함",
     unclear: "자료가 서로 맞지 않아 계산 안 함", missing: "자료 없음"}[f.per_note];
   const per = f.per !== null ? `PER ${f.per >= 10 ? Math.round(f.per) : f.per}` : (f.per_note === "loss" ? "PER 없음(적자)" : "PER 없음");
+  const w = f.fwd, c = f.cash;
+  const fper = w && w.per !== null ? (w.per >= 10 ? Math.round(w.per) : w.per) : null;
+  const fwdLine = w === undefined ? "" : `예상 PER: ${!w ? "자료 없음" : w.loss ? "다음 회계연도도 적자 예상이라 계산 안 됨"
+    : `${fper} (다음 회계연도, 애널리스트 ${w.analysts}명 평균)`}<br>`;
+  const cashLine = c === undefined ? "" : `남은 현금: ${!c ? "자료 없음" : `최근 1년 ${c.fcf_neg ? "마이너스" : "플러스"} (번 현금 − 설비 투자)`}<br>`;
   const drops = [f.rev && f.rev.down ? "매출" : "", f.eps && f.eps.down ? "이익" : ""].filter(Boolean);
   const caut = [
     drops.length ? `${drops.join("과 ")}이 1년 전보다 줄었어요.${f.per !== null ? " PER이 낮아도 싼 게 아닐 수 있어요." : ""}` : "",
     f.one_off ? "최근 1년 이익의 대부분이 한 분기에 몰려 있어요. 일회성 이익이면 PER이 실제보다 낮게 보일 수 있어요." : "",
+    fper !== null && f.per !== null && f.per >= w.per * 1.5 ? "지금 PER이 예상 PER보다 훨씬 높아요. 이익이 예상만큼 늘어야 맞는 가격이에요. 최근 1년에 일회성 비용이 있었다면 그 때문에 벌어진 차이일 수도 있어요." : "",
+    fper !== null && f.per_note === "loss" ? "최근 1년은 적자예요. 예상대로 흑자가 나야 맞는 가격이에요." : "",
+    c && c.fcf_neg && c.profit ? `장부상 이익은 났지만 남은 현금은 마이너스예요. ${c.ocf_neg ? "영업에서도 현금이 빠져나갔어요." : "설비 투자를 크게 하는 회사일 수도 있어요."}` : "",
   ].filter(Boolean).map(t => `<br><span class="caut">⚠️ ${t}</span>`).join("");
   return `<details class="fund"><summary>회사 실적 · <span class="nw">${per}</span> · <span class="nw">이익 ${growth(f.eps)}</span> · <span class="nw">매출 ${growth(f.rev)}</span></summary>
     <div class="kv">PER: ${f.per !== null ? `주가가 최근 1년 1주당 이익의 ${per.slice(4)}배` : why}<br>
+    ${fwdLine}${cashLine}
     이익·매출: ${y}년 ${+m}월에 끝난 분기를 1년 전 같은 분기와 비교 (이익은 1주당 기준)${caut}<br>
-    참고용이에요. 후보를 고르거나 점수를 매기는 데는 쓰지 않아요.</div>
+    ${fper !== null ? "예상 이익은 일회성 비용을 뺀 추정치라 빗나갈 수 있어요.<br>" : ""}참고용이에요. 후보를 고르거나 점수를 매기는 데는 쓰지 않아요.</div>
   </details>`;
 }
 

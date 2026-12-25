@@ -660,7 +660,57 @@ def summarize_fundamentals(q: pd.DataFrame, price: float, currency: str | None,
     return out
 
 
-def fundamentals(ticker: str, price: float) -> dict | None:
+def summarize_cash(cf: pd.DataFrame | None, q: pd.DataFrame, sector: str = "") -> dict | None:
+    """최근 4개 분기 잉여현금흐름(영업으로 번 현금 − 설비 투자)의 부호와 순이익 비교.
+    은행·보험은 현금흐름의 뜻이 달라 계산하지 않습니다."""
+    if cf is None or cf.empty or "financial" in str(sector).lower():
+        return None
+
+    def ttm(df, name):
+        if name not in df.index:
+            return None, None
+        x = pd.to_numeric(df.loc[name], errors="coerce").dropna().sort_index().iloc[-4:]
+        if len(x) < 4 or (x.index[-1] - x.index[0]).days > 290:   # 4개 분기가 이어져야 함
+            return None, None
+        return float(x.sum()), x.index[-1]
+
+    fcf, end = ttm(cf, "Free Cash Flow")
+    if fcf is None or (pd.Timestamp.now() - end).days > 200:
+        return None
+    ocf, _ = ttm(cf, "Operating Cash Flow")
+    # 순이익도 현금흐름과 같은 4개 분기로 맞춰 비교
+    ni, ni_end = ttm(q[[c for c in q.columns if c <= end]], "Net Income Common Stockholders")
+    return {"quarter": end.strftime("%Y-%m-%d"), "fcf_neg": bool(fcf < 0),
+            "ocf_neg": None if ocf is None else bool(ocf < 0),
+            "profit": bool(ni > 0) if ni is not None and ni_end == end else None}
+
+
+def summarize_forward(est: pd.DataFrame | None, price: float, currency: str | None) -> dict | None:
+    """다음 회계연도 예상 1주당 이익(애널리스트 평균)으로 계산한 PER."""
+    if est is None or est.empty or "+1y" not in est.index:
+        return None
+    row = est.loc["+1y"]
+    eps = pd.to_numeric(row.get("avg"), errors="coerce")
+    n = pd.to_numeric(row.get("numberOfAnalysts"), errors="coerce")
+    cur = row.get("currency")
+    if pd.isna(eps) or pd.isna(n) or n < 1:
+        return None
+    if (cur if isinstance(cur, str) and cur else currency) != "USD":   # 주가(달러)와 통화가 다름
+        return None
+    return {"per": round(price / float(eps), 1) if eps > 0 else None,
+            "loss": bool(eps <= 0), "analysts": int(n)}
+
+
+def _try(ticker: str, what: str, fn):
+    """추가 정보 하나를 못 구해도 나머지 실적 줄은 그대로 나오게 함."""
+    try:
+        return fn()
+    except Exception as e:
+        print(f"[warn] {what} {ticker}:", e)
+        return None
+
+
+def fundamentals(ticker: str, price: float, sector: str = "") -> dict | None:
     """앱의 '회사 실적' 줄에만 쓰는 참고 정보. 후보 선정·점수·순서에는 쓰지 않습니다.
     못 구하면 None → 앱은 '자료 없음'으로 표시합니다."""
     import yfinance as yf
@@ -671,8 +721,15 @@ def fundamentals(ticker: str, price: float) -> dict | None:
             return None
         h = t.history(period="2y", auto_adjust=False)
         sp = h["Stock Splits"] if "Stock Splits" in h else pd.Series(dtype=float)
-        return summarize_fundamentals(q, price, _report_currency(ticker), sp[sp != 0],
-                                      datetime.now(timezone.utc).date())
+        currency = _report_currency(ticker)
+        out = summarize_fundamentals(q, price, currency, sp[sp != 0],
+                                     datetime.now(timezone.utc).date())
+        if out:
+            out["cash"] = _try(ticker, "현금흐름",
+                               lambda: summarize_cash(t.quarterly_cash_flow, q, sector))
+            out["fwd"] = _try(ticker, "예상 이익",
+                              lambda: summarize_forward(t.earnings_estimate, price, currency))
+        return out
     except Exception as e:
         print(f"[warn] 실적 {ticker}:", e)
         return None
@@ -762,8 +819,10 @@ def run():
     # 회사 실적(참고용): 목록과 순서가 모두 정해진 뒤에 붙이기만 함
     shown = final + breakouts + watch
     for r in shown:
-        r["fund"] = fundamentals(r["ticker"], r["price"])
-    print(f"회사 실적 {sum(r['fund'] is not None for r in shown)}/{len(shown)}개")
+        r["fund"] = fundamentals(r["ticker"], r["price"], r.get("sector") or "")
+    funds = [r["fund"] for r in shown if r["fund"]]
+    print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
+          f"현금 {sum(bool(f['cash']) for f in funds)}개")
 
     # 2B 경고: 최근 돌파부터, 잰거(3배) 돌파 먼저
     fails.sort(key=lambda r: (not r["listed"], r["days"], not r["zanger"], -r["vol_x"]))
