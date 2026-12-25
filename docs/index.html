@@ -448,6 +448,7 @@ function render(){
     $("#list").innerHTML = !list ? `<div class="empty">다음 스캔부터 표시돼요.</div>`
       : list.length ? `<div class="wsub" style="margin:0 4px 10px">차트 조건을 통과한 ${data.pockets_chart}개 중 이익·매출이 늘고 이익률과 ROE가 좋은 종목을 상대강도(RS) 높은 순으로 최대 10개 보여 줘요. 옵션 만기일에 나온 신호는 뒤에 둬요.</div>` + list.map(i => pocketCard(i, adopted)).join("")
       : `<div class="empty">오늘은 조건에 맞는 종목이 없어요.</div>`;
+    $("#list").innerHTML += pinSection();
     return;
   }
   if(tab === "brk" || tab === "watch"){
@@ -456,7 +457,7 @@ function render(){
     $("#cnt").textContent = list ? (tab === "brk" ? `🔥 ${hits}개 / ${list.length}개` : list.length + "개") : "";
     $("#list").innerHTML = !list ? `<div class="empty">다음 스캔부터 표시돼요.</div>`
       : list.length ? list.map(tab === "brk" ? brkCard : watchCard).join("")
-      : `<div class="empty">${tab === "brk" ? "오늘 돌파한 종목이 없어요." : "돌파가 근처 종목이 없어요."}</div>`;
+      : `<div class="empty">${tab === "brk" ? "거래량이 50일 평균의 1.4배를 넘은 돌파가 없어요." : "돌파가 근처 종목이 없어요."}</div>`;
     if(tab === "brk") $("#list").innerHTML += fbSection();
     $("#list").innerHTML += pinSection();
     return;
