@@ -7,6 +7,7 @@
   - 돌파 거래량, 7~8% 손절 상한, 실적 직전 회피: William O'Neil (CAN SLIM)
   - 10/21 EMA 눌림목, 전일 고가 돌파 진입: Qullamaggie, Linda Raschke
   - 거래량 3배 돌파, 돌파가 +5% 추격 금지, 15~20% 일부 매도: Dan Zanger
+  - 돌파 단계(베이스 카운트, 표시만): William O'Neil / IBD
   - 2B 가짜 돌파 경고(돌파 뒤 며칠 안에 다시 아래로 마감): Victor Sperandeo
 투자 권유가 아니라 '규칙에 맞는 후보'를 뽑는 도구입니다.
 """
@@ -67,6 +68,12 @@ CFG = {
     "pin_jump": 0.12,                 # 하루 12% 이상 오른 날을 찾고
     "pin_min_days": 10,               # 그 뒤 10거래일 이상 동안
     "pin_range": 0.04,                # 종가 최고~최저 차이가 4% 이하면 '묶임'
+    # 돌파 단계(베이스 카운트). 표시만 하고 선정·점수에는 쓰지 않음. 근거: tools/backtest_stage.py
+    "bc_min_days": 25,                # 25거래일(5주) 이상 고점을 못 넘고 쉬어야 '베이스'
+    "bc_step": 0.20,                  # 직전 돌파가보다 20% 이상 올라서 만든 베이스만 다음 단계
+    "bc_max_days": 252,               # 1년 넘게 쉬면 처음부터 다시 셈
+    "bc_max_depth": 0.50,             # 고점에서 50% 넘게 빠지면 그 고점은 베이스로 보지 않음
+    "bc_history": "5y",               # 단계를 셀 때 보는 기간
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -285,14 +292,15 @@ def get_universe() -> pd.DataFrame:
 
 
 # ============================== 2. 가격 데이터 ==============================
-def download_prices(tickers: list[str], chunk: int = 150) -> dict[str, pd.DataFrame]:
+def download_prices(tickers: list[str], chunk: int = 150, period: str = "2y",
+                    min_len: int = 260) -> dict[str, pd.DataFrame]:
     import yfinance as yf
     out: dict[str, pd.DataFrame] = {}
     for i in range(0, len(tickers), chunk):
         part = tickers[i:i + chunk]
         for attempt in range(3):
             try:
-                df = yf.download(part, period="2y", interval="1d", auto_adjust=True,
+                df = yf.download(part, period=period, interval="1d", auto_adjust=True,
                                  group_by="ticker", threads=True, progress=False)
                 break
             except Exception as e:
@@ -304,7 +312,7 @@ def download_prices(tickers: list[str], chunk: int = 150) -> dict[str, pd.DataFr
             try:
                 d = df[t] if len(part) > 1 else df
                 d = d.dropna(how="all")
-                if len(d) >= 260:
+                if len(d) >= min_len:
                     out[t] = d[["Open", "High", "Low", "Close", "Volume"]].copy()
             except KeyError:
                 pass
@@ -567,6 +575,112 @@ def pinned_after_jump(d: pd.DataFrame) -> dict | None:
     return {"jump_date": pd.Timestamp(chg.index[j]).strftime("%Y-%m-%d"),
             "jump_pct": round(float(chg.iloc[j]) * 100, 1), "days": days,
             "range_pct": round(rng * 100, 1), "price": round(float(c.iloc[-1]), 2)}
+
+
+# ============================== 3-3-3. 돌파 단계(베이스 카운트) ==============================
+def base_count(d: pd.DataFrame) -> list[dict]:
+    """날짜마다 '지금 몇 단계인지'를 과거부터 순서대로 셉니다(그날까지의 주가만 사용).
+
+    - 베이스: 고점을 만든 뒤 25거래일(5주) 이상 종가가 그 고점을 못 넘고 쉬는 구간.
+    - 돌파: 종가가 그 고점을 넘는 날. 첫 베이스의 돌파가 1단계.
+    - 다음 단계: 새 베이스의 고점이 직전 베이스 돌파가보다 20% 이상 높을 때. 아니면 같은 단계.
+    - 다시 1단계부터: 직전 베이스의 저점을 깨고 내려가거나, 1년 넘게 쉬었을 때.
+      깊게 빠졌다가 예전 고점까지 되돌아온 모양(큰 컵)은 그 예전 고점을 넘을 때 1단계.
+
+    state: 'breakout' 베이스를 돌파한 날 / 'base' 베이스를 만드는 중(stage = 돌파하면 될 단계) /
+           'advance' 돌파한 뒤 진행 중(stage = 마지막 돌파의 단계, 0이면 아직 베이스 없음)
+    """
+    h, l, c = (d[k].to_numpy(float) for k in ("High", "Low", "Close"))
+    out: list[dict] = []
+    stage, last, done = 0, None, []            # last = 직전 베이스, done = 이번 상승의 돌파 기록
+    hi_i, left, pivot = 0, h[0], h[0]          # 고점 위치, 그때 고가, 지금 넘어야 할 가격
+    bottom = l[0]                              # 첫 베이스가 나오기 전까지의 바닥
+    cup = None                                 # 하락하기 전의 고점 (위치, 가격)
+
+    def next_stage() -> int:
+        if last is None:
+            return 1
+        return stage + 1 if left >= last["pivot"] * (1 + CFG["bc_step"]) else stage
+
+    for i in range(len(c)):
+        if last is not None and l[i] < last["low"]:            # 직전 베이스 저점 이탈
+            cup = (hi_i, pivot)
+            stage, last, done, bottom = 0, None, [], l[i]
+            hi_i, left, pivot = i, h[i], h[i]
+        elif last is None and l[i] < bottom:                   # 아직 바닥을 낮추는 중
+            bottom = l[i]
+            cup = cup or (hi_i, pivot)
+            hi_i, left, pivot = i, h[i], h[i]
+        elif i - hi_i > CFG["bc_max_days"]:                    # 1년 넘게 쉼
+            lo_i = hi_i + int(np.argmin(l[hi_i:i + 1]))
+            stage, last, done, bottom = 0, None, [], l[lo_i]
+            hi_i = lo_i + int(np.argmax(h[lo_i:i + 1]))
+            left = pivot = h[hi_i]
+            cup = None
+        if cup and (i - cup[0] > CFG["bc_max_days"] or bottom < cup[1] * (1 - CFG["bc_max_depth"])):
+            cup = None
+        cup_ok = cup is not None and i - cup[0] >= CFG["bc_min_days"]
+
+        state, shown = "advance", (hi_i, pivot)
+        if cup_ok and c[i] > cup[1]:                           # 큰 컵 돌파
+            stage, state = 1, "breakout"
+            last = {"stage": 1, "pivot": cup[1], "low": bottom, "start": cup[0], "end": i}
+            done, cup = [last], None
+            hi_i, left, pivot = i, h[i], h[i]
+        elif c[i] > pivot:
+            if i - hi_i >= CFG["bc_min_days"]:
+                stage, state = next_stage(), "breakout"
+                last = {"stage": stage, "pivot": pivot, "low": l[hi_i:i].min(),
+                        "start": hi_i, "end": i}
+                done, cup = [*done, last], None
+            hi_i, left, pivot = i, h[i], h[i]
+        elif h[i] > pivot:                                     # 장중에만 넘음: 넘을 가격만 올림
+            pivot = h[i]
+            if i - hi_i < CFG["bc_min_days"]:
+                hi_i, left = i, h[i]
+        elif i - hi_i >= CFG["bc_min_days"]:
+            state = "base"
+        elif cup_ok and c[i] >= cup[1] * 0.85:                 # 큰 컵의 오른쪽, 예전 고점 근처
+            state, shown = "base", cup
+        out.append({"state": state, "stage": next_stage() if state == "base" else stage,
+                    "hi": shown[0], "pivot": shown[1], "done": done})
+    return out
+
+
+def stage_info(d: pd.DataFrame) -> dict | None:
+    """앱 카드에 붙일 마지막 거래일의 돌파 단계 요약."""
+    d = d.dropna(subset=["High", "Low", "Close"])
+    if len(d) < 60:
+        return None
+    s = base_count(d)[-1]
+    day = lambda i: pd.Timestamp(d.index[i]).strftime("%Y-%m-%d")
+    info = {"state": s["state"], "stage": int(s["stage"]), "from": day(0),
+            "history": [{"stage": int(b["stage"]), "date": day(b["end"]),
+                         "pivot": round(float(b["pivot"]), 2),
+                         "weeks": round((b["end"] - b["start"]) / 5)} for b in s["done"]]}
+    if s["state"] == "base":
+        info["base"] = {"start": day(s["hi"]), "pivot": round(float(s["pivot"]), 2),
+                        "weeks": round((len(d) - 1 - s["hi"]) / 5)}
+    return info
+
+
+def add_stages(rows: list[dict], as_of: pd.Timestamp) -> None:
+    """화면에 나올 종목만 5년치 주가를 받아 단계를 붙임. 못 구하면 None → 앱은 '자료 없음'."""
+    tickers = sorted({r["ticker"] for r in rows})
+    prices = {}
+    try:
+        if tickers:                            # 2개 이상이어야 표 모양이 같음
+            prices = download_prices([*tickers, "SPY"], period=CFG["bc_history"], min_len=60)
+    except Exception as e:
+        print("[warn] 돌파 단계 주가:", e)
+    for r in rows:
+        r["base"] = None
+        try:
+            d = prices.get(r["ticker"])
+            if d is not None and d.index[-1] == as_of:         # 스캔 날짜와 같을 때만
+                r["base"] = stage_info(d)
+        except Exception as e:
+            print(f"[warn] 돌파 단계 {r['ticker']}:", e)
 
 
 # ============================== 3-4. 시장 상태(참고용) ==============================
@@ -866,10 +980,14 @@ def run():
     print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
           f"현금 {sum(bool(f['cash']) for f in funds)}개")
 
+    # 돌파 단계(표시용): 이것도 목록과 순서를 바꾸지 않음
+    last_bar = max(d.index[-1] for d in prices.values())
+    add_stages(shown, last_bar)
+    print(f"돌파 단계 {sum(bool(r['base']) for r in shown)}/{len(shown)}개")
+
     # 2B 경고: 최근 돌파부터, 잰거(3배) 돌파 먼저
     fails.sort(key=lambda r: (not r["listed"], r["days"], not r["zanger"], -r["vol_x"]))
 
-    last_bar = max(d.index[-1] for d in prices.values())
     payload = {
         "as_of": pd.Timestamp(last_bar).strftime("%Y-%m-%d"),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
