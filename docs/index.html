@@ -62,7 +62,9 @@
   /* 잰거 돌파 · 돌파 대기 */
   :root{--ok:#137a45; --ok-bg:#e3ece6; --warn:#b5600b; --warn-bg:#fbeedd}
   .bar{flex-wrap:wrap}
-  .seg button{padding:7px 10px;font-size:13.5px;white-space:nowrap}
+  .seg{max-width:100%}
+  .seg button{padding:7px 9px;font-size:13.5px;white-space:nowrap}
+  @media (max-width:389px){ .seg button{padding:7px 6px;font-size:12.5px} .px div{padding:10px 7px 12px} .px b{font-size:15px} }
   .nw{white-space:nowrap}
   .card.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
   .card.warn{border-color:#e2b27a;box-shadow:inset 4px 0 0 var(--warn)}
@@ -131,6 +133,7 @@
       <button data-tab="brk">🔥 돌파</button>
       <button data-tab="watch">돌파 대기</button>
       <button id="tabMine" data-tab="mine">채택</button>
+      <button data-tab="pocket">포켓 피벗</button>
     </div>
     <select id="sort">
       <option value="score">점수순</option>
@@ -153,6 +156,7 @@ const NOTES = {
   all: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>진입가는 마지막 거래일 고가 돌파 기준이고, 진입일 거래량이 50일 평균보다 40% 이상 많을 때를 확인 조건으로 봅니다.",
   mine: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.",
   brk: "마지막 거래일에 직전 60거래일 고점(돌파가)을 처음 넘은 종목입니다. 매수 추천이 아닌 후보입니다.<br>🔥 잰거 돌파: 그날 거래량이 50일 평균의 3배 이상. 돌파가보다 5% 넘게 오른 종목은 추격 금지로 표시합니다.<br>⚠️ 2B 경고(스퍼랜디): 최근 5거래일 안에 돌파했다가 종가가 다시 돌파가 아래로 내려온 종목입니다. 가짜 돌파일 수 있다는 경고이며, 공매도 신호가 아닙니다.",
+  pocket: "주가가 고점을 돌파하기 전에 큰 매수세가 들어온 흔적(포켓 피벗)을 찾은 목록입니다. 매수 추천이 아닌 후보입니다.<br>S&P500 종목의 지난 9년 주가로 확인했을 때, 이 신호가 나온 종목이 시장 평균보다 더 오르지는 않았습니다. 차트를 볼 종목을 추리는 용도로 써 주세요.",
   watch: "돌파가 바로 아래(5% 이내)에 있는 종목입니다. 매수 추천이 아닌 관찰 목록입니다.<br>돌파가를 넘는 날 '필요 거래량' 이상이 거래되면 잰거 기준을 충족합니다.",
 };
 const shares = n => n >= 1e8 ? (n/1e8).toFixed(1) + "억 주" : Math.round(n/1e4).toLocaleString() + "만 주";
@@ -318,6 +322,40 @@ function watchCard(it){
   </div>`;
 }
 
+// 포켓 피벗: 돌파 전에 하락일 거래량을 모두 넘는 매수세가 들어온 종목
+function pocketCard(it){
+  const pct = n => Math.min(25, Math.floor(n / it.risk_pct * 100));    // 계좌의 n%만 잃도록 할 때 투자 비중(한 종목 최대 25%)
+  const when = it.days === 0 ? "마지막 거래일" : `${it.days}거래일 전`;
+  return `<div class="card">
+    <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
+      <span class="badge ${it.days === 0 ? "ok" : "no"} nw">${md(it.signal_date)} 신호</span></div>
+    <div class="tags">${fbTag(it.ticker)}${it.expiry ? `<span class="tag org">옵션 만기일 거래량</span>` : ""}<span class="tag">${it.line}일선에서 상승</span><span class="tag grn">순이익률 ${it.margin_pct}%</span><span class="tag grn">ROE ${it.roe_pct}%</span></div>
+    <div class="px">
+      <div class="e"><small>종가</small><b>${fmt(it.entry)}</b></div>
+      <div class="t"><small>매도 ${it.sell_line}일선</small><b>${fmt(it.sell_line === 10 ? it.sma10 : it.sma50)}</b></div>
+      <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
+    </div>
+    <div class="rr">손절까지 -${it.risk_pct}% · 하락일 최대 거래량의 ${it.vol_x.toFixed(1)}배</div>
+    <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span></div>
+    ${stageLine(it)}
+    ${fundLine(it)}
+    <details><summary>신호 · 매도 기준 · 투자 비중</summary>
+      <div class="kv"><b>신호 (${when})</b><br>
+      ${it.expiry ? `<span style="color:var(--warn)">⚠️ 분기 옵션 만기일이라 거의 모든 종목의 거래량이 늘어난 날이에요. 큰손의 매수가 아닐 수 있어요.</span><br>` : ""}
+      그날 거래량 ${shares(it.volume)} · 직전 10일 중 하락한 날 최대 ${shares(it.down_max)}<br>
+      10일선 ${fmt(it.sma10)} · 50일선 ${fmt(it.sma50)} · 가까운 선보다 ${it.ext_pct}% 위 · RS ${it.rs_rank}</div>
+      <div class="kv"><b>매도 기준</b></div>
+      <ol class="sell">
+        <li>손절 ${fmt(it.stop)} (-${it.risk_pct}%, 최대 8%)</li>
+        <li>${it.sell_line === 10 ? `10일선을 ${Math.floor(it.held10 / 5)}주째 지키고 있어요. 10일선을 이탈하면 매도` : "10일선을 지킨 지 아직 7주가 안 됐어요. 50일선을 이탈하면 매도"}</li>
+        <li>이탈: 종가가 선 아래로 내려간 다음 날, 전날 저가보다 더 떨어지는 것</li>
+      </ol>
+      <div class="kv"><b>투자 비중</b><br>
+      손절될 때 계좌의 1%만 잃으려면 이 종목에 계좌의 ${pct(1)}%까지${pct(2) > pct(1) ? `, 2%면 ${pct(2)}%까지` : ""}예요. 손절가가 가까워도 갑자기 크게 떨어져 시작할 수 있어 한 종목은 최대 25%로 막아 뒀어요.</div>
+    </details>
+  </div>`;
+}
+
 function fbCard(it){
   return `<div class="wcard warn">
     <div class="wrow"><span class="tk">${it.ticker}</span><span class="nm">${it.name}</span>
@@ -368,6 +406,14 @@ function marketLine(){
 function render(){
   $("#note").innerHTML = NOTES[tab];
   $("#sort").style.display = (tab === "all" || tab === "mine") ? "" : "none";
+  if(tab === "pocket"){
+    const list = data && data.pockets;
+    $("#cnt").textContent = list ? `${list.length}개` : "";
+    $("#list").innerHTML = !list ? `<div class="empty">다음 스캔부터 표시돼요.</div>`
+      : list.length ? `<div class="wsub" style="margin:0 4px 10px">차트 조건을 통과한 ${data.pockets_chart}개 중 이익·매출이 늘고 이익률과 ROE가 좋은 종목을 상대강도(RS) 높은 순으로 최대 10개 보여 줘요. 옵션 만기일에 나온 신호는 뒤에 둬요.</div>` + list.map(pocketCard).join("")
+      : `<div class="empty">오늘은 조건에 맞는 종목이 없어요.</div>`;
+    return;
+  }
   if(tab === "brk" || tab === "watch"){
     const list = data && data[tab === "brk" ? "breakouts" : "watch"];
     const hits = tab === "brk" && list ? list.filter(i => i.zanger && !i.chase).length : 0;
