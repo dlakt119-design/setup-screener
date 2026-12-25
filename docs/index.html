@@ -335,7 +335,7 @@ function pocketCard(it){
       <div class="t"><small>매도 ${it.sell_line}일선</small><b>${fmt(it.sell_line === 10 ? it.sma10 : it.sma50)}</b></div>
       <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
     </div>
-    <div class="rr">손절까지 -${it.risk_pct}% · 하락일 최대 거래량의 ${it.vol_x.toFixed(1)}배</div>
+    <div class="rr">손절 -${it.risk_pct}% · 하락일 최대 거래량의 ${it.vol_x.toFixed(1)}배</div>
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span></div>
     ${stageLine(it)}
     ${fundLine(it)}
@@ -346,12 +346,12 @@ function pocketCard(it){
       10일선 ${fmt(it.sma10)} · 50일선 ${fmt(it.sma50)} · 가까운 선보다 ${it.ext_pct}% 위 · RS ${it.rs_rank}</div>
       <div class="kv"><b>매도 기준</b></div>
       <ol class="sell">
-        <li>손절 ${fmt(it.stop)} (-${it.risk_pct}%, 최대 8%)</li>
+        <li>손절 ${fmt(it.stop)} (종가 기준 -${it.risk_pct}%). 다른 가격에 샀다면 산 가격에서 -${it.risk_pct}%</li>
         <li>${it.sell_line === 10 ? `10일선을 ${Math.floor(it.held10 / 5)}주째 지키고 있어요. 10일선을 이탈하면 매도` : "10일선을 지킨 지 아직 7주가 안 됐어요. 50일선을 이탈하면 매도"}</li>
         <li>이탈: 종가가 선 아래로 내려간 다음 날, 전날 저가보다 더 떨어지는 것</li>
       </ol>
       <div class="kv"><b>투자 비중</b><br>
-      손절될 때 계좌의 1%만 잃으려면 이 종목에 계좌의 ${pct(1)}%까지${pct(2) > pct(1) ? `, 2%면 ${pct(2)}%까지` : ""}예요. 손절가가 가까워도 갑자기 크게 떨어져 시작할 수 있어 한 종목은 최대 25%로 막아 뒀어요.</div>
+      손절될 때 계좌의 1%만 잃으려면 이 종목에 계좌의 ${pct(1)}%까지${pct(2) > pct(1) ? `, 2%면 ${pct(2)}%까지` : ""}예요. 주가가 손절가보다 더 아래에서 시작하면 손실이 더 커질 수 있어요.</div>
     </details>
   </div>`;
 }
