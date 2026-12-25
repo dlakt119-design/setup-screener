@@ -587,7 +587,8 @@ def pocket_signals(d: pd.DataFrame) -> pd.DataFrame:
 def pocket_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
     """최근 5거래일 안에 포켓 피벗이 나왔고, 마지막 거래일에도 아직 유효한 종목.
 
-    유효: 50일선·200일선 위, 10일선이나 50일선의 5% 이내, 신호일 저가(손절선)를 깬 적 없음."""
+    유효: 50일선·200일선 위, 10일선이나 50일선의 5% 이내, 신호일 저가를 깬 적 없음.
+    손절은 매수가 -8%. 신호일 저가 바로 아래에 두면 오르기 전에 손절되는 일이 많았음(tools/backtest_pocket.py)."""
     d = d.dropna()
     if len(d) < 210 or rs_rank < CFG["min_rs_rank"]:
         return None
@@ -605,10 +606,8 @@ def pocket_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
     ext = min(close / last[k] - 1 for k in ("sma10", "sma50") if close > last[k])
     if ext > CFG["pp_max_extend"]:
         return None
-    stop = max(sig_low, close * (1 - CFG["max_risk"]))
-    risk = (close - stop) / close
-    if risk <= 0 or CFG["zg_target"] / risk < CFG["min_r"]:
-        return None
+    risk = CFG["max_risk"]
+    stop = close * (1 - risk)
 
     # 매도 기준선: 10일선을 7주(35거래일) 이상 지켰으면 10일선, 아니면 50일선.
     # 이탈 = 종가가 10일선 아래로 마감한 다음 날, 전날 저가를 깨고 내려감
