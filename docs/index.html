@@ -186,8 +186,8 @@
     </div>
     <select id="sort">
       <option value="score">점수순</option>
-      <option value="r">손익비순</option>
-      <option value="risk_pct">리스크 낮은순</option>
+      <option value="rs_rank">상대강도순</option>
+      <option value="low_pct">눌림 저점 가까운순</option>
     </select>
   </div>
 
@@ -345,7 +345,7 @@ function card(it, adopted){
       <div class="t"><small>목표가</small><b>${fmt(it.target)}</b></div>
       <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
     </div>
-    <div class="rr">${it.r.toFixed(2)}R · 리스크 ${it.risk_pct}%</div>
+    <div class="rr">${it.exit === "wide" ? `손절 -${it.risk_pct}% · 목표 +${Math.round(it.risk_pct*it.r)}% · ${it.r}R` : `${it.r.toFixed(2)}R · 리스크 ${it.risk_pct}%`}</div>
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, on)}</div>
     ${tab === "mine" && on ? resultLine(it, adopted) : ""}
@@ -353,7 +353,7 @@ function card(it, adopted){
     ${fundLine(it)}
     <details><summary>점수 상세</summary>
       <div class="bd">${bd}</div>
-      <div class="kv">종가 ${fmt(it.price)} · RS ${it.rs_rank} · 눌림 ${it.pullback_days}일 / -${it.depth_pct}%<br>
+      <div class="kv">종가 ${fmt(it.price)} · RS ${it.rs_rank} · 눌림 ${it.pullback_days}일 / -${it.depth_pct}%${it.pb_low ? ` · 눌림 저점 ${fmt(it.pb_low)}` : ""}<br>
       눌림 거래량 50일 평균의 ${Math.round(it.dryup*100)}% · 진입일 필요 거래량 ${(it.breakout_vol/1e6).toFixed(1)}M<br>
       ${it.zanger_vol ? `잰거 기준(3배) 거래량 ${shares(it.zanger_vol)}<br>` : ""}지수 ${it.index}</div>${since}
       <div class="kv"><b>매도 기준</b></div>${sellGuide(it)}
@@ -365,6 +365,13 @@ function sellGuide(it){
   const tp = it.tp || [it.entry*1.15, it.entry*1.20];
   const e21 = it.ema21 ? ` (지금 ${fmt(it.ema21)})` : "";
   const lvl = it.pivot ? `돌파가 ${fmt(it.pivot)}` : (it.swing_hi ? `직전 고점 ${fmt(it.swing_hi)}` : "돌파한 고점");
+  if(it.exit === "wide") return `<ol class="sell">
+    <li>손절 ${fmt(it.stop)} (-${it.risk_pct}%). 다른 가격에 샀다면 산 가격에서 -${it.risk_pct}%</li>
+    <li>목표 ${fmt(it.target)} (+${Math.round(it.risk_pct*it.r)}%)에 닿으면 매도</li>
+    <li>그 사이에는 그대로 보유. 과거 주가로 보면 21일 EMA 아래로 내려갈 때마다 파는 쪽이 성적이 훨씬 나빴어요</li>
+    <li>${lvl}를 넘은 뒤 5거래일 안에 다시 그 아래로 마감하면 정리를 검토 (2B 가짜 돌파)</li>
+  </ol>
+  <div class="kv">손절될 때 계좌의 1%만 잃으려면 이 종목에 계좌의 ${Math.floor(100/it.risk_pct)}%까지예요. 주가가 손절가보다 더 아래에서 시작하면 손실이 더 커질 수 있어요.</div>`;
   return `<ol class="sell">
     <li>산 날 주가가 오르지 않으면 그날 바로 정리</li>
     <li>${lvl}를 넘은 뒤 5거래일 안에 다시 그 아래로 마감하면 정리 (2B 가짜 돌파)</li>
@@ -842,7 +849,8 @@ function render(){
     if(both) bottom = (gone.length ? `<details class="wcard"><summary>채택을 풀었지만 성적에 남은 종목 ${gone.length}개</summary><div style="margin-top:8px">${gone.map(pickRow).join("")}</div></details>` : "") + duelRules();
   }
   const k = $("#sort").value;
-  items.sort((a,b) => k === "risk_pct" ? a[k]-b[k] : (b[k] ?? -1)-(a[k] ?? -1));   // 포켓 피벗은 점수가 없어 점수순에서 뒤로
+  const low = i => i.low_pct ?? (i.kind === "pocket" ? 99 : i.risk_pct);          // 예전 기록은 리스크가 눌림 저점까지의 거리
+  items.sort((a,b) => k === "low_pct" ? low(a)-low(b) : (b[k] ?? -1)-(a[k] ?? -1));   // 포켓 피벗은 점수가 없어 점수순에서 뒤로
   const pp = items.filter(i => i.kind === "pocket").length;
   $("#cnt").textContent = tab === "mine" && items.length ? `눌림목 ${items.length - pp} · 포켓 피벗 ${pp}` : items.length + "개";
   $("#list").innerHTML = top + (items.length ? (tab === "mine" ? sectorBox(adopted) : "") + items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : card(i, adopted)).join("")

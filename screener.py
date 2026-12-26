@@ -50,6 +50,8 @@ CFG = {
     "min_r": 2.5,                     # 최소 손익비
     "target_mode": "measured",        # "measured"(구조적 목표) 또는 "fixed"
     "fixed_r": 3.0,
+    # 눌림목 카드의 손절가·목표가. 후보 고르기(위 네 줄)는 눌림 저점 기준 그대로. 근거: tools/backtest_pullback_stop.py
+    "pb_exit": "wide",                # "wide": 진입가 -max_risk / +max_risk×min_r (-8% / +20%), "low": 눌림 저점 아래 / 측정 이동
     # 실적
     "earnings_block_days": 10,        # 실적 발표까지 이 거래일 수 이내면 제외 (휴장일은 빼고 셈)
     # 데이터 점검
@@ -457,6 +459,10 @@ def analyze(d: pd.DataFrame, rs_rank: float) -> dict | None:
     r_mult = (target - entry) / (entry - stop)
     if r_mult < CFG["min_r"]:
         return None
+    low_risk = risk                                   # 진입가에서 눌림 저점 아래까지의 거리 (정렬·표시용)
+    if CFG["pb_exit"] == "wide":                      # 저점 바로 아래에 두면 잔파도에 손절되는 일이 많았음
+        risk, r_mult = CFG["max_risk"], CFG["min_r"]
+        stop, target = entry * (1 - risk), entry * (1 + risk * r_mult)
 
     # ── 점수 (100점) ──
     sc_trend = 25 * trend_cnt / 8
@@ -492,6 +498,7 @@ def analyze(d: pd.DataFrame, rs_rank: float) -> dict | None:
         "zanger_vol": int(vol50.iloc[-1] * CFG["zg_vol_mult"]),  # 잰거 기준 필요 거래량(3배)
         "ema21": round(float(ema21.iloc[-1]), 2),
         "swing_hi": round(swing_hi, 2),
+        "pb_low": round(pb_low, 2), "low_pct": round(low_risk * 100, 1), "exit": CFG["pb_exit"],
         "tags": tags,
     }
 
