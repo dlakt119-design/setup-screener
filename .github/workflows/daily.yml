@@ -17,11 +17,14 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python screener.py
+      - name: scorecard
+        run: python scorecard.py
+        continue-on-error: true        # 성적표가 실패해도 오늘의 스캔 결과는 올림
       - name: commit
         run: |
           git config user.name "screener-bot"
           git config user.email "screener-bot@users.noreply.github.com"
-          git add docs/data.json history/
+          git add docs/data.json docs/score-data.json history/
           git diff --cached --quiet || git commit -m "scan $(date -u +%F)"
           # 스캔하는 동안 코드가 합쳐졌으면 최신 코드 위에 결과를 얹어 올림
           for i in 1 2 3; do
