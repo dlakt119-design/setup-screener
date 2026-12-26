@@ -315,12 +315,21 @@ function stageLine(it){
   </details>`;
 }
 
+// 최근 좋은 실적(참고용): 후보 선정과 점수에는 쓰지 않음
+const goodTag = it => it.good_earn ? `<span class="tag grn">최근 실적 좋음 · ${md(it.good_earn.date)} 시장보다 +${it.good_earn.react_pct}%</span>` : "";
+function goodLine(it){
+  const g = it.good_earn;
+  return g ? `<details><summary>최근 실적 좋음이란?</summary><div class="kv">
+    회사 이익이 전문가 예상보다 좋았고, 발표에 반응한 ${md(g.date)}에 S&amp;P500보다 ${g.react_pct}%p 더 올랐어요.<br>
+    발표 뒤 20거래일 안의 이런 눌림목 후보는 2016년부터는 다른 눌림목 후보보다 성적이 나은 편이었지만, 그전에는 차이가 뚜렷하지 않았어요. S&amp;P500을 이긴다는 근거도 없어요. 후보 선정과 점수에는 쓰지 않아요.</div></details>` : "";
+}
+
 function card(it, adopted){
   const on = !!adopted[it.ticker];
   const tags = fromTag(it) + it.tags.map(t => {
     const cls = t === "거래량 수축" ? "red" : (t === "추세 템플릿" ? "grn" : "");
     return `<span class="tag ${cls}">${t}</span>`;
-  }).join("") + secTag(it, adopted) + fbTag(it.ticker) + pinTag(it.ticker);
+  }).join("") + goodTag(it) + secTag(it, adopted) + fbTag(it.ticker) + pinTag(it.ticker);
   const max = {"추세":25,"상대강도":25,"눌림":20,"거래량":15,"변동성":15};
   const bd = Object.entries(it.breakdown || {}).map(([k,v]) =>
     `<span>${k}</span><i><span style="width:${v/max[k]*100}%"></span></i><span>${v}/${max[k]}</span>`).join("");
@@ -339,6 +348,7 @@ function card(it, adopted){
       ${adoptBtn(it, on)}</div>
     ${stageLine(it)}
     ${fundLine(it)}
+    ${goodLine(it)}
     <details><summary>점수 상세</summary>
       <div class="bd">${bd}</div>
       <div class="kv">종가 ${fmt(it.price)} · RS ${it.rs_rank} · 눌림 ${it.pullback_days}일 / -${it.depth_pct}%${it.pb_low ? ` · 눌림 저점 ${fmt(it.pb_low)}` : ""}<br>
