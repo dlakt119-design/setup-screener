@@ -130,6 +130,25 @@
   .fresh.late{padding:12px 14px;background:var(--warn-bg);border:1px solid #e2b27a;border-radius:16px;color:var(--ink)}
   .fresh.late b{display:block;margin:0 0 2px;padding:0;background:none;color:var(--warn);font-size:17px}
   .empty.sm{padding:14px 10px;font-size:15px}
+  /* 성적표 */
+  .sbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 14px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px}
+  .sbtn::after{content:"›";margin-left:auto;font-size:20px;color:var(--sub)}
+  .sbtn.on{border-color:var(--ink)} .sbtn.on::after{content:"✕";font-size:16px}
+  .sbtn .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;background:#ebe8e0}
+  .sbtn b{display:block;font-size:17px;font-weight:700;line-height:1.35} .sbtn span span{color:var(--sub)}
+  .sc{word-break:keep-all}
+  .sc h2{font-size:20px;margin:0 0 6px;line-height:1.4}
+  .sc p{margin:0;font-size:16px;line-height:1.6;color:var(--sub)}
+  .sc .pg{margin-top:12px;font-size:15px} .sc .pg div{display:flex;justify-content:space-between}
+  .sc .pg i{display:block;height:8px;border-radius:4px;background:#e6e3db;margin-top:5px;overflow:hidden}
+  .sc .pg i span{display:block;height:100%;background:var(--sub)}
+  .sc .big{margin:12px 0}
+  .sc table{width:100%;border-collapse:collapse;font-size:15px}
+  .sc th,.sc td{padding:9px 2px;border-top:1px solid var(--line);text-align:right;font-weight:500}
+  .sc tr:first-child th{border-top:0;color:var(--sub)} .sc th:first-child{text-align:left}
+  .trow{padding:11px 0;border-top:1px solid var(--line);line-height:1.5}
+  .trow div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--ink)}
+  .trow b{font-size:17px} .trow em{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:16.5px}
 </style>
 </head>
 <body>
@@ -139,6 +158,7 @@
     <div class="meta" id="meta">불러오는 중…</div>
     <div id="fresh"></div>
     <div id="mkt"></div>
+    <div id="score"></div>
   </header>
 
   <div class="bar">
@@ -171,6 +191,7 @@ const NOTES = {
   mine: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.",
   brk: "마지막 거래일에 직전 60거래일 고점(돌파가)을 처음 넘은 종목입니다. 매수 추천이 아닌 후보입니다.<br>🔥 잰거 돌파: 그날 거래량이 50일 평균의 3배 이상. 돌파가보다 5% 넘게 오른 종목은 추격 금지로 표시합니다.<br>⚠️ 2B 경고(스퍼랜디): 최근 5거래일 안에 돌파했다가 종가가 다시 돌파가 아래로 내려온 종목입니다. 가짜 돌파일 수 있다는 경고이며, 공매도 신호가 아닙니다.",
   pocket: "주가가 고점을 돌파하기 전에 큰 매수세가 들어온 흔적(포켓 피벗)을 찾은 목록입니다. 매수 추천이 아닌 후보입니다.<br>S&P500 종목의 지난 9년 주가로 확인했을 때, 이 신호가 나온 종목이 시장 평균보다 더 오르지는 않았습니다. 차트를 볼 종목을 추리는 용도로 써 주세요.",
+  score: "앱의 규칙대로 샀다고 가정한 계산이며 실제 매매 기록이 아닙니다. 지난 성적이 앞으로의 수익을 보장하지 않고, 매수 추천도 아닙니다.",
   watch: "돌파가 바로 아래(5% 이내)에 있는 종목입니다. 매수 추천이 아닌 관찰 목록입니다.<br>돌파가를 넘는 날 '필요 거래량' 이상이 거래되면 잰거 기준을 충족합니다.",
 };
 const shares = n => n >= 1e8 ? (n/1e8).toFixed(1) + "억 주" : Math.round(n/1e4).toLocaleString() + "만 주";
@@ -489,7 +510,85 @@ function freshLine(){
     f.ran ? " 스캔은 돌았으니 미국 장이 임시로 쉰 날일 수도 있어요." : ""}</div>`;
 }
 
+// ── 성적표: 후보를 규칙대로 샀다면 어떻게 됐는지. 계산은 scorecard.py ──
+let score = null;
+const KIND = {pullback: "눌림목", breakout: "돌파", pocket: "포켓 피벗"};
+const pc = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+const VERDICT = {
+  early: ["아직 판단할 수 없어요", "기록이 너무 적어서 아래 숫자는 우연일 가능성이 커요. 이 숫자로 투자 금액을 정하지 마세요."],
+  unclear: ["S&amp;P500보다 낫다고 할 수 없어요", "차이가 우연의 범위 안이에요. 이 기록만으로는 투자 금액을 늘릴 근거가 없어요."],
+  worse: ["S&amp;P500보다 못했어요", "우연으로 보기 어려울 만큼 낮았어요. 같은 기간에는 S&amp;P500 ETF를 사는 편이 나았어요."],
+  better: ["지금까지는 S&amp;P500보다 나았어요", "우연으로 보기 어려운 차이예요. 다만 수수료와 세금을 빼기 전이고, 앞으로도 그렇다는 보장은 없어요."],
+};
+function scoreButton(){
+  if(!score) return "";                     // 성적표 자료를 못 받으면 숨김
+  return `<button class="sbtn ${tab === "score" ? "on" : ""}"><span class="ic">📋</span><span><b>후보 성적표</b><span>${VERDICT[score.judge.verdict][0]} · <span class="nw">끝난 매매 ${score.all.closed}건</span></span></span></button>`;
+}
+function tradeRow(t){
+  const how = {target: "목표 도달", stop: "손절", line: "매도 기준선 이탈", gone: "거래 끊김", open: "보유 중"}[t.status];
+  const end = `${md(t.out)} ${t.status === "open" ? `종가 ${fmt(t.sell)}` : `${fmt(t.sell)}에 팜`}`;
+  return `<div class="trow"><div><span><b>${t.t}</b> ${how}</span><em>${pc(t.ret)}</em></div>
+    ${KIND[t.kind]} · ${md(t.in)} ${fmt(t.buy)}에 사서 ${end}<br>같은 기간 S&amp;P500 ${pc(t.spy)}</div>`;
+}
+function tradeList(title, list){
+  const max = 50;
+  return `<details class="wcard"><summary>${title} ${list.length}건</summary>${list.length > max ? `<div class="wsub">최근 ${max}건만 보여 줘요.</div>` : ""}
+    <div style="margin-top:8px">${list.slice(0, max).map(tradeRow).join("") || `<div class="empty sm">아직 없어요.</div>`}</div></details>`;
+}
+function scoreView(){
+  const a = score.all, j = score.judge, [title, text] = VERDICT[j.verdict], early = j.verdict === "early";
+  const bar = (name, n, need, unit) => `<div class="pg"><div><span>${name}</span><b>${n} / ${need}${unit}</b></div><i><span style="width:${Math.min(100, n / need * 100)}%"></span></i></div>`;
+  const proof = early
+    ? bar("끝난 매매", j.closed, j.need_closed, "건") + bar("후보를 산 기간", j.weeks, j.need_weeks, "주")
+      + `<p style="margin-top:12px">둘 다 채워지면 S&amp;P500과의 차이가 우연인지 계산해서 알려 드려요.</p>`
+    : `<p style="margin-top:8px">우연을 감안한 차이의 범위(95%)<br><b class="nw">${pc(j.low)}p ~ ${pc(j.high)}p</b></p>`;
+  const rows = Object.entries(KIND).map(([k, name]) => {
+    const x = score.lists[k];
+    return `<tr><th>${name}</th><td>${x.n}건</td><td>${x.n ? pc(x.ret) : "–"}</td><td>${x.n ? pc(x.spy) : "–"}</td></tr>`;
+  }).join("");
+  const other = a.n ? a.line + a.gone : 0;
+  return `<div class="sc">
+    <div class="card ${{better: "ok", worse: "warn"}[j.verdict] || ""}"><h2>${title}</h2><p>${text}</p>${proof}</div>
+    ${a.n ? `<div class="card"><p><b style="color:var(--ink)">후보 하나를 살 때마다 평균${early ? " (참고만)" : ""}</b></p>
+      <div class="big"><div><small>후보</small><b>${pc(a.ret)}</b></div><div><small>S&amp;P500</small><b>${pc(a.spy)}</b></div><div><small>차이</small><b>${pc(a.diff)}p</b></div></div>
+      <p>산 후보 ${a.n}건: <span class="nw">목표 도달 ${a.target}</span> · <span class="nw">손절 ${a.stop}</span> · ${other ? `<span class="nw">그 밖의 매도 ${other}</span> · ` : ""}<span class="nw">보유 중 ${a.open}</span><br>
+      보유 중인 종목은 ${md(score.as_of)} 종가로 계산했어요.</p></div>
+    <div class="card"><table><tr><th>목록</th><th>산 후보</th><th>평균</th><th>S&amp;P500</th></tr>${rows}</table></div>` : ""}
+    ${tradeList("끝난 매매", score.trades.filter(t => t.status !== "open"))}
+    ${tradeList("보유 중", score.trades.filter(t => t.status === "open"))}
+    <details class="wcard"><summary>어떻게 계산했나요</summary><div class="kv">
+      ${md(score.since)}부터 앱에 나온 후보를 모두 규칙대로 샀다고 가정했어요. 새 스캔 뒤에 자동으로 갱신돼요.<br><br>
+      <b>눌림목</b> 다음 거래일에 진입가를 넘으면 사고, 못 넘으면 사지 않아요. 손절가나 목표가에 닿으면 팔아요.<br>
+      <b>돌파</b> 다음 거래일 시가에 사요. 손절가나 +20%에 닿으면 팔아요. ‘추격 금지’와 ‘실적 임박’은 빼요.<br>
+      <b>포켓 피벗</b> 다음 거래일 시가에 사요. -8%에 손절하고, 카드의 매도 기준선을 이탈하면 팔아요.<br>
+      <b>S&amp;P500</b> 같은 날 시가에 SPY를 사서, 후보를 판 날 종가에 판 것으로 계산해요.<br><br>
+      진입가를 못 넘거나 시가가 손절가 아래여서 안 산 후보 ${score.skip}건, 다음 거래일을 기다리는 후보 ${score.wait}건${score.missing ? `, 주가를 못 구한 후보 ${score.missing}건` : ""}은 빠져 있어요.<br><br>
+      <b>실제와 다를 수 있는 점</b><br>
+      · 수수료, 환전 비용, 세금을 빼지 않았어요. 실제 성적은 이보다 낮아요.<br>
+      · 하루에 손절가와 목표가에 모두 닿으면 손절로 봐요.<br>
+      · 눌림목은 장중에 사는데 S&amp;P500은 시가부터 계산해서, 비교가 조금 어긋날 수 있어요.<br>
+      · 진입일 거래량 조건과 일부 매도는 반영하지 않았어요.<br><br>
+      참고로 2006년부터의 과거 주가로 확인했을 때, 눌림목과 돌파 후보는 S&amp;P500 종목 평균보다 한 번에 약 0.3%p 낮았어요.</div></details>
+  </div>`;
+}
+async function loadScore(){
+  if(window.DEMO_DATA) return;
+  try{
+    const r = await fetch("score-data.json", {cache: "no-store"});
+    if(r.ok) score = await r.json();
+  }catch(e){}                               // 못 받아도 후보 목록은 그대로 보여 줌
+  if(tab === "score") render(); else $("#score").innerHTML = scoreButton();
+}
+
 function render(){
+  $("#score").innerHTML = scoreButton();
+  document.querySelector(".head").style.display = tab === "score" ? "none" : "";
+  if(tab === "score"){
+    $("#note").innerHTML = NOTES.score;
+    $("#sort").style.display = "none";
+    $("#list").innerHTML = scoreView();
+    return;
+  }
   $("#note").innerHTML = NOTES[tab];
   $("#sort").style.display = (tab === "all" || tab === "mine") ? "" : "none";
   const adopted = load();
@@ -540,11 +639,13 @@ document.addEventListener("click", e => {
          a[t] = {date: data.as_of, entry: it.entry, snap: it}; }
   save(a); render();
 });
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
-  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+function openTab(name){
+  tab = name;
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
   render();
-});
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$("#score").onclick = e => { if(e.target.closest(".sbtn")) openTab(tab === "score" ? "all" : "score"); };
 $("#sort").onchange = render;
 
 let saved = false;                          // 인터넷이 안 돼 폰에 저장된 자료를 보여 주는 중인지
@@ -570,6 +671,7 @@ async function init(){
   if(before && data.generated_at === before) return;   // 새 자료가 없으면 펼쳐 둔 카드를 그대로 둠
   $("#mkt").innerHTML = marketLine();
   render();
+  loadScore();
 }
 // 켜 둔 앱으로 돌아오면 새 자료가 있는지 다시 확인
 document.addEventListener("visibilitychange", () => { if(!document.hidden) init(); });
