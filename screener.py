@@ -875,7 +875,65 @@ def market_state(as_of: pd.Timestamp) -> dict | None:
 
 
 # ============================== 4. 실적 발표일 ==============================
+def _reset_yahoo() -> None:
+    """Yahoo 접속 정보(쿠키와 인증값)를 버리고 다음 요청에서 새로 받게 함. 저장된 쿠키까지 지워야
+    거절당한 접속 정보를 다시 쓰지 않습니다. yfinance 내부 값이라 버전이 바뀌면 실패할 수 있어 무시합니다."""
+    try:
+        from yfinance import cache
+        from yfinance.data import YfData
+        y = YfData()
+        y._session.cookies.clear()
+        y._cookie = y._crumb = None
+        y._cookie_strategy = "basic"
+        cache.get_cookie_cache().store("curlCffi", None)
+    except Exception as e:
+        print("[warn] Yahoo 접속 정보 초기화:", e)
+
+
+def yahoo_details_ok(waits=(0, 5, 30, 60, 120)) -> bool:
+    """발표일·회사 정보를 받을 수 있는지 애플(AAPL)로 확인. 안 되면 새로 접속하며 기다렸다 다시 시도.
+    주가와 달리 이 자료는 인증이 필요해, 주가는 받아도 이것만 통째로 거절되는 날이 있습니다."""
+    import yfinance as yf
+    for i, w in enumerate(waits):
+        if i:
+            _reset_yahoo()
+            time.sleep(w)
+        try:
+            if yf.Ticker("AAPL").calendar and yf.Ticker("AAPL").info.get("sector"):
+                return True
+        except Exception as e:
+            print("[warn] Yahoo 회사 정보 확인:", e)
+        print(f"[warn] Yahoo 회사 정보를 받지 못함 ({i + 1}/{len(waits)})")
+    return False
+
+
+def load_known_earnings() -> dict[str, str]:
+    """최근 기록(history/)에 적힌 발표일. 오늘 못 받은 종목에만 씁니다."""
+    out: dict[str, str] = {}
+    for f in sorted(HIST_DIR.glob("*.json"))[-20:]:            # 뒤쪽(최근) 기록이 덮어씀
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for k in ("items", "breakouts", "watch", "pockets"):
+            out.update({r["ticker"]: r["earnings"] for r in d.get(k) or [] if r.get("earnings")})
+    return out
+
+
+KNOWN_EARNINGS: dict[str, str] = {}      # run() 에서 채움
+
+
 def next_earnings(ticker: str):
+    """다음 실적 발표일. Yahoo에서 못 받으면 최근 기록의 발표일, 그것도 없으면 None."""
+    day = _yahoo_earnings(ticker)
+    if day is None and ticker in KNOWN_EARNINGS:
+        known = pd.Timestamp(KNOWN_EARNINGS[ticker]).date()
+        if known >= datetime.now(timezone.utc).date():
+            return known
+    return day
+
+
+def _yahoo_earnings(ticker: str):
     import yfinance as yf
     try:
         cal = yf.Ticker(ticker).calendar
@@ -1163,6 +1221,8 @@ def run():
     rows.sort(key=lambda x: x["score"], reverse=True)
 
     # 실적 발표일 확인 (후보만)
+    KNOWN_EARNINGS.update(load_known_earnings())
+    details_ok = yahoo_details_ok()
     today = datetime.now(timezone.utc).date()
     final = []
     for r in rows:
@@ -1203,6 +1263,9 @@ def run():
         if r.get("kind") == "pocket":              # 고를 때 이미 확인함
             continue
         r["fund"] = fundamentals(r["ticker"], r["price"], r.get("sector") or "")
+    details_ok = details_ok and yahoo_details_ok(waits=(0,))      # 도중에 끊긴 경우도 잡음
+    unknown = sum(r["earnings"] is None for r in shown)
+    print(f"발표일·회사 정보 {'정상' if details_ok else '받지 못함'}, 발표일 모름 {unknown}/{len(shown)}개")
     funds = [r["fund"] for r in shown if r["fund"]]
     print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
           f"현금 {sum(bool(f['cash']) for f in funds)}개")
@@ -1227,6 +1290,7 @@ def run():
         "breakouts": breakouts,
         "watch": watch,
         "pockets": pockets,
+        "details_ok": details_ok,              # False면 앱이 발표일·포켓 피벗을 믿지 말라고 알림
         "pockets_chart": len(pp_rows),         # 차트 조건만 통과한 종목 수
         "fails": fails,
         "pinned": pinned,
