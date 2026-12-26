@@ -153,6 +153,17 @@
   .trow{padding:11px 0;border-top:1px solid var(--line);line-height:1.5}
   .trow div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--ink)}
   .trow b{font-size:17px} .trow em{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:16.5px}
+  /* 내 채택 · Claude 채택 */
+  .sub{display:flex;gap:8px;margin-bottom:12px}
+  .sub button{flex:1;padding:11px 6px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--sub);font-size:17px;font-weight:700}
+  .sub button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .duel{word-break:keep-all}
+  .duel h2{font-size:18px;margin:0 0 4px;line-height:1.4} .duel p{margin:0;font-size:15px;line-height:1.6;color:var(--sub)}
+  .duel table{width:100%;border-collapse:collapse;font-size:16px;margin-top:10px}
+  .duel th,.duel td{padding:8px 2px;border-top:1px solid var(--line);text-align:right;font-weight:500;color:var(--ink)}
+  .duel tr:first-child th{border-top:0;font-weight:800} .duel tr>th:first-child{text-align:left;color:var(--sub);font-weight:500}
+  .duel td{font-family:ui-monospace,Menlo,monospace}
+  .res{margin-top:10px;padding:9px 12px;border-radius:12px;background:#f2f0ea;font-size:15px;line-height:1.5;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -337,6 +348,7 @@ function card(it, adopted){
     <div class="rr">${it.exit === "wide" ? `손절 -${it.risk_pct}% · 목표 +${Math.round(it.risk_pct*it.r)}% · ${it.r}R` : `${it.r.toFixed(2)}R · 리스크 ${it.risk_pct}%`}</div>
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, on)}</div>
+    ${tab === "mine" && on ? resultLine(it, adopted) : ""}
     ${stageLine(it)}
     ${fundLine(it)}
     <details><summary>점수 상세</summary>
@@ -448,6 +460,7 @@ function pocketCard(it, adopted){
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, rec)}</div>
     ${rec ? `<div class="kv" style="font-size:15px;color:var(--sub)">채택일 ${rec.date} · ${!mine ? `당시 종가 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 포켓 피벗 목록에 없어 채택 때 정보예요"}</div>` : ""}
+    ${mine ? resultLine(it, adopted) : ""}
     ${stageLine(it)}
     ${fundLine(it)}
     <details><summary>신호 · 매도 기준 · 투자 비중</summary>
@@ -613,6 +626,162 @@ function scoreView(){
       참고로 2006년부터의 과거 주가로 확인했을 때, 눌림목과 돌파 후보는 S&amp;P500 종목 평균보다 한 번에 약 0.3%p 낮았어요.</div></details>
   </div>`;
 }
+// ── 내 채택과 Claude 채택 비교 (모의 계산) ──
+// 결과는 picks.py 가 만든 pick-data.json, Claude가 고른 기록은 claude-data.json 에서 읽음
+const LOG = "picklog_v1";                   // 내가 언제 채택했는지. 산 뒤에 채택을 풀어도 성적에서 지우지 않음
+const DUEL_CLOSED = 30, DUEL_WEEKS = 12;    // 양쪽 모두 채우기 전에는 누가 낫다고 말하지 않음
+let who = "me", rows = null, claude = null;
+const pickId = (kind, t, asOf) => `${kind}|${t}|${asOf}`;
+const loadLog = () => { try { return JSON.parse(localStorage.getItem(LOG)) || {}; } catch { return {}; } };
+const saveLog = o => { try { localStorage.setItem(LOG, JSON.stringify(o)); } catch {} };
+const recId = rec => pickId(rec.snap.kind === "pocket" ? "pocket" : "pullback", rec.snap.ticker, rec.date);
+const newLog = rec => ({at: new Date().toISOString(), name: rec.snap.name});
+// 고른 날의 다음 미국 장이 열리기 전인지. 뉴욕 시각으로 비교해 서머타임과 상관없음
+const nyTime = at => new Date(at).toLocaleString("sv-SE", {timeZone: "America/New_York"}).slice(0, 16);
+const beforeOpen = (asOf, at) => nyTime(at) < `${iso(tradingDay(Date.parse(asOf), 1))} 09:30`;
+
+// 기록 기능이 생기기 전에 채택한 종목은 지금 시각으로 적음. 이미 장이 열린 뒤면 비교에서 빠짐
+function syncLog(){
+  const log = loadLog(), a = load();
+  let changed = false;
+  Object.values(a).forEach(rec => {
+    const id = recId(rec);
+    if(!log[id]){ log[id] = {...newLog(rec), late: !beforeOpen(rec.date, Date.now())}; changed = true; }
+  });
+  if(changed) saveLog(log);
+}
+function logToggle(id, rec, on){
+  const log = loadLog(), asOf = id.split("|")[2];
+  if(on){ if(log[id]) delete log[id].removed; else log[id] = newLog(rec); }
+  else if(beforeOpen(asOf, Date.now())) delete log[id];      // 사기 전에 마음을 바꾼 것은 기록하지 않음
+  else if(log[id]) log[id].removed = new Date().toISOString();
+  saveLog(log);
+}
+const bought = p => p.ret != null, closed = p => bought(p) && p.status !== "open";
+function myPicks(){
+  const list = Object.entries(loadLog()).map(([id, x]) => {
+    const [kind, t, as_of] = id.split("|"), p = {...(rows.get(id) || {status: "none"}), kind, t, as_of, name: x.name, removed: x.removed};
+    p.why = as_of < claude.days[0].as_of ? "비교 시작 전에 채택" : x.late ? "언제 채택했는지 기록이 없음" : !beforeOpen(as_of, x.at) ? "장이 열린 뒤에 채택" : "";
+    return p;
+  }).sort((a, b) => a.as_of < b.as_of ? -1 : 1);
+  const held = {};                          // 갖고 있는 동안 같은 종목을 또 채택하면 한 번만 셈
+  list.forEach(p => {
+    if(p.why || !bought(p)) return;
+    if(held[p.t] > p.as_of) p.why = "이미 갖고 있을 때 또 채택";
+    else held[p.t] = p.status === "open" ? "9999" : p.out;
+  });
+  return list.reverse();
+}
+const claudePicks = () => claude.days.flatMap(d => d.picks.map(p =>
+  ({...p, ...(rows.get(pickId(p.kind, p.t, d.as_of)) || {status: "wait"}), name: p.name, as_of: d.as_of, why: ""}))).reverse();
+
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const week = d => { const t = Date.parse(d); return iso(t - (wday(t) + 6) % 7 * DAY); };
+function sideStats(list){
+  const use = list.filter(p => !p.why), b = use.filter(bought);
+  return {n: use.length, b, closed: b.filter(closed).length, weeks: new Set(b.map(p => week(p.in))).size,
+    ret: b.length ? mean(b.map(p => p.ret)) : null, spy: b.length ? mean(b.map(p => p.spy)) : null};
+}
+// S&P500보다 더 번 폭의 차이(내 채택 - Claude)가 우연의 범위를 벗어나는지. 같은 주에 산 종목은 함께 움직여 주 단위로 다시 뽑음
+function duelRange(me, ai){
+  const by = {};
+  [me, ai].forEach((s, k) => s.b.forEach(p => { const w = by[week(p.in)] ||= [0, 0, 0, 0]; w[k*2] += p.ret - p.spy; w[k*2+1]++; }));
+  const ws = Object.values(by), out = [];
+  let seed = 1;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;     // 볼 때마다 같은 결과
+  for(let i = 0; i < 3000; i++){
+    const s = [0, 0, 0, 0];
+    ws.forEach(() => ws[Math.floor(rnd() * ws.length)].forEach((v, j) => s[j] += v));
+    if(s[1] && s[3]) out.push(s[0] / s[1] - s[2] / s[3]);
+  }
+  out.sort((a, b) => a - b);
+  return [out[Math.floor(out.length * .025)], out[Math.floor(out.length * .975)]];
+}
+function duelBox(me, ai){
+  const cell = (s, k) => s[k] == null ? "–" : pc(s[k]);
+  const line = (name, f) => `<tr><th>${name}</th><td>${f(me)}</td><td>${f(ai)}</td></tr>`;
+  const few = [me, ai].some(s => s.closed < DUEL_CLOSED || s.weeks < DUEL_WEEKS);
+  let title = "아직 누가 나은지 알 수 없어요", text = `양쪽 모두 끝난 매매 ${DUEL_CLOSED}건과 산 기간 ${DUEL_WEEKS}주를 채우면 차이가 우연인지 계산해요. 그전까지의 숫자는 참고만 해 주세요.`;
+  if(!few){
+    const [lo, hi] = duelRange(me, ai);
+    title = lo > 0 ? "지금까지는 내 채택이 나았어요" : hi < 0 ? "지금까지는 Claude 채택이 나았어요" : "둘 중 누가 낫다고 할 수 없어요";
+    text = `S&amp;P500과의 차이를 서로 견준 값이에요. 우연을 감안한 범위(95%)는 <span class="nw">${pc(lo)}p ~ ${pc(hi)}p</span>이고, 플러스면 내 채택이 나은 쪽이에요.`;
+  }
+  return `<div class="card duel"><h2>${title}</h2><p>실제로 사고판 기록이 아닌 모의 비교예요. ${text}</p>
+    <table><tr><th></th><th>내 채택</th><th>Claude</th></tr>
+      ${line("고른 종목", s => s.n + "개")}
+      ${line("산 종목", s => s.b.length + "개")}
+      ${line("끝난 매매", s => s.closed + "건")}
+      ${line("한 번 평균", s => cell(s, "ret"))}
+      ${line("같은 기간 S&amp;P500", s => cell(s, "spy"))}
+      ${line("S&amp;P500과의 차이", s => s.ret == null ? "–" : pc(s.ret - s.spy) + "p")}
+    </table></div>`;
+}
+const HOW = {target: "목표 도달", stop: "손절", line: "매도 기준선 이탈", gone: "거래 끊김", open: "보유 중"};
+function resultText(p){
+  if(p.status === "wait") return `다음 미국 거래일(${md(iso(tradingDay(Date.parse(p.as_of), 1)))}) 결과를 기다리는 중`;
+  if(p.status === "skip") return p.kind === "pocket" ? "시가가 손절가 아래여서 사지 않음" : "다음 날 진입가를 넘지 못해 사지 않음";
+  if(!bought(p)) return "성적 자료가 없는 종목이에요";
+  return `<b>${HOW[p.status]} ${pc(p.ret)}</b> · <span class="nw">같은 기간 S&amp;P500 ${pc(p.spy)}</span><br>${md(p.in)} ${fmt(p.buy)}에 사서 ${md(p.out)} ${p.status === "open" ? `종가 ${fmt(p.sell)}` : `${fmt(p.sell)}에 팜`}`;
+}
+function resultLine(it, adopted){
+  if(!rows || !claude) return "";
+  const id = recId(adopted[adoptKey(it)]), p = myPicks().find(x => pickId(x.kind, x.t, x.as_of) === id);
+  return p ? `<div class="res">모의 결과 · ${resultText(p)}${p.why ? `<br>비교에서는 빠져요 (${p.why})` : ""}</div>` : "";
+}
+function pickRow(p){
+  return `<div class="trow"><div><span><b>${p.t}</b> ${KIND[p.kind]}</span><span>${md(p.as_of)} 채택</span></div>${resultText(p)}${
+    p.removed ? "<br>채택은 풀었지만 장이 열린 뒤라 기록에는 남아요" : ""}${p.why ? `<br>비교에서는 빠져요 (${p.why})` : ""}</div>`;
+}
+function claudeCard(p){
+  const pocket = p.kind === "pocket";
+  return `<div class="card">
+    <div class="top"><div><div class="tk">${p.t}</div><div class="nm">${p.name}</div></div><span class="badge no nw">${md(p.as_of)} 채택</span></div>
+    <div class="tags"><span class="tag src ${pocket ? "pp" : ""}">${KIND[p.kind]}</span><span class="tag">상대강도 ${p.rs}</span><span class="tag">${secName({sector: p.sector})}</span></div>
+    <div class="px">
+      <div class="e"><small>${pocket ? "채택 때 종가" : "진입가"}</small><b>${fmt(p.entry)}</b></div>
+      <div class="t"><small>${pocket ? "매도 기준" : "목표가"}</small><b>${pocket ? p.sell_line + "일선" : fmt(p.target)}</b></div>
+      <div class="s"><small>손절가</small><b>${fmt(p.stop)}</b></div>
+    </div>
+    <div class="res">모의 결과 · ${resultText(p)}</div>
+  </div>`;
+}
+function claudeView(list){
+  const last = claude.days[claude.days.length - 1], live = list.filter(p => p.status === "wait" || p.status === "open"),
+    done = list.filter(p => !live.includes(p));
+  return `${last.picks.length ? "" : `<div class="wsub" style="margin:0 4px 10px">${md(last.as_of)}에는 규칙에 맞는 종목이 없어 고르지 않았어요.</div>`}
+    ${live.map(claudeCard).join("") || `<div class="empty">지금 갖고 있거나 기다리는 종목이 없어요.</div>`}
+    ${done.length ? `<details class="wcard"><summary>끝났거나 사지 않은 종목 ${done.length}개</summary><div style="margin-top:8px">${done.map(pickRow).join("")}</div></details>` : ""}
+    <details class="wcard"><summary>Claude는 어떻게 고르나요</summary><div class="kv">
+      미리 정해 둔 규칙으로 스캔 직후 자동으로 고르고, 고른 시각과 함께 저장소에 남겨요. 결과를 본 뒤 바꾸거나 지우지 않아요.<br><br>
+      1. S&amp;P500 종목만 봐요. 실적 발표일을 모르거나, 2B 경고가 있거나, 옵션 만기일 신호면 빼요.<br>
+      2. 하루에 눌림목 1개, 포켓 피벗 1개까지, 상대강도가 가장 높은 종목을 골라요.<br>
+      3. 이미 가진 종목과 이미 2개를 가진 업종은 건너뛰어요. 맞는 종목이 없으면 쉬어요.<br><br>
+      <b>이 규칙도 S&amp;P500을 이긴다는 근거는 없어요.</b> 2016년부터의 과거 주가로 눌림목만 확인했을 때 한 번에 2.28% 벌었지만, 같은 기간 S&amp;P500보다 0.75%p 낮았어요(우연의 범위 안). 다른 순서로 골라도 뚜렷한 차이가 없어서, 포켓 피벗 목록과 같은 상대강도 순으로 정해 두었어요.</div></details>`;
+}
+function duelRules(){
+  return `<details class="wcard"><summary>어떻게 비교하나요</summary><div class="kv">
+    ${md(claude.days[0].as_of)} 마감 후보부터 양쪽을 같은 방법으로 계산해요. 매일 스캔 뒤에 갱신돼요.<br><br>
+    <b>눌림목</b> 다음 거래일에 진입가를 넘으면 사고, 손절가나 목표가에 닿으면 팔아요.<br>
+    <b>포켓 피벗</b> 다음 거래일 시가에 사고, -8% 손절이나 매도 기준선 이탈에 팔아요.<br><br>
+    · 다음 미국 장이 열리기 전(한국 시간 밤 11시 30분, 서머타임 때는 10시 30분)에 채택한 것만 비교에 넣어요. 오르는 걸 보고 고르면 공정하지 않아서예요.<br>
+    · 산 뒤에는 채택을 풀어도 성적에 남아요. 손해 난 종목만 지우면 비교가 틀어져요.<br>
+    · 내 채택 기록은 이 폰에만 있어요. 브라우저 기록을 지우거나 폰을 바꾸면 사라져요.<br>
+    · 보유 중인 종목은 마지막 종가로 넣고, 수수료와 세금은 빼지 않았어요.</div></details>`;
+}
+async function loadPicks(){
+  if(window.DEMO_DATA) return;
+  try{
+    const [p, c] = await Promise.all(["pick-data.json", "claude-data.json"].map(async u => {
+      const r = await fetch(u, {cache: "no-store"});
+      if(!r.ok) throw new Error(r.status);
+      return r.json();
+    }));
+    rows = new Map(p.rows.map(r => { const o = Object.fromEntries(p.cols.map((k, i) => [k, r[i]])); return [pickId(o.kind, o.t, o.as_of), o]; }));
+    claude = c.days.length ? c : null;
+  }catch(e){}                               // 못 받아도 채택한 종목은 그대로 보여 줌
+  if(tab === "mine") render();
+}
 async function loadScore(){
   if(window.DEMO_DATA) return;
   try{
@@ -664,22 +833,37 @@ function render(){
       return snap.kind === "pocket" && now ? {...now, live: true, entry: snap.entry, stop: snap.stop, risk_pct: snap.risk_pct} : now || snap;
     });
   }
+  // 채택 탭 위쪽: 내 채택 / Claude 채택 전환과 성적 비교
+  let top = "", bottom = "";
+  if(tab === "mine"){
+    const both = rows && claude, mine = both ? myPicks() : [], ai = both ? claudePicks() : [];
+    top = `<div class="sub"><button data-who="me" class="${who === "me" ? "on" : ""}">내 채택</button><button data-who="ai" class="${who === "ai" ? "on" : ""}">Claude 채택</button></div>`
+      + (both ? duelBox(sideStats(mine), sideStats(ai)) : "");
+    if(who === "ai"){
+      $("#sort").style.display = "none";
+      $("#cnt").textContent = both ? `${ai.length}개` : "";
+      $("#list").innerHTML = top + (both ? claudeView(ai) + duelRules() : `<div class="empty">Claude가 고른 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.</div>`);
+      return;
+    }
+    const gone = mine.filter(p => p.removed);
+    if(both) bottom = (gone.length ? `<details class="wcard"><summary>채택을 풀었지만 성적에 남은 종목 ${gone.length}개</summary><div style="margin-top:8px">${gone.map(pickRow).join("")}</div></details>` : "") + duelRules();
+  }
   const k = $("#sort").value;
   const low = i => i.low_pct ?? (i.kind === "pocket" ? 99 : i.risk_pct);          // 예전 기록은 리스크가 눌림 저점까지의 거리
   items.sort((a,b) => k === "low_pct" ? low(a)-low(b) : (b[k] ?? -1)-(a[k] ?? -1));   // 포켓 피벗은 점수가 없어 점수순에서 뒤로
   const pp = items.filter(i => i.kind === "pocket").length;
   $("#cnt").textContent = tab === "mine" && items.length ? `눌림목 ${items.length - pp} · 포켓 피벗 ${pp}` : items.length + "개";
-  $("#list").innerHTML = items.length ? (tab === "mine" ? sectorBox(adopted) : "") + items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : card(i, adopted)).join("")
-    : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`;
+  $("#list").innerHTML = top + (items.length ? (tab === "mine" ? sectorBox(adopted) : "") + items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : card(i, adopted)).join("")
+    : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`) + bottom;
   if(tab === "all") $("#list").innerHTML += pinSection();
 }
 
 document.addEventListener("click", e => {
   const b = e.target.closest(".adopt"); if(!b) return;
   const a = load(), t = b.dataset.t;
-  if(a[t]) delete a[t];
+  if(a[t]){ logToggle(recId(a[t]), a[t], false); delete a[t]; }
   else { const it = [...data.items, ...(data.pockets || [])].find(i => adoptKey(i) === t);
-         a[t] = {date: data.as_of, entry: it.entry, snap: it}; }
+         a[t] = {date: data.as_of, entry: it.entry, snap: it}; logToggle(recId(a[t]), a[t], true); }
   save(a); render();
 });
 function openTab(name){
@@ -689,6 +873,7 @@ function openTab(name){
 }
 document.querySelectorAll(".seg button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
 $("#score").onclick = e => { if(e.target.closest(".sbtn")) openTab(tab === "score" ? "all" : "score"); };
+$("#list").addEventListener("click", e => { const b = e.target.closest("[data-who]"); if(b){ who = b.dataset.who; render(); } });
 $("#sort").onchange = render;
 
 let saved = false;                          // 인터넷이 안 돼 폰에 저장된 자료를 보여 주는 중인지
@@ -715,9 +900,11 @@ async function init(){
   $("#mkt").innerHTML = marketLine();
   render();
   loadScore();
+  loadPicks();
 }
 // 켜 둔 앱으로 돌아오면 새 자료가 있는지 다시 확인
 document.addEventListener("visibilitychange", () => { if(!document.hidden) init(); });
+syncLog();
 init();
 if("serviceWorker" in navigator && !window.DEMO_DATA) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

@@ -10,6 +10,7 @@ docs/score-data.json 으로 저장합니다. 매일 스캔이 끝난 뒤 자동�
   - 이미 갖고 있는 종목이 같은 목록에 또 나오면 새로 사지 않음
   - SPY 는 산 날 시가부터 판 날 종가까지. 둘 다 배당 포함, 수수료·세금 제외
 '돌파 대기'는 관찰 목록이라 넣지 않습니다. history/ 는 읽기만 합니다.
+같은 주가로 '내 채택'과 'Claude 채택'의 성적 자료도 만듭니다(picks.py).
 
 실행:  python scorecard.py
 """
@@ -21,6 +22,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
+import picks
 import screener as S
 
 OUT = S.OUT_DIR / "score-data.json"
@@ -68,7 +70,7 @@ def simulate(kind: str, r: dict, d: pd.DataFrame, as_of: pd.Timestamp) -> dict |
     if kind == "pullback":
         entry, stop, target = r["entry"] * k, r["stop"] * k, r["target"] * k
         if h[i] < entry:
-            return {"status": "skip"}
+            return {"status": "skip", "buy_i": i}
         buy = max(o[i], entry)
     else:
         buy = o[i]
@@ -78,7 +80,7 @@ def simulate(kind: str, r: dict, d: pd.DataFrame, as_of: pd.Timestamp) -> dict |
         else:
             stop, target = buy * (1 - S.CFG["max_risk"]), np.inf
         if buy <= stop:                                      # 시가가 이미 손절가 아래면 사지 않음
-            return {"status": "skip"}
+            return {"status": "skip", "buy_i": i}
     line = d["Close"].rolling(r["sell_line"]).mean().to_numpy() if kind == "pocket" else None
 
     status, sell, j = "open", c[-1], len(c) - 1
@@ -96,6 +98,23 @@ def simulate(kind: str, r: dict, d: pd.DataFrame, as_of: pd.Timestamp) -> dict |
             break
     return {"status": status, "buy_i": i, "end_i": j, "buy": buy, "sell": sell, "stop": stop,
             "ret": (sell / buy - 1) * 100}
+
+
+def outcome(kind: str, r: dict, d: pd.DataFrame | None, as_of: str, spy: pd.DataFrame) -> dict | None:
+    """후보 하나의 결과를 날짜·가격·수익률과 같은 기간 SPY까지 정리. 주가가 없으면 None."""
+    res = simulate(kind, r, d, pd.Timestamp(as_of)) if d is not None else None
+    if res is None or "buy_i" not in res:
+        return res
+    b = d.index[res["buy_i"]]
+    if "end_i" not in res:                                   # 사지 않음
+        return {"status": res["status"], "in": f"{b:%Y-%m-%d}"}
+    e = d.index[res["end_i"]]
+    s = spy.loc[b:e]
+    return {"status": "gone" if res["status"] == "open" and (spy.index > e).sum() > STALE_DAYS else res["status"],
+            "in": f"{b:%Y-%m-%d}", "out": f"{e:%Y-%m-%d}",
+            "buy": round(res["buy"], 2), "sell": round(res["sell"], 2),
+            "stop": round(res["stop"], 2), "ret": round(res["ret"], 2),
+            "spy": round((s["Close"].iloc[-1] / s["Open"].iloc[0] - 1) * 100, 2)}
 
 
 def make_trades(hist: list[dict], px: dict, old: dict) -> tuple[list[dict], dict]:
@@ -119,8 +138,7 @@ def make_trades(hist: list[dict], px: dict, old: dict) -> tuple[list[dict], dict
                     continue
                 if held.get((kind, t), "") > h["as_of"]:     # 그날 장 마감 때 아직 갖고 있었음
                     continue
-                d = px.get(t)
-                res = simulate(kind, r, d, as_of) if d is not None else None
+                res = outcome(kind, r, px.get(t), h["as_of"], spy)
                 if res is None:                              # 상장폐지 등으로 주가가 사라지면 저장해 둔 결과를 유지
                     tr = old.get((kind, t, h["as_of"]))
                     if tr is None:
@@ -130,15 +148,7 @@ def make_trades(hist: list[dict], px: dict, old: dict) -> tuple[list[dict], dict
                     counts[res["status"]] += 1
                     continue
                 else:
-                    b, e = d.index[res["buy_i"]], d.index[res["end_i"]]
-                    if res["status"] == "open" and (spy.index > e).sum() > STALE_DAYS:
-                        res["status"] = "gone"
-                    s = spy.loc[b:e]
-                    tr = {"kind": kind, "t": t, "name": r.get("name", ""), "as_of": h["as_of"],
-                          "status": res["status"], "in": f"{b:%Y-%m-%d}", "out": f"{e:%Y-%m-%d}",
-                          "buy": round(res["buy"], 2), "sell": round(res["sell"], 2),
-                          "stop": round(res["stop"], 2), "ret": round(res["ret"], 2),
-                          "spy": round((s["Close"].iloc[-1] / s["Open"].iloc[0] - 1) * 100, 2)}
+                    tr = {"kind": kind, "t": t, "name": r.get("name", ""), "as_of": h["as_of"], **res}
                 if tr["status"] == "open" and (spy.index > pd.Timestamp(tr["out"])).sum() > STALE_DAYS:
                     tr = {**tr, "status": "gone"}
                 trades.append(tr)
@@ -188,7 +198,10 @@ def run():
                for t in json.loads(OUT.read_text(encoding="utf-8"))["trades"]}
     except (OSError, ValueError, KeyError):
         old = {}
-    tickers = sorted({r["ticker"] for h in hist for k in LISTS for r in h.get(k) or []})
+    scan = json.loads((S.OUT_DIR / "data.json").read_text(encoding="utf-8"))     # 지금 앱에 나오는 목록
+    old_rows = picks.load_rows()
+    specs = picks.candidates([*hist, scan], old_rows)
+    tickers = sorted({r["ticker"] for h in hist for k in LISTS for r in h.get(k) or []} | {t for _, t, _ in specs})
     px = get_prices([*tickers, "SPY"], pd.Timestamp(hist[0]["as_of"]))
     got = sum(t in px for t in tickers)
     if "SPY" not in px or got < len(tickers) * S.CFG["min_coverage"]:
@@ -207,6 +220,8 @@ def run():
     head = json.dumps(S.json_safe(payload), ensure_ascii=False, allow_nan=False)[:-1]
     rows = ",\n".join(json.dumps(S.json_safe(t), ensure_ascii=False, allow_nan=False) for t in trades)
     OUT.write_text(f'{head},\n"trades": [\n{rows}\n]}}\n', encoding="utf-8")   # 한 줄에 매매 하나
+    picks.update(specs, old_rows, scan, lambda kind, r, day: outcome(kind, r, px.get(r["t"]), day, px["SPY"]),
+                 payload["as_of"])
     a = payload["all"]
     print(f"완료: 끝난 매매 {a['closed']}건, 판단 {payload['judge']['verdict']}")
 
