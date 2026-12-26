@@ -1,7 +1,7 @@
 {
  "as_of": "2026-12-24",
- "generated_at": "2026-12-25T23:01:24+00:00",
- "universe": 4757,
+ "generated_at": "2026-12-26T13:31:33+00:00",
+ "universe": 4753,
  "requested": 5153,
  "sources": {
   "S&P500": "ok 503",
@@ -101,9 +101,9 @@
    ],
    "ticker": "PRCH",
    "name": "Porch Group, Inc.",
-   "sector": "",
+   "sector": "Financial Services",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-10",
    "fund": {
     "quarter": "2026-09-30",
     "per": 291.6,
@@ -118,13 +118,12 @@
      "down": false
     },
     "one_off": true,
-    "cash": {
-     "quarter": "2026-09-30",
-     "fcf_neg": false,
-     "ocf_neg": false,
-     "profit": true
-    },
-    "fwd": null
+    "cash": null,
+    "fwd": {
+     "per": 69.9,
+     "loss": false,
+     "analysts": 5
+    }
    },
    "base": {
     "state": "advance",
@@ -182,9 +181,9 @@
    ],
    "ticker": "DUOL",
    "name": "Duolingo, Inc.",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": 55.8,
@@ -206,7 +205,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 22.0,
+     "loss": false,
+     "analysts": 8
+    }
    },
    "base": {
     "state": "advance",
@@ -257,9 +260,9 @@
    ],
    "ticker": "PI",
    "name": "Impinj, Inc.",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -280,7 +283,11 @@
      "ocf_neg": false,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": 70.8,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "advance",
@@ -325,9 +332,9 @@
    ],
    "ticker": "BLMN",
    "name": "Bloomin' Brands, Inc.",
-   "sector": "",
+   "sector": "Consumer Cyclical",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-24",
    "fund": {
     "quarter": "2026-09-30",
     "per": 12.6,
@@ -348,7 +355,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 9.4,
+     "loss": false,
+     "analysts": 11
+    }
    },
    "base": {
     "state": "base",
@@ -405,9 +416,9 @@
    ],
    "ticker": "BBIO",
    "name": "BridgeBio Pharma, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-23",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -428,7 +439,11 @@
      "ocf_neg": true,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 7
+    }
    },
    "base": {
     "state": "base",
@@ -493,7 +508,7 @@
    "name": "Illumina, Inc.",
    "sector": "Health Care",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "fund": {
     "quarter": "2026-09-30",
     "per": 40.1,
@@ -510,7 +525,11 @@
     },
     "one_off": false,
     "cash": null,
-    "fwd": null
+    "fwd": {
+     "per": 37.6,
+     "loss": false,
+     "analysts": 22
+    }
    },
    "base": {
     "state": "base",
@@ -572,9 +591,9 @@
    ],
    "ticker": "ADPT",
    "name": "Adaptive Biotechnologies Corporation",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -596,7 +615,11 @@
      "ocf_neg": true,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 3
+    }
    },
    "base": {
     "state": "advance",
@@ -671,9 +694,9 @@
    ],
    "ticker": "EWTX",
    "name": "Edgewise Therapeutics, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": 5.3,
@@ -690,7 +713,11 @@
      "ocf_neg": true,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 13
+    }
    },
    "base": {
     "state": "advance",
@@ -747,9 +774,9 @@
    ],
    "ticker": "ATRC",
    "name": "AtriCure, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-16",
    "fund": {
     "quarter": "2026-09-30",
     "per": 200.6,
@@ -770,7 +797,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 139.3,
+     "loss": false,
+     "analysts": 8
+    }
    },
    "base": {
     "state": "advance",
@@ -796,7 +827,7 @@
    "score": 79.5,
    "breakdown": {
     "추세": 21.9,
-    "상대강도": 20.9,
+    "상대강도": 20.8,
     "눌림": 17.7,
     "거래량": 10.2,
     "변동성": 8.9
@@ -815,9 +846,9 @@
    ],
    "ticker": "FWRG",
    "name": "First Watch Restaurant Group, Inc.",
-   "sector": "",
+   "sector": "Consumer Cyclical",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-03-09",
    "fund": {
     "quarter": "2026-09-30",
     "per": 43.6,
@@ -839,7 +870,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 53.4,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "advance",
@@ -884,9 +919,9 @@
    ],
    "ticker": "AVAH",
    "name": "Aveanna Healthcare Holdings Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-03-11",
    "fund": {
     "quarter": "2026-09-30",
     "per": 9.5,
@@ -908,7 +943,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 14.2,
+     "loss": false,
+     "analysts": 11
+    }
    },
    "base": {
     "state": "base",
@@ -971,9 +1010,9 @@
    ],
    "ticker": "FWONA",
    "name": "Liberty Media Corporation - Series A",
-   "sector": "",
+   "sector": "Communication Services",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -995,7 +1034,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 46.9,
+     "loss": false,
+     "analysts": 4
+    }
    },
    "base": {
     "state": "advance",
@@ -1046,9 +1089,9 @@
    ],
    "ticker": "DXC",
    "name": "DXC Technology Company",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-01-28",
    "fund": {
     "quarter": "2026-09-30",
     "per": 22.1,
@@ -1065,7 +1108,11 @@
     },
     "one_off": true,
     "cash": null,
-    "fwd": null
+    "fwd": {
+     "per": 5.4,
+     "loss": false,
+     "analysts": 7
+    }
    },
    "base": {
     "state": "base",
@@ -1115,9 +1162,9 @@
    ],
    "ticker": "IRON",
    "name": "Disc Medicine, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -1134,7 +1181,11 @@
      "ocf_neg": true,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 10
+    }
    },
    "base": {
     "state": "advance",
@@ -1180,9 +1231,9 @@
    ],
    "ticker": "BRKR",
    "name": "Bruker Corporation",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-11",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -1203,7 +1254,11 @@
      "ocf_neg": false,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": 24.3,
+     "loss": false,
+     "analysts": 15
+    }
    },
    "base": {
     "state": "base",
@@ -1254,9 +1309,9 @@
    ],
    "ticker": "LIVN",
    "name": "LivaNova PLC - Ordinary Shares",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-24",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -1274,7 +1329,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 20.2,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "advance",
@@ -1326,9 +1385,9 @@
    ],
    "ticker": "FWONK",
    "name": "Liberty Media Corporation - Series C",
-   "sector": "",
+   "sector": "Communication Services",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -1350,7 +1409,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 58.6,
+     "loss": false,
+     "analysts": 5
+    }
    },
    "base": {
     "state": "advance",
@@ -1401,9 +1464,9 @@
    ],
    "ticker": "AMLX",
    "name": "Amylyx Pharmaceuticals, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-03-04",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -1420,7 +1483,11 @@
      "ocf_neg": true,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "base",
@@ -1495,9 +1562,9 @@
    ],
    "ticker": "DBX",
    "name": "Dropbox, Inc.",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-18",
    "fund": {
     "quarter": "2026-09-30",
     "per": 19.4,
@@ -1519,7 +1586,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 10.6,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "advance",
@@ -1571,9 +1642,9 @@
    ],
    "ticker": "PFGC",
    "name": "Performance Food Group Company",
-   "sector": "",
+   "sector": "Consumer Defensive",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-03",
    "fund": {
     "quarter": "2026-09-30",
     "per": 44.4,
@@ -1595,7 +1666,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 16.8,
+     "loss": false,
+     "analysts": 13
+    }
    },
    "base": {
     "state": "base",
@@ -1663,9 +1738,9 @@
    ],
    "ticker": "PCOR",
    "name": "Procore Technologies, Inc.",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-11",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -1686,7 +1761,11 @@
      "ocf_neg": false,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": 29.5,
+     "loss": false,
+     "analysts": 24
+    }
    },
    "base": {
     "state": "advance",
@@ -1738,9 +1817,9 @@
    ],
    "ticker": "TFX",
    "name": "Teleflex Incorporated",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": 20.0,
@@ -1761,7 +1840,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 15.0,
+     "loss": false,
+     "analysts": 12
+    }
    },
    "base": {
     "state": "advance",
@@ -1818,9 +1901,9 @@
    ],
    "ticker": "OSW",
    "name": "OneSpaWorld Holdings Limited - Common Shares",
-   "sector": "",
+   "sector": "Consumer Cyclical",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-17",
    "fund": {
     "quarter": "2026-09-30",
     "per": 36.1,
@@ -1842,7 +1925,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 23.0,
+     "loss": false,
+     "analysts": 6
+    }
    },
    "base": {
     "state": "advance",
@@ -1887,9 +1974,9 @@
    ],
    "ticker": "SKY",
    "name": "Champion Homes, Inc.",
-   "sector": "",
+   "sector": "Consumer Cyclical",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-02",
    "fund": {
     "quarter": "2026-09-30",
     "per": 27.7,
@@ -1911,7 +1998,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 22.2,
+     "loss": false,
+     "analysts": 6
+    }
    },
    "base": {
     "state": "advance",
@@ -1962,9 +2053,9 @@
    ],
    "ticker": "FLYW",
    "name": "Flywire Corporation - Voting",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-23",
    "fund": {
     "quarter": "2026-09-30",
     "per": 37.0,
@@ -1986,7 +2077,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 17.3,
+     "loss": false,
+     "analysts": 7
+    }
    },
    "base": {
     "state": "advance",
@@ -2055,9 +2150,9 @@
    ],
    "ticker": "KYMR",
    "name": "Kymera Therapeutics, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": null,
@@ -2078,7 +2173,11 @@
      "ocf_neg": true,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 22
+    }
    },
    "base": {
     "state": "advance",
@@ -2142,9 +2241,9 @@
    ],
    "ticker": "CVCO",
    "name": "Cavco Industries, Inc.",
-   "sector": "",
+   "sector": "Consumer Cyclical",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-01-28",
    "fund": {
     "quarter": "2026-09-30",
     "per": 27.7,
@@ -2161,7 +2260,11 @@
     },
     "one_off": false,
     "cash": null,
-    "fwd": null
+    "fwd": {
+     "per": 22.1,
+     "loss": false,
+     "analysts": 4
+    }
    },
    "base": {
     "state": "base",
@@ -2242,9 +2345,9 @@
    ],
    "ticker": "FTDR",
    "name": "Frontdoor, Inc.",
-   "sector": "",
+   "sector": "Consumer Cyclical",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "fund": {
     "quarter": "2026-09-30",
     "per": 22.1,
@@ -2266,7 +2369,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 17.2,
+     "loss": false,
+     "analysts": 5
+    }
    },
    "base": {
     "state": "base",
@@ -2329,9 +2436,9 @@
    ],
    "ticker": "SXT",
    "name": "Sensient Technologies Corporation",
-   "sector": "",
+   "sector": "Basic Materials",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-12",
    "fund": {
     "quarter": "2026-09-30",
     "per": 31.4,
@@ -2353,7 +2460,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 25.3,
+     "loss": false,
+     "analysts": 5
+    }
    },
    "base": {
     "state": "base",
@@ -2397,9 +2508,9 @@
    ],
    "ticker": "DEO",
    "name": "Diageo plc",
-   "sector": "",
+   "sector": "Consumer Defensive",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-10",
    "fund": null,
    "base": {
     "state": "advance",
@@ -2440,9 +2551,9 @@
    ],
    "ticker": "WMG",
    "name": "Warner Music Group Corp.",
-   "sector": "",
+   "sector": "Communication Services",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2465,7 +2576,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 14.2,
+     "loss": false,
+     "analysts": 7
+    }
    },
    "base": {
     "state": "base",
@@ -2504,7 +2619,7 @@
    "name": "Live Nation Entertainment",
    "sector": "Communication Services",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-18",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2527,7 +2642,11 @@
      "ocf_neg": false,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": 104.2,
+     "loss": false,
+     "analysts": 15
+    }
    },
    "base": {
     "state": "advance",
@@ -2559,9 +2678,9 @@
    ],
    "ticker": "ALC",
    "name": "Alcon Inc. Ordinary Shares",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-23",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2584,7 +2703,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 20.4,
+     "loss": false,
+     "analysts": 25
+    }
    },
    "base": {
     "state": "advance",
@@ -2618,7 +2741,7 @@
    "name": "Targa Resources",
    "sector": "Energy",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-18",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2641,7 +2764,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 26.5,
+     "loss": false,
+     "analysts": 4
+    }
    },
    "base": {
     "state": "advance",
@@ -2668,7 +2795,7 @@
    "name": "Equinix",
    "sector": "Real Estate",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-10",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2691,7 +2818,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 52.5,
+     "loss": false,
+     "analysts": 6
+    }
    },
    "base": {
     "state": "base",
@@ -2728,9 +2859,9 @@
    ],
    "ticker": "JBS",
    "name": "JBS N.V. Class A Common Shares",
-   "sector": "",
+   "sector": "Consumer Defensive",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-03-01",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2785,9 +2916,9 @@
    ],
    "ticker": "CTRE",
    "name": "CareTrust REIT, Inc.",
-   "sector": "",
+   "sector": "Real Estate",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-18",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2810,7 +2941,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 20.7,
+     "loss": false,
+     "analysts": 4
+    }
    },
    "base": {
     "state": "base",
@@ -2840,9 +2975,9 @@
    ],
    "ticker": "BIP",
    "name": "Brookfield Infrastructure Partners Inc. Class A Subordinate Voting Shares",
-   "sector": "",
+   "sector": "Utilities",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-01-28",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2908,9 +3043,9 @@
    ],
    "ticker": "CHKP",
    "name": "Check Point Software Technologies Ltd. - Ordinary Shares",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-18",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2933,7 +3068,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 16.8,
+     "loss": false,
+     "analysts": 37
+    }
    },
    "base": {
     "state": "advance",
@@ -2967,7 +3106,7 @@
    "name": "Verisk Analytics",
    "sector": "Industrials",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-17",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -2990,7 +3129,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 24.8,
+     "loss": false,
+     "analysts": 19
+    }
    },
    "base": {
     "state": "base",
@@ -3027,9 +3170,9 @@
    ],
    "ticker": "TMDX",
    "name": "TransMedics Group, Inc.",
-   "sector": "",
+   "sector": "Healthcare",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-03-01",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3052,7 +3195,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 41.3,
+     "loss": false,
+     "analysts": 10
+    }
    },
    "base": {
     "state": "advance",
@@ -3086,7 +3233,7 @@
    "name": "Idexx Laboratories",
    "sector": "Health Care",
    "index": "NDX100·S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-01",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3109,7 +3256,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 43.4,
+     "loss": false,
+     "analysts": 13
+    }
    },
    "base": {
     "state": "advance",
@@ -3134,9 +3285,9 @@
    ],
    "ticker": "BWIN",
    "name": "The Baldwin Insurance Group, Inc.",
-   "sector": "",
+   "sector": "Financial Services",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-25",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3152,13 +3303,12 @@
      "down": false
     },
     "one_off": false,
-    "cash": {
-     "quarter": "2026-09-30",
-     "fcf_neg": false,
-     "ocf_neg": false,
-     "profit": false
-    },
-    "fwd": null
+    "cash": null,
+    "fwd": {
+     "per": 13.3,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "base",
@@ -3195,9 +3345,9 @@
    ],
    "ticker": "OHI",
    "name": "Omega Healthcare Investors, Inc.",
-   "sector": "",
+   "sector": "Real Estate",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3220,7 +3370,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 23.7,
+     "loss": false,
+     "analysts": 3
+    }
    },
    "base": {
     "state": "base",
@@ -3287,9 +3441,9 @@
    ],
    "ticker": "CRTO",
    "name": "Criteo S.A. - Ordinary Shares",
-   "sector": "",
+   "sector": "Communication Services",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-17",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3312,7 +3466,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 7.3,
+     "loss": false,
+     "analysts": 8
+    }
    },
    "base": {
     "state": "advance",
@@ -3346,7 +3504,7 @@
    "name": "Verisign",
    "sector": "Information Technology",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3369,7 +3527,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 31.4,
+     "loss": false,
+     "analysts": 4
+    }
    },
    "base": {
     "state": "advance",
@@ -3407,9 +3569,9 @@
    ],
    "ticker": "CPA",
    "name": "Copa Holdings, S.A.",
-   "sector": "",
+   "sector": "Industrials",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-10",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-06-30",
@@ -3432,7 +3594,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 8.3,
+     "loss": false,
+     "analysts": 11
+    }
    },
    "base": {
     "state": "advance",
@@ -3472,7 +3638,7 @@
    "name": "CME Group",
    "sector": "Financials",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-03",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3490,7 +3656,11 @@
     },
     "one_off": false,
     "cash": null,
-    "fwd": null
+    "fwd": {
+     "per": 24.3,
+     "loss": false,
+     "analysts": 17
+    }
    },
    "base": {
     "state": "advance",
@@ -3524,7 +3694,7 @@
    "name": "Amazon",
    "sector": "Consumer Discretionary",
    "index": "NDX100·S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3542,7 +3712,11 @@
     },
     "one_off": false,
     "cash": null,
-    "fwd": null
+    "fwd": {
+     "per": 25.6,
+     "loss": false,
+     "analysts": 59
+    }
    },
    "base": {
     "state": "base",
@@ -3587,7 +3761,7 @@
    "name": "TransDigm Group",
    "sector": "Industrials",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-02",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3610,7 +3784,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 23.1,
+     "loss": false,
+     "analysts": 20
+    }
    },
    "base": {
     "state": "base",
@@ -3642,7 +3820,7 @@
    "name": "Shopify",
    "sector": "Technology",
    "index": "NDX100·US상장",
-   "earnings": null,
+   "earnings": "2027-02-10",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3665,7 +3843,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 73.0,
+     "loss": false,
+     "analysts": 41
+    }
    },
    "base": {
     "state": "advance",
@@ -3690,9 +3872,9 @@
    ],
    "ticker": "ARMK",
    "name": "Aramark",
-   "sector": "",
+   "sector": "Industrials",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-10",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3715,7 +3897,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 18.6,
+     "loss": false,
+     "analysts": 12
+    }
    },
    "base": {
     "state": "base",
@@ -3772,7 +3958,7 @@
    "name": "Crown Castle",
    "sector": "Real Estate",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-03",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3795,7 +3981,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 31.2,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "base",
@@ -3834,7 +4024,7 @@
    "name": "Cencora",
    "sector": "Health Care",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-03",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3856,7 +4046,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 16.7,
+     "loss": false,
+     "analysts": 9
+    }
    },
    "base": {
     "state": "advance",
@@ -3888,9 +4082,9 @@
    ],
    "ticker": "SLAB",
    "name": "Silicon Laboratories, Inc.",
-   "sector": "",
+   "sector": "Technology",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-03",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3912,7 +4106,11 @@
      "ocf_neg": false,
      "profit": false
     },
-    "fwd": null
+    "fwd": {
+     "per": 48.8,
+     "loss": false,
+     "analysts": 7
+    }
    },
    "base": {
     "state": "advance",
@@ -3964,7 +4162,7 @@
    "name": "McDonald's",
    "sector": "Consumer Discretionary",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-11",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -3987,7 +4185,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 21.1,
+     "loss": false,
+     "analysts": 33
+    }
    },
    "base": {
     "state": "base",
@@ -4017,9 +4219,9 @@
    ],
    "ticker": "MOD",
    "name": "Modexus Solutions, Inc.",
-   "sector": "",
+   "sector": "Industrials",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-03",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -4038,7 +4240,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 24.2,
+     "loss": false,
+     "analysts": 8
+    }
    },
    "base": {
     "state": "advance",
@@ -4070,9 +4276,9 @@
    ],
    "ticker": "ITT",
    "name": "ITT Inc.",
-   "sector": "",
+   "sector": "Industrials",
    "index": "US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -4095,7 +4301,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 23.2,
+     "loss": false,
+     "analysts": 15
+    }
    },
    "base": {
     "state": "advance",
@@ -4124,55 +4334,6 @@
    }
   },
   {
-   "price": 13.47,
-   "pivot": 13.57,
-   "pivot_date": "2026-11-05",
-   "vol50": 1964528,
-   "need_vol": 5893584,
-   "rs_rank": 73,
-   "ema21": 12.68,
-   "kind": "watch",
-   "gap_pct": 0.7,
-   "tp": [
-    15.61,
-    16.28
-   ],
-   "ticker": "SMPL",
-   "name": "The Simply Good Foods Company",
-   "sector": "",
-   "index": "US상장",
-   "earnings": null,
-   "earnings_soon": false,
-   "fund": {
-    "quarter": "2026-08-31",
-    "per": null,
-    "per_note": "loss",
-    "eps": {
-     "kind": "to_profit",
-     "down": false
-    },
-    "rev": {
-     "kind": "pct",
-     "pct": -10,
-     "down": true
-    },
-    "one_off": false,
-    "cash": {
-     "quarter": "2026-08-31",
-     "fcf_neg": false,
-     "ocf_neg": false,
-     "profit": false
-    },
-    "fwd": null
-   },
-   "base": {
-    "state": "advance",
-    "stage": 0,
-    "from": "2021-12-27",
-    "history": []
-   }
-  },
-  {
    "price": 32.82,
    "pivot": 33.07,
    "pivot_date": "2026-12-08",
@@ -4190,7 +4351,7 @@
    "name": "Gen Digital",
    "sector": "Information Technology",
    "index": "S&P500·US상장",
-   "earnings": null,
+   "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
     "quarter": "2026-09-30",
@@ -4213,7 +4374,11 @@
      "ocf_neg": false,
      "profit": true
     },
-    "fwd": null
+    "fwd": {
+     "per": 9.8,
+     "loss": false,
+     "analysts": 11
+    }
    },
    "base": {
     "state": "advance",
@@ -4228,9 +4393,795 @@
      }
     ]
    }
+  },
+  {
+   "price": 13.47,
+   "pivot": 13.57,
+   "pivot_date": "2026-11-05",
+   "vol50": 1964528,
+   "need_vol": 5893584,
+   "rs_rank": 73,
+   "ema21": 12.68,
+   "kind": "watch",
+   "gap_pct": 0.7,
+   "tp": [
+    15.61,
+    16.28
+   ],
+   "ticker": "SMPL",
+   "name": "The Simply Good Foods Company",
+   "sector": "Consumer Defensive",
+   "index": "US상장",
+   "earnings": "2027-01-07",
+   "earnings_soon": true,
+   "fund": {
+    "quarter": "2026-08-31",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_profit",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -10,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-08-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 8.2,
+     "loss": false,
+     "analysts": 9
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2021-12-27",
+    "history": []
+   }
   }
  ],
- "pockets": [],
+ "pockets": [
+  {
+   "kind": "pocket",
+   "price": 33.33,
+   "signal_date": "2026-12-21",
+   "days": 3,
+   "expiry": false,
+   "volume": 1778500,
+   "down_max": 1757000,
+   "vol_x": 1.01,
+   "line": 10,
+   "ext_pct": 1.6,
+   "sma10": 32.81,
+   "sma50": 29.15,
+   "held10": 31,
+   "sell_line": 50,
+   "entry": 33.33,
+   "stop": 30.66,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 92,
+   "ticker": "ZIM",
+   "name": "ZIM Integrated Shipping Services Ltd. Ordinary Shares",
+   "sector": "Industrials",
+   "index": "US상장",
+   "margin_pct": 11,
+   "roe_pct": 19,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 4.7,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 575,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 53,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 3.9,
+     "loss": false,
+     "analysts": 1
+    }
+   },
+   "earnings": "2027-03-08",
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-11-28",
+      "pivot": 18.35,
+      "weeks": 27
+     },
+     {
+      "stage": 2,
+      "date": "2026-09-08",
+      "pivot": 27.62,
+      "weeks": 28
+     },
+     {
+      "stage": 2,
+      "date": "2026-11-30",
+      "pivot": 29.06,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 1433.16,
+   "signal_date": "2026-12-23",
+   "days": 1,
+   "expiry": false,
+   "volume": 398500,
+   "down_max": 306700,
+   "vol_x": 1.3,
+   "line": 10,
+   "ext_pct": 1.3,
+   "sma10": 1415.4,
+   "sma50": 1414.27,
+   "held10": 2,
+   "sell_line": 50,
+   "entry": 1433.16,
+   "stop": 1318.51,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 85,
+   "ticker": "GWW",
+   "name": "W. W. Grainger",
+   "sector": "Industrials",
+   "index": "S&P500·US상장",
+   "margin_pct": 11,
+   "roe_pct": 52,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 31.5,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 103,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 27.4,
+     "loss": false,
+     "analysts": 19
+    }
+   },
+   "earnings": "2027-02-02",
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-02-03",
+      "pivot": 1090.52,
+      "weeks": 36
+     },
+     {
+      "stage": 1,
+      "date": "2026-05-07",
+      "pivot": 1211.7,
+      "weeks": 12
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-04",
+      "pivot": 1414.69,
+      "weeks": 15
+     }
+    ],
+    "base": {
+     "start": "2026-11-04",
+     "pivot": 1518.78,
+     "weeks": 7
+    }
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 50.02,
+   "signal_date": "2026-12-21",
+   "days": 3,
+   "expiry": false,
+   "volume": 1554700,
+   "down_max": 1535400,
+   "vol_x": 1.01,
+   "line": 10,
+   "ext_pct": 0.5,
+   "sma10": 49.78,
+   "sma50": 49.39,
+   "held10": 3,
+   "sell_line": 50,
+   "entry": 50.02,
+   "stop": 46.02,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 77,
+   "ticker": "IMAX",
+   "name": "Imax Corporation",
+   "sector": "Communication Services",
+   "index": "US상장",
+   "margin_pct": 28,
+   "roe_pct": 28,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 21.6,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 430,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 64,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-06-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 22.0,
+     "loss": false,
+     "analysts": 9
+    }
+   },
+   "earnings": "2027-02-24",
+   "base": {
+    "state": "base",
+    "stage": 2,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-16",
+      "pivot": 43.16,
+      "weeks": 15
+     }
+    ],
+    "base": {
+     "start": "2026-09-28",
+     "pivot": 57.73,
+     "weeks": 12
+    }
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 45.61,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 3007500,
+   "down_max": 1073100,
+   "vol_x": 2.8,
+   "line": 10,
+   "ext_pct": 3.7,
+   "sma10": 43.97,
+   "sma50": 42.25,
+   "held10": 5,
+   "sell_line": 50,
+   "entry": 45.61,
+   "stop": 41.96,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 96,
+   "ticker": "CON",
+   "name": "Concentra Group Holdings Parent, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "margin_pct": 9,
+   "roe_pct": 47,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 27.0,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 37,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 9,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 23.9,
+     "loss": false,
+     "analysts": 11
+    }
+   },
+   "earnings": "2027-02-25",
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2024-07-25",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-01-15",
+      "pivot": 21.02,
+      "weeks": 7
+     },
+     {
+      "stage": 1,
+      "date": "2026-05-11",
+      "pivot": 24.86,
+      "weeks": 12
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 38.34,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 2863300,
+   "down_max": 1177900,
+   "vol_x": 2.43,
+   "line": 10,
+   "ext_pct": 4.1,
+   "sma10": 36.82,
+   "sma50": 34.1,
+   "held10": 6,
+   "sell_line": 50,
+   "entry": 38.34,
+   "stop": 35.27,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 95,
+   "ticker": "PGNY",
+   "name": "Progyny, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "margin_pct": 7,
+   "roe_pct": 19,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 35.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 113,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 9,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 16.0,
+     "loss": false,
+     "analysts": 9
+    }
+   },
+   "earnings": "2027-02-25",
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-29",
+      "pivot": 28.75,
+      "weeks": 23
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-05",
+      "pivot": 33.06,
+      "weeks": 16
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 32.82,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 20634500,
+   "down_max": 7312000,
+   "vol_x": 2.82,
+   "line": 10,
+   "ext_pct": 3.9,
+   "sma10": 31.6,
+   "sma50": 29.41,
+   "held10": 6,
+   "sell_line": 50,
+   "entry": 32.82,
+   "stop": 30.19,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 94,
+   "ticker": "GEN",
+   "name": "Gen Digital",
+   "sector": "Information Technology",
+   "index": "S&P500·US상장",
+   "margin_pct": 23,
+   "roe_pct": 46,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 16.5,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 129,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 12,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 9.8,
+     "loss": false,
+     "analysts": 11
+    }
+   },
+   "earnings": "2027-02-04",
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-04",
+      "pivot": 31.52,
+      "weeks": 13
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 80.84,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 6695800,
+   "down_max": 4338900,
+   "vol_x": 1.54,
+   "line": 50,
+   "ext_pct": 0.6,
+   "sma10": 80.23,
+   "sma50": 80.37,
+   "held10": 1,
+   "sell_line": 50,
+   "entry": 80.84,
+   "stop": 74.37,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 92,
+   "ticker": "DOCU",
+   "name": "DocuSign, Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "margin_pct": 10,
+   "roe_pct": 20,
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 44.7,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 42,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 10,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 15.5,
+     "loss": false,
+     "analysts": 19
+    }
+   },
+   "earnings": "2027-03-16",
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-07-29",
+      "pivot": 57.29,
+      "weeks": 8
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-04",
+      "pivot": 85.9,
+      "weeks": 6
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 179.18,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 1117000,
+   "down_max": 804400,
+   "vol_x": 1.39,
+   "line": 50,
+   "ext_pct": 1.8,
+   "sma10": 175.77,
+   "sma50": 176.07,
+   "held10": 3,
+   "sell_line": 50,
+   "entry": 179.18,
+   "stop": 164.85,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 92,
+   "ticker": "PCTY",
+   "name": "Paylocity Holding Corporation",
+   "sector": "Technology",
+   "index": "US상장",
+   "margin_pct": 15,
+   "roe_pct": 25,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 34.7,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 24,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 17.7,
+     "loss": false,
+     "analysts": 20
+    }
+   },
+   "earnings": "2027-02-04",
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-07-13",
+      "pivot": 123.36,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2026-10-15",
+      "pivot": 161.93,
+      "weeks": 6
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 175.26,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 437700,
+   "down_max": 376800,
+   "vol_x": 1.16,
+   "line": 10,
+   "ext_pct": 4.0,
+   "sma10": 168.57,
+   "sma50": 157.23,
+   "held10": 6,
+   "sell_line": 50,
+   "entry": 175.26,
+   "stop": 161.24,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 92,
+   "ticker": "PLMR",
+   "name": "Palomar Holdings, Inc. - Common stock",
+   "sector": "Financial Services",
+   "index": "US상장",
+   "margin_pct": 18,
+   "roe_pct": 23,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 21.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 29,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 58,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 15.0,
+     "loss": false,
+     "analysts": 7
+    }
+   },
+   "earnings": "2027-02-11",
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2021-12-27",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-11-05",
+      "pivot": 146.7,
+      "weeks": 17
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 46.03,
+   "signal_date": "2026-12-18",
+   "days": 4,
+   "expiry": true,
+   "volume": 1017000,
+   "down_max": 811000,
+   "vol_x": 1.25,
+   "line": 10,
+   "ext_pct": 3.2,
+   "sma10": 44.6,
+   "sma50": 39.19,
+   "held10": 6,
+   "sell_line": 50,
+   "entry": 46.03,
+   "stop": 42.35,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 92,
+   "ticker": "PRG",
+   "name": "PROG Holdings, Inc.",
+   "sector": "Industrials",
+   "index": "US상장",
+   "margin_pct": 5,
+   "roe_pct": 17,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 12.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 26,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 8.3,
+     "loss": false,
+     "analysts": 6
+    }
+   },
+   "earnings": "2027-02-24",
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2021-12-27",
+    "history": [],
+    "base": {
+     "start": "2026-07-16",
+     "pivot": 47.4,
+     "weeks": 23
+    }
+   }
+  }
+ ],
+ "details_ok": true,
  "pockets_chart": 114,
  "fails": [
   {
