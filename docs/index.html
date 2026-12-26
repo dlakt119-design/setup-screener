@@ -438,7 +438,7 @@ function marketLine(){
   const gap = Math.abs(m.gap_pct), near = gap < 1;     // 1% 안이면 며칠 새 바뀔 수 있음
   return `<details class="mkt ${m.above200 ? "" : "dn"}"><summary><span class="ic">${m.above200 ? "▲" : "▼"}</span>
     <span><span class="st">S&amp;P500이 200일선 <b>${m.above200 ? "위" : "아래"}</b></span>
-    <span class="ds">${gap.toFixed(gap < 0.1 ? 2 : 1)}% ${m.above200 ? "높음" : "낮음"}${near ? " · 거의 붙어 있음" : ""} · ${m.above200 ? "참고용" : "크게 빠질 위험이 커진 구간"}</span></span></summary>
+    <span class="ds">${gap.toFixed(gap < 0.1 ? 2 : 1)}% ${m.above200 ? "높음" : "낮음"}${near ? " · 거의 붙어 있음" : ""} · ${m.above200 ? "참고용" : "하락 위험 커짐"}</span></span></summary>
     <div class="kv">S&amp;P500 ETF(SPY) 종가 ${fmt(m.close)} · 200일선 ${fmt(m.sma200)}<br>
     200일선은 최근 200거래일 종가의 평균이에요.${near ? " 지금은 바로 근처라 표시가 자주 바뀔 수 있어요." : ""}<br>
     <b>한 달 안에 5% 이상 내려간 비율(1994~2026년)</b><br>200일선 아래일 때 40% · 위일 때 17%<br>
