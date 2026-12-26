@@ -54,6 +54,9 @@ CFG = {
     "pb_exit": "wide",                # "wide": 진입가 -max_risk / +max_risk×min_r (-8% / +20%), "low": 눌림 저점 아래 / 측정 이동
     # 실적
     "earnings_block_days": 10,        # 실적 발표까지 이 거래일 수 이내면 제외 (휴장일은 빼고 셈)
+    # 최근 좋은 실적. 눌림목 카드에 표시만 하고 선정·점수에는 쓰지 않음. 근거: tools/backtest_earnings.py
+    "ge_days": 20,                    # 최근 20거래일 안에 실적을 발표했고
+    "ge_react": 0.03,                 # 발표에 반응한 날 S&P500(SPY)보다 3% 넘게 더 올랐고, 이익이 예상보다 많았을 것
     # 데이터 점검
     "min_coverage": 0.70,             # 주가를 받은 종목이 이 비율보다 적으면 저장하지 않고 중단
     # 기타
@@ -1114,6 +1117,44 @@ def fundamentals(ticker: str, price: float, sector: str = "") -> dict | None:
         return None
 
 
+def earnings_reaction(d: pd.DataFrame, spy: pd.Series, reported: pd.Timestamp) -> dict | None:
+    """발표에 처음 반응한 거래일, 그날 SPY보다 더 오른 폭, 그 뒤 지난 거래일 수.
+    reported: 뉴욕 시간 발표 시각. 장이 끝난 뒤(16시 이후) 발표는 다음 거래일에 반응한 것으로 봅니다."""
+    day = reported.tz_localize(None).normalize()
+    i = int(d.index.searchsorted(day, side="right" if reported.hour >= 16 else "left"))
+    if i < 1 or i >= len(d):                          # 아직 반응한 날의 주가가 없음
+        return None
+    now, prev = d.index[i], d.index[i - 1]
+    if now not in spy.index or prev not in spy.index:
+        return None
+    c = d["Close"]
+    return {"date": now.strftime("%Y-%m-%d"), "ago": len(d) - 1 - i,
+            "react": float(c.iloc[i] / c.iloc[i - 1] - spy[now] / spy[prev])}
+
+
+def good_earnings(ticker: str, d: pd.DataFrame, spy: pd.Series) -> dict | None:
+    """최근 발표한 실적이 예상보다 좋았고 주가도 시장보다 크게 올랐으면 그 내용. 아니거나 모르면 None."""
+    import yfinance as yf
+    t = yf.Ticker(ticker)
+    ts = t.info.get("earningsTimestamp")
+    if not ts:
+        return None
+    reported = pd.Timestamp(ts, unit="s", tz="UTC").tz_convert("America/New_York")
+    r = earnings_reaction(d, spy, reported)
+    if not r or r["ago"] > CFG["ge_days"] or r["react"] <= CFG["ge_react"]:
+        return None
+    h = t.earnings_history
+    if h is None or h.empty:
+        return None
+    s = h["surprisePercent"].dropna()
+    age = (reported.tz_localize(None).normalize() - pd.DatetimeIndex(s.index)).days
+    s = s[(age >= 0) & (age <= 100)]                   # 이번에 발표한 분기의 값만 (지난 분기 값이 섞이지 않게)
+    if s.empty or s.iloc[-1] <= 0:
+        return None
+    return {"date": r["date"], "react_pct": round(r["react"] * 100, 1),
+            "surprise_pct": round(float(s.iloc[-1]) * 100, 1)}
+
+
 # ============================== 5. 실행 ==============================
 def fill_sector(r: dict) -> None:
     """미국 상장 목록에는 업종이 없어, 화면에 나올 종목만 Yahoo에서 채움."""
@@ -1276,6 +1317,13 @@ def run():
     funds = [r["fund"] for r in shown if r["fund"]]
     print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
           f"현금 {sum(bool(f['cash']) for f in funds)}개")
+
+    # 최근 좋은 실적(표시용): 과거 자료로 확인한 눌림목 후보에만 붙임
+    spy = _try("SPY", "주가", lambda: download_prices(["SPY"])["SPY"]["Close"])
+    for r in final:
+        r["good_earn"] = None if spy is None else _try(
+            r["ticker"], "최근 실적", lambda: good_earnings(r["ticker"], prices[r["ticker"]], spy))
+    print(f"최근 좋은 실적 {sum(bool(r['good_earn']) for r in final)}/{len(final)}개")
 
     # 돌파 단계(표시용): 이것도 목록과 순서를 바꾸지 않음
     add_stages(shown, last_bar)
