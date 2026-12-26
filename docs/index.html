@@ -130,6 +130,10 @@
   .fresh.late{padding:12px 14px;background:var(--warn-bg);border:1px solid #e2b27a;border-radius:16px;color:var(--ink)}
   .fresh.late b{display:block;margin:0 0 2px;padding:0;background:none;color:var(--warn);font-size:17px}
   .empty.sm{padding:14px 10px;font-size:15px}
+  /* 업종 쏠림 */
+  .secbox{margin-bottom:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:16px;line-height:1.6;word-break:keep-all}
+  .secbox.warn{background:var(--warn-bg);border-color:#e2b27a}
+  .secbox>b{display:block;font-size:17px} .secbox.warn>b{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -167,9 +171,9 @@ const KEY = "adopted_v1";
 let data = null, tab = "all";
 const $ = s => document.querySelector(s);
 const NOTES = {
-  all: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>진입가는 마지막 거래일 고가 돌파 기준이고, 진입일 거래량이 50일 평균보다 40% 이상 많을 때를 확인 조건으로 봅니다.",
-  mine: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.",
-  brk: "마지막 거래일에 직전 60거래일 고점(돌파가)을 처음 넘은 종목입니다. 매수 추천이 아닌 후보입니다.<br>🔥 잰거 돌파: 그날 거래량이 50일 평균의 3배 이상. 돌파가보다 5% 넘게 오른 종목은 추격 금지로 표시합니다.<br>⚠️ 2B 경고(스퍼랜디): 최근 5거래일 안에 돌파했다가 종가가 다시 돌파가 아래로 내려온 종목입니다. 가짜 돌파일 수 있다는 경고이며, 공매도 신호가 아닙니다.",
+  all: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>진입가는 마지막 거래일 고가 돌파 기준이고, 진입일 거래량이 50일 평균보다 40% 이상 많을 때를 확인 조건으로 봅니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
+  mine: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
+  brk: "마지막 거래일에 직전 60거래일 고점(돌파가)을 처음 넘은 종목입니다. 매수 추천이 아닌 후보입니다.<br>🔥 잰거 돌파: 그날 거래량이 50일 평균의 3배 이상. 돌파가보다 5% 넘게 오른 종목은 추격 금지로 표시합니다.<br>⚠️ 2B 경고(스퍼랜디): 최근 5거래일 안에 돌파했다가 종가가 다시 돌파가 아래로 내려온 종목입니다. 가짜 돌파일 수 있다는 경고이며, 공매도 신호가 아닙니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
   pocket: "주가가 고점을 돌파하기 전에 큰 매수세가 들어온 흔적(포켓 피벗)을 찾은 목록입니다. 매수 추천이 아닌 후보입니다.<br>S&P500 종목의 지난 9년 주가로 확인했을 때, 이 신호가 나온 종목이 시장 평균보다 더 오르지는 않았습니다. 차트를 볼 종목을 추리는 용도로 써 주세요.",
   watch: "돌파가 바로 아래(5% 이내)에 있는 종목입니다. 매수 추천이 아닌 관찰 목록입니다.<br>돌파가를 넘는 날 '필요 거래량' 이상이 거래되면 잰거 기준을 충족합니다.",
 };
@@ -187,6 +191,37 @@ const adoptKey = it => (it.kind === "pocket" ? "pocket:" : "") + it.ticker;
 const adoptBtn = (it, on) => `<button class="adopt ${on ? "on" : ""}" data-t="${adoptKey(it)}">${on ? "채택됨" : "채택"}</button>`;
 const fromTag = it => tab !== "mine" ? "" : it.kind === "pocket"
   ? `<span class="tag src pp">포켓 피벗에서 채택</span>` : `<span class="tag src">눌림목에서 채택</span>`;
+
+// 업종 쏠림: 채택한 종목이 한 업종에 몰렸는지. 후보 선정과 순서에는 쓰지 않음. 근거: tools/backtest_account.py
+// 업종 이름은 지수 목록과 Yahoo가 서로 달라 하나로 맞춤
+const SEC_MAX = 2;
+const SECTORS = {"Health Care": "헬스케어", "Healthcare": "헬스케어", "Information Technology": "기술", "Technology": "기술",
+  "Consumer Discretionary": "경기소비재", "Consumer Cyclical": "경기소비재", "Consumer Staples": "필수소비재", "Consumer Defensive": "필수소비재",
+  "Financials": "금융", "Financial Services": "금융", "Materials": "소재", "Basic Materials": "소재", "Industrials": "산업재",
+  "Communication Services": "통신·미디어", "Real Estate": "부동산", "Energy": "에너지", "Utilities": "유틸리티"};
+const secName = it => SECTORS[it.sector] || it.sector || "";
+// 업종별 채택 종목. 같은 종목을 두 탭에서 채택했으면 하나로 셈
+function adoptedSectors(adopted){
+  const m = new Map();
+  Object.values(adopted).forEach(({snap}) => {
+    const n = secName(snap);
+    if(n) m.set(n, (m.get(n) || new Set()).add(snap.ticker));
+  });
+  return m;
+}
+function secTag(it, adopted){
+  const had = adoptedSectors(adopted).get(secName(it));
+  return tab !== "mine" && had && !had.has(it.ticker) && had.size >= SEC_MAX
+    ? `<span class="tag org">${secName(it)} 업종 이미 ${had.size}개 채택</span>` : "";
+}
+function sectorBox(adopted){
+  const list = [...adoptedSectors(adopted)].sort((a, b) => b[1].size - a[1].size);
+  if(!list.length) return "";
+  const over = list.filter(([, t]) => t.size > SEC_MAX);
+  return `<div class="secbox ${over.length ? "warn" : ""}"><b>${over.length ? `⚠️ ${over.map(([n]) => n).join(", ")} 업종에 몰려 있어요` : "업종이 나뉘어 있어요"}</b>
+    ${list.map(([n, t]) => `<span class="nw">${n} ${t.size}개</span>`).join(" · ")}
+    <details><summary>왜 보나요</summary><div class="kv">같은 업종은 나쁜 소식에 함께 내리기 쉬워요. 과거 주가로 10종목 계좌를 돌려 보니, 같은 업종을 ${SEC_MAX}개까지만 담았을 때 가장 크게 줄었던 폭이 2006~2015년에는 40%에서 33%로, 2016년부터는 31%에서 29%로 작아졌어요. 수익을 늘려 준다는 뜻은 아니에요.</div></details></div>`;
+}
 
 // 발표일·회사 정보를 통째로 받지 못한 스캔인지. 표시가 없는 예전 자료는 발표일이 모두 비었는지로 판단
 const noDetails = () => !!data && (data.details_ok === false
@@ -264,7 +299,7 @@ function card(it, adopted){
   const tags = fromTag(it) + it.tags.map(t => {
     const cls = t === "거래량 수축" ? "red" : (t === "추세 템플릿" ? "grn" : "");
     return `<span class="tag ${cls}">${t}</span>`;
-  }).join("") + fbTag(it.ticker) + pinTag(it.ticker);
+  }).join("") + secTag(it, adopted) + fbTag(it.ticker) + pinTag(it.ticker);
   const max = {"추세":25,"상대강도":25,"눌림":20,"거래량":15,"변동성":15};
   const bd = Object.entries(it.breakdown || {}).map(([k,v]) =>
     `<span>${k}</span><i><span style="width:${v/max[k]*100}%"></span></i><span>${v}/${max[k]}</span>`).join("");
@@ -375,7 +410,7 @@ function pocketCard(it, adopted){
   return `<div class="card">
     <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
       <span class="badge ${it.days === 0 ? "ok" : "no"} nw">${md(it.signal_date)} 신호</span></div>
-    <div class="tags">${fromTag(it)}${fbTag(it.ticker)}${it.expiry ? `<span class="tag org">옵션 만기일 거래량</span>` : ""}<span class="tag">${it.line}일선에서 상승</span><span class="tag grn">순이익률 ${it.margin_pct}%</span><span class="tag grn">ROE ${it.roe_pct}%</span></div>
+    <div class="tags">${fromTag(it)}${secTag(it, adopted)}${fbTag(it.ticker)}${it.expiry ? `<span class="tag org">옵션 만기일 거래량</span>` : ""}<span class="tag">${it.line}일선에서 상승</span><span class="tag grn">순이익률 ${it.margin_pct}%</span><span class="tag grn">ROE ${it.roe_pct}%</span></div>
     <div class="px">
       <div class="e"><small>${mine ? "채택 때 종가" : "종가"}</small><b>${fmt(it.entry)}</b></div>
       <div class="t"><small>매도 ${it.sell_line}일선</small><b>${fmt(it.sell_line === 10 ? it.sma10 : it.sma50)}</b></div>
@@ -527,7 +562,7 @@ function render(){
   items.sort((a,b) => k === "risk_pct" ? a[k]-b[k] : (b[k] ?? -1)-(a[k] ?? -1));   // 포켓 피벗은 점수가 없어 점수순에서 뒤로
   const pp = items.filter(i => i.kind === "pocket").length;
   $("#cnt").textContent = tab === "mine" && items.length ? `눌림목 ${items.length - pp} · 포켓 피벗 ${pp}` : items.length + "개";
-  $("#list").innerHTML = items.length ? items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : card(i, adopted)).join("")
+  $("#list").innerHTML = items.length ? (tab === "mine" ? sectorBox(adopted) : "") + items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : card(i, adopted)).join("")
     : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`;
   if(tab === "all") $("#list").innerHTML += pinSection();
 }

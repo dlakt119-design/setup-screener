@@ -1,4 +1,4 @@
-const CACHE = "setup-v19";
+const CACHE = "setup-v21";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
