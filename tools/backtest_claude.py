@@ -3,7 +3,8 @@
 
 - 후보: backtest_account.py 와 같음(S&P500에 들어간 날 이후의 눌림목, 손절가나 목표가까지 최대 250거래일 보유)
 - 하루에 1개, 이미 갖고 있는 종목과 이미 2개를 가진 업종은 건너뜀. scorecard.py 의 claude_picks 와 같은 방식
-- 같은 기간 SPY와의 차이(%p)를 앞 기간(2006~2015)과 뒤 기간(2016~)으로 나눠 봅니다. 순서는 앞 기간으로만 고릅니다.
+- 같은 기간 SPY와의 차이(%p)를 앞 기간(2006~2015)과 뒤 기간(2016~)으로 나눠 봅니다.
+- 손절가·목표가는 앱 카드(screener.py 의 pb_exit)와 같게 둡니다.
 한계: 사라진 회사가 빠져 있어 성적이 실제보다 좋게 나오고, 실적 발표 임박 제외와 포켓 피벗은 반영하지 않습니다.
 
 실행:  python tools/backtest_claude.py  [받아 둔 가격.parquet]     (처음엔 다운로드에 5분쯤)
@@ -60,6 +61,11 @@ def main():
     added = ev.t.map(info.added)
     ev = ev[(ev.kind == "pb") & ev.filled & (ev.risk > .005) & (added.isna() | (ev.date >= added))].copy()
 
+    if M.CFG["pb_exit"] == "wide":                           # 앱 카드의 손절가·목표가와 같게
+        ev["low_risk"], ev["r"] = ev.risk, M.CFG["min_r"]
+        ev["stop"] = ev.entry * (1 - M.CFG["max_risk"])
+    else:
+        ev["low_risk"] = ev.risk
     spy = M.G["SPY"]
     at = {d: i for i, d in enumerate(spy.index)}
     bars = {t: M.G[t].reindex(spy.index)[["Open", "High", "Low", "Close"]].to_numpy() for t in ev.t.unique()}
@@ -79,8 +85,8 @@ def main():
     print("고르는 순서: 건수, 한 번 평균 수익, SPY와의 차이 [95% 범위]   " + " | ".join(f"{a}~{b}" for a, b in A.PERIODS))
     line("후보 전부", ev)
     line("무작위", pd.concat([choose(ev, np.random.default_rng(s).random(len(ev))) for s in range(SEEDS)]))
-    for name, key in {"점수 높은 순": ev.score, "점수 낮은 순": -ev.score, "RS 높은 순": rs, "손익비 큰 순": ev.r,
-                      "손절 폭 넓은 순": ev.risk, "손절 폭 좁은 순": -ev.risk}.items():
+    for name, key in {"점수 높은 순": ev.score, "점수 낮은 순": -ev.score, "RS 높은 순": rs,
+                      "눌림 저점에서 먼 순": ev.low_risk, "눌림 저점에 가까운 순": -ev.low_risk}.items():
         line(name, choose(ev, np.asarray(key)))
 
 
