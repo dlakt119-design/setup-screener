@@ -9,6 +9,7 @@
   - 거래량 3배 돌파, 돌파가 +5% 추격 금지, 15~20% 일부 매도: Dan Zanger
   - 돌파 단계(베이스 카운트, 표시만): William O'Neil / IBD
   - 포켓 피벗(돌파 전 매수세 포착): Chris Kacher & Gil Morales
+  - 풀백(지지선을 찍고 바로 반등한 날): Martin Luk, 앵커드 VWAP 는 Brian Shannon
   - 2B 가짜 돌파 경고(돌파 뒤 며칠 안에 다시 아래로 마감): Victor Sperandeo
 투자 권유가 아니라 '규칙에 맞는 후보'를 뽑는 도구입니다.
 """
@@ -97,6 +98,17 @@ CFG = {
     "pp_check": 60,                   # 회사 실적을 확인할 최대 종목 수
     "pp_min_roe": 0.17,               # 높은 자기자본이익률 기준(오닐 17%)
     "pp_min_margin": 0.05,            # 건전한 이익률 기준(순이익률 5%)
+    # 마틴 록 풀백 (기존 눌림목과 별도로 '풀백' 목록을 만듦). 근거: tools/backtest_luk.py
+    "lk_min_adr": 0.05,               # 하루 평균 변동폭(ADR, 20일) 5% 이상인 빠른 종목
+    "lk_swing": 10,                   # 앞뒤 10거래일보다 높은(낮은) 날을 스윙 고점(저점)으로 봄
+    "lk_touch": 0.005,                # 저가가 지지선 위 0.5% 안까지 내려오면 '찍은' 것
+    "lk_undercut": 0.03,              # 지지선을 장중에 깨도 3%까지는 인정
+    "lk_min_lines": 2,                # 지지선 5개 중 2개 이상이 겹친 자리만
+    "lk_close_pos": 0.5,              # 종가가 그날 고가~저가의 위쪽 절반(바로 반등)
+    "lk_clean_days": 10,              # 최근 10거래일 동안 종가가 21 EMA 아래로 내려간 적 없음
+    "lk_max_risk": 0.05,              # 종가에서 그날 저가 아래까지 최대 5%
+    "lk_recent": 3,                   # 최근 3거래일 안에 나온 신호까지 보여 줌
+    "lk_max_results": 10,
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -700,6 +712,96 @@ def pick_pockets(rows: list[dict], today) -> tuple[list[dict], int]:
     return out, checked
 
 
+# ============================== 3-2-3. 마틴 록 풀백 ==============================
+LUK_LINES = ("ema9", "ema21", "vwap_hi", "vwap_lo", "prev_hi")
+
+
+def anchored_vwap(d: pd.DataFrame, anchor: np.ndarray) -> np.ndarray:
+    """날짜마다 anchor(시작일 위치, 없으면 -1)부터 그날까지 거래량으로 가중한 평균 가격."""
+    v = d["Volume"].to_numpy(float)
+    pv = (d["High"] + d["Low"] + d["Close"]).to_numpy(float) / 3 * v
+    cv, cp = np.r_[0, np.cumsum(v)], np.r_[0, np.cumsum(pv)]
+    i, a = np.arange(len(d)), np.maximum(anchor, 0)
+    vol = cv[i + 1] - cv[a]
+    return np.where((anchor >= 0) & (vol > 0), (cp[i + 1] - cp[a]) / np.where(vol > 0, vol, 1), np.nan)
+
+
+def luk_signals(d: pd.DataFrame) -> pd.DataFrame:
+    """날짜마다 마틴 록 풀백 조건을 판정(그날까지의 주가만 사용). 성과 확인 도구도 같은 함수를 씁니다.
+
+    지지선 5개: 9·21 EMA, 최근 스윙 고점·저점에서 시작한 앵커드 VWAP, 직전 스윙 고점 가격.
+    touch : 저가가 그 선까지 내려왔다가(장중 이탈 3%까지) 종가는 선 위. 선마다 비트 하나
+    ok    : 상승 추세의 빠른 종목이 겹친 지지선을 찍고 그날 바로 반등했고, 손절까지 5% 이내
+    """
+    o, c, h, l, v = d["Open"], d["Close"], d["High"], d["Low"], d["Volume"]
+    e9, e21, e50 = (c.ewm(span=n).mean() for n in (9, 21, 50))
+    # 주봉 9 EMA: 지난주까지의 값에 이번 주 지금 종가를 더함
+    week = d.index.to_period("W")
+    wk = c.groupby(week).last().ewm(span=9, adjust=False).mean().shift(1)
+    w9 = pd.Series(week.map(wk), index=d.index, dtype=float) * 0.8 + c * 0.2
+
+    # 스윙 고점·저점은 뒤로 10거래일이 지나야 확인되므로, 확인된 날부터 씀
+    n, pos = CFG["lk_swing"], pd.Series(np.arange(len(d), dtype=float), index=d.index)
+    top = h.shift(n) >= h.rolling(2 * n + 1).max()
+    bot = l.shift(n) <= l.rolling(2 * n + 1).min()
+    hi_at = (pos - n).where(top).ffill().fillna(-1).to_numpy(int)
+    lo_at = (pos - n).where(bot).ffill().fillna(-1).to_numpy(int)
+    lines = {"ema9": e9, "ema21": e21, "vwap_hi": anchored_vwap(d, hi_at), "vwap_lo": anchored_vwap(d, lo_at),
+             "prev_hi": np.where(hi_at >= 0, h.to_numpy(float)[np.maximum(hi_at, 0)], np.nan)}
+
+    out = pd.DataFrame({**lines, "hi_at": hi_at, "lo_at": lo_at}, index=d.index)
+    touch, count = np.zeros(len(d), int), np.zeros(len(d), int)
+    for k, name in enumerate(LUK_LINES):
+        x = out[name]
+        hit = ((l <= x * (1 + CFG["lk_touch"])) & (l >= x * (1 - CFG["lk_undercut"])) & (c > x)).to_numpy()
+        touch, count = touch | (hit << k), count + hit
+    vol50 = v.rolling(50).mean()
+    out["touch"], out["count"] = touch, count
+    out["adr"] = (h / l - 1).rolling(20).mean()
+    out["stop"] = l * 0.995
+    out["risk"] = 1 - out["stop"] / c
+    out["trend"] = ((e9 > e21) & (e21 > e50) & (e21 > e21.shift(5)) & (c > c.rolling(200).mean()) & (c > w9))
+    out["clean"] = (c < e21).rolling(CFG["lk_clean_days"]).sum() == 0
+    out["bounce"] = (c > o) & (c - l >= (h - l) * CFG["lk_close_pos"])
+    out["liquid"] = (c >= CFG["min_price"]) & (c * vol50 >= CFG["min_dollar_vol"])
+    out["ok"] = (out["trend"] & out["clean"] & out["bounce"] & out["liquid"]
+                 & (out["count"] >= CFG["lk_min_lines"]) & (out["adr"] >= CFG["lk_min_adr"])
+                 & (out["risk"] <= CFG["lk_max_risk"]))
+    return out
+
+
+def luk_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
+    """최근 3거래일 안에 풀백 신호가 나왔고 마지막 거래일에도 아직 유효한 종목.
+
+    유효: 신호일 저가를 깬 적 없고, 종가가 21 EMA 위이며, 지금 종가에서 손절까지 5% 이내(더 오르면 추격)."""
+    d = d.dropna()
+    if len(d) < 260 or rs_rank < CFG["min_rs_rank"]:
+        return None
+    s = luk_signals(d)
+    hits = np.where(s["ok"].iloc[-CFG["lk_recent"]:])[0]
+    if not len(hits):
+        return None
+    i = int(hits[-1]) + len(d) - CFG["lk_recent"]             # 가장 최근 신호
+    sig, last, close = s.iloc[i], s.iloc[-1], float(d["Close"].iloc[-1])
+    stop = float(sig["stop"])
+    risk = 1 - stop / close
+    if d["Low"].iloc[i + 1:].min() <= stop or close <= last["ema21"] or not 0 < risk <= CFG["lk_max_risk"]:
+        return None
+    day = lambda k: pd.Timestamp(d.index[k]).strftime("%Y-%m-%d")
+    since = {"vwap_hi": int(sig["hi_at"]), "vwap_lo": int(sig["lo_at"]), "prev_hi": int(sig["hi_at"])}
+    lines = [{"key": k, "price": round(float(sig[k]), 2), **({"from": day(since[k])} if k in since else {})}
+             for b, k in enumerate(LUK_LINES) if int(sig["touch"]) >> b & 1]
+    return {
+        "kind": "luk", "price": round(close, 2), "signal_date": day(i), "days": len(d) - 1 - i,
+        "lines": lines, "sig_low": round(float(d["Low"].iloc[i]), 2),
+        "adr_pct": round(float(last["adr"]) * 100, 1), "ema9": round(float(last["ema9"]), 2),
+        "entry": round(close, 2), "stop": round(stop, 2), "risk_pct": round(risk * 100, 1),
+        "target": round(close * (1 + CFG["zg_target"]), 2), "r": round(CFG["zg_target"] / risk, 2),
+        "tp": [round(close + k * (close - stop), 2) for k in (3, 5)],
+        "rs_rank": int(round(rs_rank)),
+    }
+
+
 # ============================== 3-3. 2B 가짜 돌파 ==============================
 def failed_breakout(d: pd.DataFrame, rs_rank: float) -> dict | None:
     """스퍼랜디 2B 경고: 최근 5거래일 안에 돌파가(직전 60거래일 고점)를 종가로 넘었는데
@@ -922,7 +1024,7 @@ def load_known_earnings() -> dict[str, str]:
             d = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        for k in ("items", "breakouts", "watch", "pockets"):
+        for k in ("items", "breakouts", "watch", "pockets", "luks"):
             out.update({r["ticker"]: r["earnings"] for r in d.get(k) or [] if r.get("earnings")})
     return out
 
@@ -1285,7 +1387,7 @@ def run():
     rs_rank = rs.rank(pct=True) * 99
 
     meta = uni.set_index("ticker")
-    rows, zg_rows, pp_rows, fails, pins = [], [], [], [], {}
+    rows, zg_rows, pp_rows, lk_rows, fails, pins = [], [], [], [], [], {}
     for t, d in prices.items():
         if t not in rs_rank:
             continue
@@ -1315,6 +1417,15 @@ def run():
         except Exception as e:
             print(f"[warn] 포켓 피벗 {t}:", e)
         try:
+            k = luk_check(d, float(rs_rank[t]))
+            if k:
+                m = meta.loc[t]
+                k.update({"ticker": t, "name": str(m["name"]),
+                          "sector": str(m["sector"] or ""), "index": m["index"]})
+                lk_rows.append(k)
+        except Exception as e:
+            print(f"[warn] 풀백 {t}:", e)
+        try:
             f = failed_breakout(d, float(rs_rank[t]))
             if f:
                 m = meta.loc[t]
@@ -1333,14 +1444,15 @@ def run():
                         "sector": str(m["sector"] or ""), "index": m["index"]})
             rows.append(res)
 
-    # 하루 급등 뒤 가격이 묶인 종목은 네 목록에서 빼고, 무엇을 뺐는지 따로 남김
-    near = {r["ticker"] for r in rows + pp_rows} | {
+    # 하루 급등 뒤 가격이 묶인 종목은 모든 목록에서 빼고, 무엇을 뺐는지 따로 남김
+    near = {r["ticker"] for r in rows + pp_rows + lk_rows} | {
         r["ticker"] for r in zg_rows
         if r["kind"] == "watch" or (r["r"] >= CFG["min_r"] and r["vol_x"] >= 1.4)}
     pinned = [pins[t] for t in sorted(near) if t in pins]
     rows = [r for r in rows if r["ticker"] not in pins]
     zg_rows = [r for r in zg_rows if r["ticker"] not in pins]
     pp_rows = [r for r in pp_rows if r["ticker"] not in pins]
+    lk_rows = [r for r in lk_rows if r["ticker"] not in pins]
 
     rows.sort(key=lambda x: x["score"], reverse=True)
 
@@ -1381,8 +1493,18 @@ def run():
     pockets, checked = pick_pockets(pp_rows, today)
     print(f"포켓 피벗 차트 통과 {len(pp_rows)}개, 회사 실적 확인 {checked}개, 최종 {len(pockets)}개")
 
+    # 마틴 록 풀백: 겹친 지지선이 많은 순, 그다음 RS 높은 순. 실적 발표가 가까우면 뺌
+    lk_rows.sort(key=lambda r: (-len(r["lines"]), -r["rs_rank"], r["ticker"]))
+    luks = []
+    for r in lk_rows:
+        if len(luks) >= CFG["lk_max_results"]:
+            break
+        if not _earn(r)["earnings_soon"]:
+            luks.append(r)
+    print(f"풀백 차트 통과 {len(lk_rows)}개, 최종 {len(luks)}개")
+
     # 회사 실적(참고용): 목록과 순서가 모두 정해진 뒤에 붙이기만 함
-    shown = final + breakouts + watch + pockets
+    shown = final + breakouts + watch + pockets + luks
     for r in shown:
         if r.get("kind") == "pocket":              # 고를 때 이미 확인함
             continue
@@ -1415,6 +1537,7 @@ def run():
         "breakouts": breakouts,
         "watch": watch,
         "pockets": pockets,
+        "luks": luks,
         "details_ok": details_ok,              # False면 앱이 발표일·포켓 피벗을 믿지 말라고 알림
         "pockets_chart": len(pp_rows),         # 차트 조건만 통과한 종목 수
         "fails": fails,
@@ -1429,7 +1552,7 @@ def run():
         print(f"{hist.name} 기록이 이미 있어 그대로 둡니다(앱 화면만 갱신).")
     else:
         hist.write_text(txt, encoding="utf-8")
-    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 포켓 피벗 {len(pockets)}개, 2B 경고 {len(fails)}개, 가격 묶임 제외 {len(pinned)}개, "
+    print(f"완료: {len(final)}개 후보, 돌파 {len(breakouts)}개, 대기 {len(watch)}개, 포켓 피벗 {len(pockets)}개, 풀백 {len(luks)}개, 2B 경고 {len(fails)}개, 가격 묶임 제외 {len(pinned)}개, "
           f"{time.time() - t0:.0f}초")
 
 
