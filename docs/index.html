@@ -287,10 +287,13 @@ function safeLine(f){
     ["빚", b, () => b.net_cash ? "가진 현금이 빚보다 많아요" : b.years === null ? "빚이 현금보다 많은데 본업에서 버는 돈이 없어요." : `현금을 뺀 빚이 1년 버는 돈(영업이익 + 감가상각)의 ${b.years}배${b.warn ? ". 부담이 큰 편이에요." : ""}`],
   ];
   const list = rows.map(([k, v, txt]) => `<li>${!v ? "➖" : v.warn ? `<span class="o">⚠️</span>` : `<span class="g">✓</span>`} <b>${k}</b> · ${v ? txt() : "자료 없음"}</li>`).join("");
+  const o = s.commit, big = n => n >= 1e8 ? `${+(n / 1e8).toFixed(n < 1e9 ? 1 : 0)}억 달러` : `${Math.max(1, Math.round(n / 1e4)).toLocaleString()}만 달러`;
+  const off = o ? `앞으로 사기로 약속한 금액 ${big(o.usd)}${o.rev_pct === null ? "" : ` (1년 매출의 ${o.rev_pct < 1 ? "1% 미만" : o.rev_pct + "%"})`}. ${+o.end.slice(0, 4)}년 ${+o.end.slice(5, 7)}월 말 공시 기준이고, 안정·주의 판정에는 넣지 않았어요.`
+    : "금액을 찾지 못했어요. 약정이 없다는 뜻은 아니에요. 회사 분기보고서(10-Q)의 “Commitments” 항목에서 볼 수 있어요.";
   const bad = rows.filter(r => r[1] && r[1].warn).map(r => r[0]);
   return `<details class="safe"><summary>재무 점검 · <span class="lv ${cls}">${name}</span>${bad.length ? ` ${bad.join(", ")}` : s.level === "ok" ? ` 확인한 ${s.checked}가지 이상 없음` : ""}</summary>
     <ul class="chk">${list}
-      <li>➖ <b>장부 밖 약정</b> · 확인 못 함. 구매 약정이나 아직 시작하지 않은 임대 계약은 지금 쓰는 자료(Yahoo)에 없어요. 회사 분기보고서(10-Q)의 “Commitments” 항목에서 볼 수 있어요.</li></ul>
+      <li>${o ? "ℹ️" : "➖"} <b>장부 밖 약정</b> · ${off}</li></ul>
     <div class="kv">주의가 없으면 안정, 1개면 보통, 2개 이상이거나 본업에서 현금이 빠져나가면 주의예요. 참고용이에요. 후보를 고르거나 점수를 매기는 데는 쓰지 않아요.</div>
   </details>`;
 }
