@@ -6,6 +6,7 @@ docs/score-data.json 으로 저장합니다. 매일 스캔이 끝난 뒤 자동�
   - 눌림목     : 다음 거래일에 진입가를 넘으면 매수, 못 넘으면 안 산 것으로 봄. 손절가·목표가는 기록 그대로
   - 돌파       : 다음 거래일 시가에 매수. 손절가는 기록 그대로, 목표 +20%. '추격 금지'·'실적 임박'은 뺌
   - 포켓 피벗  : 다음 거래일 시가에 매수. 손절 -8%, 카드에 적힌 매도 기준선(10일선·50일선)을 이탈하면 매도
+  - 풀백       : 다음 거래일 시가에 매수. 손절가는 기록 그대로(신호일 저가 아래), 목표 +20%
   - 하루 안에 손절가와 목표가에 모두 닿으면 손절로 처리. 시가가 이미 넘어섰으면 시가로 체결
   - 이미 갖고 있는 종목이 같은 목록에 또 나오면 새로 사지 않음
   - SPY 는 산 날 시가부터 판 날 종가까지. 둘 다 배당 포함, 수수료·세금 제외
@@ -26,7 +27,7 @@ import picks
 import screener as S
 
 OUT = S.OUT_DIR / "score-data.json"
-LISTS = {"items": "pullback", "breakouts": "breakout", "pockets": "pocket"}
+LISTS = {"items": "pullback", "breakouts": "breakout", "pockets": "pocket", "luks": "luk"}
 # 둘 다 채우기 전에는 좋다·나쁘다를 말하지 않음. 채운 뒤에도 차이가 우연의 범위 안이면 판단을 미룸
 MIN_CLOSED, MIN_WEEKS = 100, 12
 STALE_DAYS = 10                 # 주가가 이 거래일 수 넘게 끊기면(상장폐지·인수) 마지막 종가에 정리한 것으로 봄
@@ -74,7 +75,7 @@ def simulate(kind: str, r: dict, d: pd.DataFrame, as_of: pd.Timestamp) -> dict |
         buy = max(o[i], entry)
     else:
         buy = o[i]
-        if kind == "breakout":
+        if kind in ("breakout", "luk"):
             stop = max(r["stop"] * k, buy * (1 - S.CFG["max_risk"]))
             target = buy * (1 + S.CFG["zg_target"])
         else:

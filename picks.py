@@ -2,7 +2,7 @@
 '내 채택'과 'Claude 채택'의 모의 성적에 쓸 자료를 만듭니다. scorecard.py 가 스캔 뒤에 함께 실행합니다.
 
   docs/claude-data.json  Claude가 날마다 고른 종목. 한 번 적은 날은 고치지도 지우지도 않습니다.
-  docs/pick-data.json    앱에 나온 눌림목·포켓 피벗 후보 하나하나를 규칙대로 샀을 때의 결과.
+  docs/pick-data.json    앱에 나온 눌림목·포켓 피벗·풀백 후보 하나하나를 규칙대로 샀을 때의 결과.
                          내 채택은 폰에만 저장되므로, 앱이 이 표에서 내가 고른 줄을 찾아 성적을 냅니다.
 
 Claude가 고르는 규칙 (RULE 1) - 사람이 고르거나 결과를 보고 고치지 않고 아래 순서로만 정함
@@ -25,7 +25,8 @@ import screener as S
 ROWS = S.OUT_DIR / "pick-data.json"
 CLAUDE = S.OUT_DIR / "claude-data.json"
 RULE, SEC_MAX = 1, 2
-LISTS = {"items": "pullback", "pockets": "pocket"}           # 앱에 채택 버튼이 있는 목록
+LISTS = {"items": "pullback", "pockets": "pocket", "luks": "luk"}      # 앱에 채택 버튼이 있는 목록
+PICK_FROM = {"items": "pullback", "pockets": "pocket"}                 # 그중 Claude가 고르는 목록
 SPEC = ["kind", "t", "as_of", "price", "entry", "stop", "target", "sell_line"]
 RESULT = ["status", "in", "out", "buy", "sell", "ret", "spy"]
 HOLDING = ("wait", "open")
@@ -69,7 +70,7 @@ def choose(scan: dict, days: list[dict], rows: dict[tuple, dict]) -> list[dict]:
             if rows.get((p["kind"], p["t"], d["as_of"]), {}).get("status") in HOLDING]
     failed = {f["ticker"] for f in scan.get("fails") or []}
     out = []
-    for key, kind in LISTS.items():
+    for key, kind in PICK_FROM.items():
         pool = [r for r in scan.get(key) or []
                 if "S&P500" in str(r.get("index")) and r.get("earnings")
                 and r["ticker"] not in failed and not r.get("expiry")]
