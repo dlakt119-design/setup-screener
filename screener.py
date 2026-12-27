@@ -1080,6 +1080,120 @@ def summarize_forward(est: pd.DataFrame | None, price: float, currency: str | No
             "loss": bool(eps <= 0), "analysts": int(n)}
 
 
+# 재무 점검 기준(참고 표시용). 바꾸면 앱의 안정·보통·주의 표시가 달라지고, 후보 선정에는 영향이 없습니다.
+SAFE = {
+    "gm_drop": 2.0,        # 매출총이익률이 1년 전 같은 분기보다 이만큼(%p) 이상 낮아지면 주의
+    "inv_gap": 20.0,       # 재고 증가율이 매출 증가율보다 이만큼(%p) 이상 높으면 주의
+    "inv_min": 0.05,       # 재고가 1년 매출의 5% 미만이면 재고는 따지지 않음
+    "dep_rise": 2.0,       # 매출에서 감가상각이 차지하는 비율이 이만큼(%p) 이상 늘면 주의
+    "capex_dep": 2.5,      # 1년 설비 투자가 감가상각의 이 배수 이상이고
+    "capex_rev": 0.15,     # 1년 매출의 15% 이상이면 앞으로 감가상각이 늘 것으로 보고 주의
+    "debt_years": 3.0,     # 순부채가 1년 영업이익+감가상각의 이 배수를 넘으면 주의
+}
+
+
+def summarize_safety(q: pd.DataFrame, bs: pd.DataFrame | None, cf: pd.DataFrame | None,
+                     sector: str, today) -> dict | None:
+    """재무제표로 매출총이익률·잉여현금흐름·재고·감가상각·빚을 점검.
+    금융·부동산 회사는 빚과 현금흐름의 뜻이 달라 판정하지 않습니다.
+    재무제표 밖의 약정(오프밸런스 부채)은 Yahoo에 없어 점검하지 못합니다."""
+    if any(w in str(sector).lower() for w in ("financ", "real estate")):
+        return {"level": "skip"}
+    today = pd.Timestamp(today)
+
+    def row(df, *names):
+        for n in names:
+            if df is not None and n in df.index:
+                x = pd.to_numeric(df.loc[n], errors="coerce").dropna().sort_index()
+                if len(x):
+                    return x
+        return pd.Series(dtype=float)
+
+    def fresh(x):
+        return len(x) > 0 and (today - x.index[-1]).days <= 200
+
+    def year_ago(x, end):
+        prev = [float(v) for d, v in x.items() if 350 <= (end - d).days <= 380]
+        return prev[0] if prev else None
+
+    def ttm(x, end):
+        """end 분기까지 이어진 4개 분기의 합."""
+        x = x[[d for d in x.index if d <= end]].iloc[-4:]
+        if len(x) < 4 or x.index[-1] != end or (end - x.index[0]).days > 290:
+            return None
+        return float(x.sum())
+
+    rev, gross = row(q, "Total Revenue"), row(q, "Gross Profit")
+    opi = row(q, "Operating Income")
+    # 감가상각은 한쪽 표에서 일부 분기가 비는 회사가 있어 두 표로 서로 채움
+    dep = row(q, "Reconciled Depreciation").combine_first(row(cf, "Depreciation And Amortization")).sort_index()
+    fcf, ocf = row(cf, "Free Cash Flow"), row(cf, "Operating Cash Flow")
+    capex = row(cf, "Capital Expenditure").abs()
+    inv, debt = row(bs, "Inventory"), row(bs, "Total Debt")
+    cash = row(bs, "Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents")
+    out = {"margin": None, "fcf": None, "inventory": None, "capex": None, "debt": None}
+
+    # 1) 매출총이익률: 1년 전 같은 분기와 비교
+    gm = (gross / rev[rev > 0]).dropna() * 100
+    if fresh(gm):
+        now, prev = float(gm.iloc[-1]), year_ago(gm, gm.index[-1])
+        if prev is not None:
+            out["margin"] = {"now": round(now, 1), "prev": round(prev, 1),
+                             "warn": bool(now < 0 or prev - now >= SAFE["gm_drop"])}
+
+    # 2) 잉여현금흐름: 최근 4개 분기 합
+    if fresh(fcf):
+        end = fcf.index[-1]
+        f, o = ttm(fcf, end), ttm(ocf, end)
+        if f is not None:
+            out["fcf"] = {"neg": bool(f < 0), "ocf_neg": None if o is None else bool(o < 0),
+                          "warn": bool(f < 0)}
+
+    # 3) 재고: 매출보다 훨씬 빨리 쌓이는지 (수요보다 공급이 앞서는 신호)
+    if fresh(inv):
+        end = inv.index[-1]
+        i0, r0, r1 = year_ago(inv, end), year_ago(rev, end), rev.get(end)
+        year = ttm(rev, end)
+        if i0 and i0 > 0 and r0 and r0 > 0 and r1 is not None and year and year > 0:
+            gi, gr = (float(inv.iloc[-1]) / i0 - 1) * 100, (float(r1) / r0 - 1) * 100
+            big = float(inv.iloc[-1]) >= SAFE["inv_min"] * year
+            out["inventory"] = {"inv": round(gi), "rev": round(gr), "small": not big,
+                                "warn": bool(big and gi - gr >= SAFE["inv_gap"])}
+
+    # 4) 설비 투자와 감가상각: 지금의 투자가 앞으로 비용으로 돌아오는 크기
+    if fresh(dep) and dep.index[-1] in rev.index:
+        end = dep.index[-1]
+        share = (dep / rev[rev > 0]).dropna() * 100
+        s0, d4, r4, c4 = year_ago(share, end), ttm(dep, end), ttm(rev, end), ttm(capex, end)
+        if end in share.index and s0 is not None and d4 and d4 > 0 and r4 and r4 > 0 and c4 is not None:
+            rise = float(share[end]) - s0
+            heavy = c4 >= SAFE["capex_dep"] * d4 and c4 >= SAFE["capex_rev"] * r4
+            out["capex"] = {"x": round(c4 / d4, 1), "now": round(float(share[end]), 1),
+                            "prev": round(s0, 1), "heavy": bool(heavy),
+                            "warn": bool(heavy or rise >= SAFE["dep_rise"])}
+
+    # 5) 재무제표에 적힌 빚: 현금을 뺀 빚을 몇 년 벌어 갚을 수 있는지
+    if fresh(cash):
+        end = cash.index[-1]
+        o4, d4 = ttm(opi, end), ttm(dep, end)
+        if end in debt.index and o4 is not None and d4 is not None:
+            net, earn = float(debt[end] - cash.iloc[-1]), o4 + d4
+            years = round(net / earn, 1) if net > 0 and earn > 0 else None
+            out["debt"] = {"net_cash": bool(net <= 0), "years": years,
+                           "warn": bool(net > 0 and (earn <= 0 or years > SAFE["debt_years"]))}
+
+    got = [v for v in out.values() if v]
+    warns = sum(v["warn"] for v in got)
+    burning = bool(out["fcf"] and out["fcf"]["ocf_neg"])       # 본업에서 현금이 빠져나감
+    if warns >= 2 or burning:
+        level = "warn"
+    elif len(got) < 3 or not out["fcf"]:
+        level = "unknown"
+    else:
+        level = "mid" if warns else "ok"
+    return {"level": level, "warns": warns, "checked": len(got), **out}
+
+
 def _try(ticker: str, what: str, fn):
     """추가 정보 하나를 못 구해도 나머지 실적 줄은 그대로 나오게 함."""
     try:
@@ -1108,6 +1222,9 @@ def fundamentals(ticker: str, price: float, sector: str = "") -> dict | None:
                                lambda: summarize_cash(t.quarterly_cash_flow, q, sector))
             out["fwd"] = _try(ticker, "예상 이익",
                               lambda: summarize_forward(t.earnings_estimate, price, currency))
+            out["safe"] = _try(ticker, "재무 점검",
+                               lambda: summarize_safety(q, t.quarterly_balance_sheet, t.quarterly_cash_flow,
+                                                        sector, datetime.now(timezone.utc).date()))
         return out
     except Exception as e:
         print(f"[warn] 실적 {ticker}:", e)
@@ -1275,7 +1392,8 @@ def run():
     print(f"발표일·회사 정보 {'정상' if details_ok else '받지 못함'}, 발표일 모름 {unknown}/{len(shown)}개")
     funds = [r["fund"] for r in shown if r["fund"]]
     print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
-          f"현금 {sum(bool(f['cash']) for f in funds)}개")
+          f"현금 {sum(bool(f['cash']) for f in funds)}개, "
+          f"재무 점검 {sum(bool(f['safe']) for f in funds)}개")
 
     # 돌파 단계(표시용): 이것도 목록과 순서를 바꾸지 않음
     add_stages(shown, last_bar)
