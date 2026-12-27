@@ -96,6 +96,12 @@
   .fund summary{line-height:1.6}
   .fund .up{color:var(--ok);font-weight:700} .fund .down{color:var(--warn);font-weight:700}
   .fund .caut{color:var(--warn)}
+  /* 재무 점검(참고용) */
+  .safe .lv{display:inline-block;font-weight:800;padding:2px 10px;border-radius:999px;background:#ebe8e0;color:var(--ink)}
+  .safe .lv.ok{background:var(--ok-bg);color:var(--ok)} .safe .lv.warn{background:var(--warn-bg);color:var(--warn)}
+  .safe .chk{margin:8px 0 0;padding:0;list-style:none;line-height:1.6;word-break:keep-all}
+  .safe .chk li{padding:7px 0;border-top:1px solid var(--line)}
+  .safe .chk b{color:var(--ink)} .safe .chk .g{color:var(--ok);font-weight:700} .safe .chk .o{color:var(--warn);font-weight:700}
   /* 돌파 단계(베이스 카운트, 참고용) */
   .stg summary{line-height:1.9}
   .stg .st{display:inline-block;font-weight:800;padding:2px 10px;border-radius:999px;margin-right:4px;background:#ebe8e0;color:var(--ink)}
@@ -265,6 +271,29 @@ function growth(g){
   const cls = g.down ? "down" : (g.kind === "to_profit" || g.pct > 0 ? "up" : "");
   return `<span class="${cls}">${txt}</span>`;
 }
+// 재무 점검(참고용): 화려한 이익 뒤의 매출총이익률·현금·재고·감가상각·빚. 후보 선정과 점수에는 쓰지 않음
+function safeLine(f){
+  const s = f && f.safe;
+  if(!s) return "";                              // 예전 데이터이거나 재무제표를 못 받음
+  if(s.level === "skip") return `<div class="kv" style="font-size:15px;color:var(--sub)">재무 점검 · 금융·부동산 회사라 판정 안 함</div>`;
+  const [cls, name] = {ok: ["ok", "안정"], mid: ["", "보통"], warn: ["warn", "주의"], unknown: ["", "자료 부족"]}[s.level];
+  const m = s.margin, c = s.fcf, i = s.inventory, d = s.capex, b = s.debt;
+  const sign = n => (n > 0 ? "+" : "") + n + "%";
+  const rows = [
+    ["매출총이익률", m, () => `${m.now}% (1년 전 ${m.prev}%)${m.warn ? (m.now < 0 ? ". 팔수록 손해예요." : ". 원가 부담이 커졌거나 싸게 팔고 있을 수 있어요.") : ""}`],
+    ["남은 현금", c, () => `최근 1년 ${c.neg ? "마이너스" : "플러스"}${c.ocf_neg ? ". 본업에서도 현금이 빠져나갔어요." : c.neg ? ". 본업은 현금을 벌지만 설비 투자가 더 커요." : ""}`],
+    ["재고", i, () => `재고 ${sign(i.inv)}, 매출 ${sign(i.rev)} (1년 전보다)${i.warn ? ". 물건이 팔리는 속도보다 빨리 쌓여요." : i.small ? ". 재고가 적은 회사라 따지지 않아요." : ""}`],
+    ["설비 투자·감가상각", d, () => `감가상각은 매출의 ${d.now}% (1년 전 ${d.prev}%), 1년 투자는 감가상각의 ${d.x}배${d.heavy ? ". 앞으로 감가상각 비용이 늘어 이익을 누를 수 있어요." : d.warn ? ". 감가상각 부담이 빠르게 늘었어요." : ""}`],
+    ["빚", b, () => b.net_cash ? "가진 현금이 빚보다 많아요" : b.years === null ? "빚이 현금보다 많은데 본업에서 버는 돈이 없어요." : `현금을 뺀 빚이 1년 버는 돈(영업이익 + 감가상각)의 ${b.years}배${b.warn ? ". 부담이 큰 편이에요." : ""}`],
+  ];
+  const list = rows.map(([k, v, txt]) => `<li>${!v ? "➖" : v.warn ? `<span class="o">⚠️</span>` : `<span class="g">✓</span>`} <b>${k}</b> · ${v ? txt() : "자료 없음"}</li>`).join("");
+  const bad = rows.filter(r => r[1] && r[1].warn).map(r => r[0]);
+  return `<details class="safe"><summary>재무 점검 · <span class="lv ${cls}">${name}</span>${bad.length ? ` ${bad.join(", ")}` : s.level === "ok" ? ` 확인한 ${s.checked}가지 이상 없음` : ""}</summary>
+    <ul class="chk">${list}
+      <li>➖ <b>장부 밖 약정</b> · 확인 못 함. 구매 약정이나 아직 시작하지 않은 임대 계약은 지금 쓰는 자료(Yahoo)에 없어요. 회사 분기보고서(10-Q)의 “Commitments” 항목에서 볼 수 있어요.</li></ul>
+    <div class="kv">주의가 없으면 안정, 1개면 보통, 2개 이상이거나 본업에서 현금이 빠져나가면 주의예요. 참고용이에요. 후보를 고르거나 점수를 매기는 데는 쓰지 않아요.</div>
+  </details>`;
+}
 function fundLine(it){
   if(!("fund" in it)) return "";                 // 예전 데이터에는 없음
   const f = it.fund;
@@ -291,7 +320,7 @@ function fundLine(it){
     ${fwdLine}${cashLine}
     이익·매출: ${y}년 ${+m}월에 끝난 분기를 1년 전 같은 분기와 비교 (이익은 1주당 기준)${caut}<br>
     ${fper !== null ? "예상 이익은 일회성 비용을 뺀 추정치라 빗나갈 수 있어요.<br>" : ""}참고용이에요. 후보를 고르거나 점수를 매기는 데는 쓰지 않아요.</div>
-  </details>`;
+  </details>${safeLine(f)}`;
 }
 
 // 돌파 단계(베이스 카운트, 참고용): 후보 선정과 점수에는 쓰지 않음
