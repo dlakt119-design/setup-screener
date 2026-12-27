@@ -881,6 +881,52 @@ def market_state(as_of: pd.Timestamp) -> dict | None:
         return None
 
 
+# ============================== 3-5. 섹터(업종) 흐름(참고용) ==============================
+# 업종 이름은 지수 목록과 Yahoo가 서로 달라 둘 다 적음. 값은 그 업종의 S&P500 회사를 모은 ETF
+SECTOR_ETF = {
+    "Information Technology": "XLK", "Technology": "XLK",
+    "Financials": "XLF", "Financial Services": "XLF", "Finance": "XLF",
+    "Health Care": "XLV", "Healthcare": "XLV",
+    "Consumer Discretionary": "XLY", "Consumer Cyclical": "XLY",
+    "Consumer Staples": "XLP", "Consumer Defensive": "XLP",
+    "Energy": "XLE", "Industrials": "XLI", "Utilities": "XLU", "Real Estate": "XLRE",
+    "Materials": "XLB", "Basic Materials": "XLB",
+    "Communication Services": "XLC", "Communication": "XLC", "Telecommunications": "XLC",
+}
+
+
+def sector_trend(c: pd.Series) -> pd.Series:
+    """날짜마다 up / down / mixed. 성과 확인 도구(tools/backtest_sector.py)도 같은 함수를 씁니다.
+    up: 종가가 50일선 위이고 50일선이 10거래일 전보다 높음. down: 둘 다 반대. mixed: 엇갈림. 자료가 모자라면 빈 값."""
+    ma = c.rolling(50).mean()
+    prev = ma.shift(10)
+    out = pd.Series("mixed", index=c.index, dtype=object)
+    out[(c > ma) & (ma > prev)] = "up"
+    out[(c < ma) & (ma < prev)] = "down"
+    return out.where(prev.notna(), None)
+
+
+def add_sector_trend(rows: list[dict], as_of: pd.Timestamp) -> None:
+    """카드에 보여 줄 섹터 흐름을 붙임(표시용). 후보를 거르거나 순서를 바꾸지 않습니다.
+    업종을 모르거나 스캔 날짜의 ETF 주가가 없으면 None → 앱은 '확인 못 함'으로 표시합니다."""
+    need = {SECTOR_ETF[r["sector"]] for r in rows if r.get("sector") in SECTOR_ETF}
+    prices = {}
+    if need:
+        try:
+            prices = download_prices(sorted(need | {"SPY"}))
+        except Exception as e:
+            print("[warn] 섹터 주가:", e)
+    month = lambda c: round(float(c.iloc[-1] / c.iloc[-22] - 1) * 100, 1)      # 21거래일(약 1개월)
+    closes = {t: d["Close"] for t, d in prices.items() if d.index[-1] == as_of}
+    for r in rows:
+        etf = SECTOR_ETF.get(r.get("sector"))
+        c = closes.get(etf)
+        r["sector_trend"] = None if c is None else {
+            "etf": etf, "state": sector_trend(c).iloc[-1], "month_pct": month(c),
+            "gap50_pct": round(float(c.iloc[-1] / c.iloc[-50:].mean() - 1) * 100, 1),
+            "spy_month_pct": month(closes["SPY"]) if "SPY" in closes else None}
+
+
 # ============================== 4. 실적 발표일 ==============================
 def _reset_yahoo() -> None:
     """Yahoo 접속 정보(쿠키와 인증값)를 버리고 다음 요청에서 새로 받게 함. 저장된 쿠키까지 지워야
@@ -1280,6 +1326,10 @@ def run():
     # 돌파 단계(표시용): 이것도 목록과 순서를 바꾸지 않음
     add_stages(shown, last_bar)
     print(f"돌파 단계 {sum(bool(r['base']) for r in shown)}/{len(shown)}개")
+
+    # 섹터 흐름(표시용): 포켓 피벗 카드에만 보여 줌
+    add_sector_trend(pockets, last_bar)
+    print(f"섹터 상승 중 {sum((r['sector_trend'] or {}).get('state') == 'up' for r in pockets)}/{len(pockets)}개")
 
     # 2B 경고: 최근 돌파부터, 잰거(3배) 돌파 먼저
     fails.sort(key=lambda r: (not r["listed"], r["days"], not r["zanger"], -r["vol_x"]))

@@ -430,6 +430,23 @@ function watchCard(it){
   </div>`;
 }
 
+// 섹터 흐름(참고용): 후보 선정과 순서에는 쓰지 않음. 근거: tools/backtest_sector.py
+const TREND = {
+  up:    ["▲ 상승 중", "종가가 50일선 위에 있고, 50일선도 10거래일 전보다 높아요."],
+  mixed: ["– 방향 엇갈림", "종가가 50일선 위인지와 50일선이 오르는지가 서로 엇갈려요."],
+  down:  ["▼ 하락 중", "종가가 50일선 아래에 있고, 50일선도 10거래일 전보다 낮아요."]};
+const signed = n => `${n > 0 ? "+" : ""}${n}%`;
+function trendLine(it){
+  const s = it.sector_trend, n = secName(it);
+  if(s === undefined) return "";                       // 이 표시가 생기기 전 자료
+  if(!s) return `<div class="kv">섹터 흐름은 이번에 확인하지 못했어요.</div>`;
+  const [label, why] = TREND[s.state];
+  return `<details class="stg"><summary><span class="st ${s.state === "up" ? "early" : ""}">${n} 섹터 ${label}</span> <span class="nw">50일선보다 ${Math.abs(s.gap50_pct)}% ${s.gap50_pct >= 0 ? "위" : "아래"}</span></summary>
+    <div class="kv">${why}<br>
+    ${n} 업종의 S&amp;P500 회사를 모은 ETF(${s.etf})로 봤어요. 최근 1개월 등락은 ${signed(s.month_pct)}${s.spy_month_pct === null ? "" : `, 같은 기간 S&amp;P500은 ${signed(s.spy_month_pct)}`}예요. 1개월 등락과 50일선 기준은 서로 다르게 나올 수 있어요.<br>
+    과거 포켓 피벗 신호에서는 섹터가 상승 중일 때 성적이 더 좋지는 않았어요. 그래서 참고로만 보여 주고, 후보를 고르거나 순서를 정하는 데는 쓰지 않아요.</div></details>`;
+}
+
 // 포켓 피벗: 돌파 전에 하락일 거래량을 모두 넘는 매수세가 들어온 종목
 function pocketCard(it, adopted){
   const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec;
@@ -448,6 +465,7 @@ function pocketCard(it, adopted){
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, rec)}</div>
     ${rec ? `<div class="kv" style="font-size:15px;color:var(--sub)">채택일 ${rec.date} · ${!mine ? `당시 종가 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 포켓 피벗 목록에 없어 채택 때 정보예요"}</div>` : ""}
+    ${trendLine(it)}
     ${stageLine(it)}
     ${fundLine(it)}
     <details><summary>신호 · 매도 기준 · 투자 비중</summary>
