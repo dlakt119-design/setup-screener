@@ -50,6 +50,7 @@
   .ema{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 2px 12px;font-size:15px;color:var(--ink)}
   .ema i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
   .pat{margin:0 0 12px;padding:10px 12px;background:#f2f0ea;border-radius:14px;font-size:15px;line-height:1.5;color:var(--sub);word-break:keep-all}
+  .big+.pat{margin-top:12px}
   .pat b{color:var(--ink)} .pat svg{display:block;width:100%;height:auto;margin:6px 0 4px}
   .pat path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke:#8b887e}
   .pat path.u{stroke:#1f5fd0;stroke-width:3} .pat path.h{stroke:var(--warn);stroke-width:3}
@@ -209,7 +210,7 @@ const NOTES = {
   mine: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
   brk: "마지막 거래일에 직전 60거래일 고점(돌파가)을 처음 넘은 종목입니다. 매수 추천이 아닌 후보입니다.<br>🔥 잰거 돌파: 그날 거래량이 50일 평균의 3배 이상. 돌파가보다 5% 넘게 오른 종목은 추격 금지로 표시합니다.<br>⚠️ 2B 경고(스퍼랜디): 최근 5거래일 안에 돌파했다가 종가가 다시 돌파가 아래로 내려온 종목입니다. 가짜 돌파일 수 있다는 경고이며, 공매도 신호가 아닙니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
   pocket: "주가가 고점을 돌파하기 전에 큰 매수세가 들어온 흔적(포켓 피벗)을 찾은 목록입니다. 매수 추천이 아닌 후보입니다.<br>S&P500 종목의 지난 9년 주가로 확인했을 때, 이 신호가 나온 종목이 시장 평균보다 더 오르지는 않았습니다. 차트를 볼 종목을 추리는 용도로 써 주세요.",
-  luk: "마틴 록의 풀백 매수를 하루 단위 주가로 옮긴 목록입니다. 매수 추천이 아닌 후보입니다.<br>2016년부터의 과거 주가로 확인했을 때, 기술주 후보 하나를 살 때마다 평균 -0.1%로 S&P500보다 나은 점이 없었고 5번 중 4번은 손실로 끝났습니다. 매출 성장 조건은 과거 자료가 없어 확인하지 못했습니다. 마틴 록은 1~15분 차트를 보며 장중에 사기 때문에 그의 수익률과는 비교할 수 없습니다.",
+  luk: "컵앤핸들이나 둥근 바닥 모양이 보이는 종목을 업종 구분 없이 찾은 목록입니다. 매수 추천이 아닌 후보입니다.<br>2006년부터의 과거 주가로 확인했을 때, 이 모양이 나온 종목은 아무 종목이나 샀을 때보다 낫지 않았고 S&P500보다 한 번에 약 1%p 낮았습니다. 차트를 볼 종목을 추리는 용도로 써 주세요.",
   score: "앱의 규칙대로 샀다고 가정한 계산이며 실제 매매 기록이 아닙니다. 지난 성적이 앞으로의 수익을 보장하지 않고, 매수 추천도 아닙니다.",
   watch: "돌파가 바로 아래(5% 이내)에 있는 종목입니다. 매수 추천이 아닌 관찰 목록입니다.<br>돌파가를 넘는 날 '필요 거래량' 이상이 거래되면 잰거 기준을 충족합니다.",
 };
@@ -222,8 +223,8 @@ const fbTag = t => { const f = fails().get(t);
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch {} };
 
-// 채택 기록의 열쇠: 눌림목은 티커 그대로(예전 기록과 같음), 포켓 피벗과 풀백은 앞에 "pocket:", "luk:"을 붙여 따로 저장
-const FROM = {pocket: "포켓 피벗", luk: "풀백"};
+// 채택 기록의 열쇠: 눌림목은 티커 그대로(예전 기록과 같음), 포켓 피벗과 풀백은 앞에 "pocket:", "pat:"을 붙여 따로 저장
+const FROM = {pocket: "포켓 피벗", pat: "풀백", luk: "예전 풀백"};     // luk: 2026-12-28까지 쓴 규칙
 const adoptKey = it => (FROM[it.kind] ? it.kind + ":" : "") + it.ticker;
 const adoptBtn = (it, on) => `<button class="adopt ${on ? "on" : ""}" data-t="${adoptKey(it)}">${on ? "채택됨" : "채택"}</button>`;
 const fromTag = it => tab !== "mine" ? "" : FROM[it.kind]
@@ -506,16 +507,9 @@ function pocketCard(it, adopted){
   </div>`;
 }
 
-// 마틴 록 풀백: 50 EMA 위의 빠른 기술 성장주가 9·21 EMA 를 찍고 그날 바로 회복한 자리
+// 예전 풀백 규칙으로 채택해 둔 종목만 이 카드로 보여 줌: 50 EMA 위의 빠른 기술 성장주가 9·21 EMA 를 찍고 그날 바로 회복한 자리
 const LINES = {ema9: "9 EMA", ema21: "21 EMA", vwap_hi: "고점 VWAP", vwap_lo: "저점 VWAP", prev_hi: "직전 고점"};
-// 나스닥100이 세 선 사이를 오가는 횡보장이거나 50일선 아래면 거래를 줄이라는 안내. 후보를 거르지는 않음
-function lukMarket(){
-  const m = data && data.luk_market;
-  if(!m || (m.above50 && !m.choppy)) return "";
-  return `<div class="secbox warn"><b>⚠️ 거래를 줄일 때예요</b>${m.choppy ? `나스닥100(QQQ)이 최근 20거래일 동안 21일선을 ${m.cross21}번 오르내렸어요. 방향이 없는 횡보장이에요.` : ""}${!m.above50 ? `${m.choppy ? " 지금은" : "나스닥100(QQQ)이"} 50일선 아래에 있어요. 마틴 록은 이런 때 새로 사는 일을 줄여요.` : ""}
-    <details><summary>과거에는 어땠나요</summary><div class="kv">2016년부터 횡보장에서 나온 기술주 풀백은 한 번 살 때 평균 약 -2%였고, 그렇지 않을 때는 약 +0.4%였어요. 다만 2006~2015년에는 이런 차이가 없었어요.</div></details></div>`;
-}
-// 차트 패턴: 컵앤핸들(1)·둥근 바닥(4)이 보이면 모양을 색으로 표시. 후보 선정과 순서에는 쓰지 않음
+// 차트 패턴: 컵앤핸들(1)·둥근 바닥(4)이 모양을 색으로 표시
 const PATTERN = {cup: "컵앤핸들", round: "둥근 바닥"};
 function patternBox(ch){
   if(!ch || ch.y.length < 2) return "";          // 예전 데이터에는 없음
@@ -534,8 +528,7 @@ function patternBox(ch){
     : p.days === 0 ? `이날 ${fmt(p.rim)} 돌파` : `${p.days}거래일 전 ${fmt(p.rim)} 돌파`;
   return `<div class="pat"><b>차트 패턴 · ${PATTERN[p.kind]}</b> <span class="nw">${now}</span>${svg}
     <span class="nw"><span style="color:#1f5fd0;font-weight:700">파란 선</span> ${p.weeks}주짜리 둥근 바닥, 깊이 ${p.depth_pct}%</span>${p.kind === "cup" ? ` · <span class="nw"><span style="color:var(--warn);font-weight:700">주황 선</span> 손잡이</span>` : ""}
-    <details><summary>이 패턴은 얼마나 믿을 만한가요</summary><div class="kv">불코우스키의 통계로 알려진 ${p.kind === "cup" ? "평균 상승 54%, 실패 5%" : "평균 상승 48%, 실패 4%"}는 돌파한 뒤 가장 높은 가격에 정확히 팔았을 때의 값이라, 실제로 벌 수 있는 수익이 아니에요.<br>
-    이 앱의 풀백 후보로 2016년부터 확인해 보니, 패턴이 있는 종목이 더 낫다고 말할 만한 차이는 없었어요. 모양은 자동으로 찾은 것이라 눈으로 본 것과 다를 수 있어요. 후보를 고르거나 순서를 정하는 데는 쓰지 않아요.</div></details></div>`;
+</div>`;
 }
 function lukCard(it, adopted){
   const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec;
@@ -573,6 +566,50 @@ function lukCard(it, adopted){
       </ol>
       <div class="kv"><b>투자 비중</b><br>
       마틴 록처럼 손절될 때 계좌의 0.3%만 잃으려면 이 종목에 계좌의 ${w}%까지예요. 손절이 잦은 방식이라 연달아 잃을 수 있고, 주가가 손절가보다 더 아래에서 시작하면 손실이 더 커질 수 있어요.</div>
+    </details>
+  </div>`;
+}
+
+// 풀백 탭: 컵앤핸들·둥근 바닥
+function patCard(it, adopted){
+  const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec, p = it.chart.pattern;
+  const any = (data && data.rules && data.rules.cp_real_any) || 65;
+  const w = Math.min(25, Math.floor(1 / it.risk_pct * 100));
+  const old = rec && (!mine ? `당시 사는 가격 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 풀백 목록에 없어 채택 때 정보예요");
+  return `<div class="card ${it.earnings_soon ? "warn" : ""}">
+    <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
+      <span class="badge ${it.broken ? "ok" : "no"} nw">${it.broken ? "돌파함" : "돌파 전"}</span></div>
+    <div class="tags">${fromTag(it)}${secTag(it, adopted)}${fbTag(it.ticker)}<span class="tag">${PATTERN[p.kind]}</span>${it.earnings_soon ? `<span class="tag org">실적 임박</span>` : ""}</div>
+    <div class="big">
+      <div><small>진짜일 확률</small><b>${it.real_pct}%</b></div>
+      <div><small>아무 때나 사면</small><b>${any}%</b></div>
+      <div><small>U자 일치도</small><b>${p.fit_pct}%</b></div>
+    </div>
+    ${patternBox(it.chart)}
+    <div class="px">
+      <div class="e"><small>${it.broken ? "종가" : "사는 가격"}</small><b>${fmt(it.entry)}</b></div>
+      <div class="t"><small>목표가</small><b>${fmt(it.target)}</b></div>
+      <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
+    </div>
+    <div class="rr">손절 -${it.risk_pct}% · 목표 +20% · ${it.r.toFixed(1)}R</div>
+    <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
+      ${adoptBtn(it, rec)}</div>
+    ${rec ? `<div class="kv" style="font-size:15px;color:var(--sub)">채택일 ${rec.date} · ${old}</div>` : ""}
+    ${stageLine(it)}
+    ${fundLine(it)}
+    <details><summary>확률의 뜻 · 사고파는 기준</summary>
+      <div class="kv"><b>진짜일 확률 ${it.real_pct}%</b><br>
+      2006년부터 깊이가 비슷한 모양이 돌파한 뒤, 8% 내려가기 전에 5% 이상 오른 비율이에요. 나머지 ${100 - it.real_pct}%는 돌파가 가짜로 끝났어요. 이 종목만 따로 예측한 값은 아니에요.<br>
+      아무 종목이나 아무 날에 샀을 때도 ${any}%였어요. 그래서 이 모양이 보인다는 것만으로는 더 믿을 근거가 되지 않아요.</div>
+      <div class="kv"><b>U자 일치도 ${p.fit_pct}%</b><br>
+      주가가 매끈한 U자 곡선과 얼마나 맞는지예요. 60%부터 보여 줘요. 높다고 성적이 더 좋지는 않았어요.</div>
+      <div class="kv"><b>사고파는 기준</b></div>
+      <ol class="sell">
+        <li>${it.broken ? `이미 고점 ${fmt(p.rim)}를 넘었어요. 고점보다 5% 넘게 오른 뒤라면 새로 사지 않기` : `고점 ${fmt(p.rim)}를 넘을 때만 사기. 넘기 전에는 모양이 완성되지 않은 거예요`}</li>
+        <li>손절: 산 가격에서 -${it.risk_pct}% (${fmt(it.stop)})</li>
+        <li>목표: 산 가격에서 +20% (${fmt(it.target)})</li>
+      </ol>
+      <div class="kv">손절될 때 계좌의 1%만 잃으려면 이 종목에 계좌의 ${w}%까지예요. 종가 ${fmt(it.price)} · RS ${it.rs_rank}</div>
     </details>
   </div>`;
 }
@@ -664,7 +701,7 @@ function freshLine(){
 
 // ── 성적표: 후보를 규칙대로 샀다면 어떻게 됐는지. 계산은 scorecard.py ──
 let score = null;
-const KIND = {pullback: "눌림목", breakout: "돌파", pocket: "포켓 피벗", luk: "풀백"};
+const KIND = {pullback: "눌림목", breakout: "돌파", pocket: "포켓 피벗", pat: "풀백", luk: "예전 풀백"};
 const pc = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
 const VERDICT = {
   early: ["아직 판단할 수 없어요", "기록이 너무 적어서 아래 숫자는 우연일 가능성이 커요. 이 숫자로 투자 금액을 정하지 마세요."],
@@ -713,7 +750,8 @@ function scoreView(){
       <b>눌림목</b> 다음 거래일에 진입가를 넘으면 사고, 못 넘으면 사지 않아요. 손절가나 목표가에 닿으면 팔아요.<br>
       <b>돌파</b> 다음 거래일 시가에 사요. 손절가나 +20%에 닿으면 팔아요. ‘추격 금지’와 ‘실적 임박’은 빼요.<br>
       <b>포켓 피벗</b> 다음 거래일 시가에 사요. -8%에 손절하고, 카드의 매도 기준선을 이탈하면 팔아요.<br>
-      <b>풀백</b> 다음 거래일 시가에 사요. 손절가나 +20%에 닿으면 팔아요.<br>
+      <b>풀백</b> 돌파 전이면 다음 거래일에 고점을 넘을 때, 막 돌파했으면 다음 거래일 시가에 사요. -8%나 +20%에 닿으면 팔아요.<br>
+      <b>예전 풀백</b> 12/28까지 쓰던 규칙으로 고른 후보예요. 다음 거래일 시가에 사고, 손절가나 +20%에 닿으면 팔아요.<br>
       <b>S&amp;P500</b> 같은 날 시가에 SPY를 사서, 후보를 판 날 종가에 판 것으로 계산해요.<br><br>
       진입가를 못 넘거나 시가가 손절가 아래여서 안 산 후보 ${score.skip}건, 다음 거래일을 기다리는 후보 ${score.wait}건${score.missing ? `, 주가를 못 구한 후보 ${score.missing}건` : ""}은 빠져 있어요.<br><br>
       <b>실제와 다를 수 있는 점</b><br>
@@ -755,11 +793,11 @@ function render(){
     return;
   }
   if(tab === "luk"){
-    const list = data && data.luks;
+    const list = data && data.patterns;
     $("#cnt").textContent = list ? `${list.length}개` : "";
-    $("#list").innerHTML = `<div class="wsub" style="margin:0 4px 10px;line-height:1.6;word-break:keep-all">50일선 위에서 빠르게 오르던 <b>기술 성장주</b>(매출 +10% 이상)가 9일선이나 21일선까지 내려왔다가 <b>그날 바로 회복</b>한 자리예요. 세 선(9·21·50일)이 가까이 모인 순서예요. 눌림목 탭은 3~10일 쉬는 중인 종목을 반등 전에 보여 주고 손절이 -8%, 여기는 반등을 확인한 종목만 보여 주고 손절이 5% 안이에요.</div>`
-      + lukMarket() + (!list ? `<div class="empty">다음 스캔부터 표시돼요.</div>` : list.length ? list.map(i => lukCard(i, adopted)).join("")
-      : `<div class="empty">${noDetails() ? "회사 정보를 받지 못해 이번에는 고르지 못했어요." : `오늘은 조건에 맞는 종목이 없어요.${data.luks_chart ? ` 차트 조건을 통과한 ${data.luks_chart}개 중 기술 성장주가 없거나 실적 발표가 가까웠어요.` : ""}`}</div>`) + pinSection();
+    $("#list").innerHTML = `<div class="wsub" style="margin:0 4px 10px;line-height:1.6;word-break:keep-all"><b>컵앤핸들</b>이나 <b>둥근 바닥</b>이 만들어져 고점을 넘기 직전이거나 막 넘은 종목이에요. ${list && data.patterns_all > list.length ? `모두 ${data.patterns_all}개 중 ${list.length}개를 보여 줘요. ` : ""}확률이 높은 순서이고, 같으면 고점에 가까운 순서예요. 실적 발표가 가까운 종목은 뒤에 둬요.</div>`
+      + (!list ? `<div class="empty">다음 스캔부터 표시돼요.</div>` : list.length ? list.map(i => patCard(i, adopted)).join("")
+      : `<div class="empty">오늘은 두 모양이 보이는 종목이 없어요.</div>`) + pinSection();
     return;
   }
   if(tab === "brk" || tab === "watch"){
@@ -777,19 +815,19 @@ function render(){
   if(tab === "mine"){
     // 오늘 목록에 없는 채택 종목도 채택 당시 정보로 보여줌
     // 포켓 피벗과 풀백은 종가와 손절가가 매일 바뀌므로 채택 당시 값으로 고정
-    const today = new Map([...items, ...((data && data.pockets) || []), ...((data && data.luks) || [])].map(i => [adoptKey(i), i]));
+    const today = new Map([...items, ...((data && data.pockets) || []), ...((data && data.patterns) || [])].map(i => [adoptKey(i), i]));
     items = Object.keys(adopted).map(k => {
       const now = today.get(k), snap = adopted[k].snap;
-      if(snap.kind === "luk" && now) return {...snap, live: true, price: now.price, earnings: now.earnings, fund: now.fund, base: now.base, chart: now.chart || snap.chart};
+      if(snap.kind === "pat" && now) return {...now, live: true, entry: snap.entry, stop: snap.stop, target: snap.target, broken: snap.broken};
       return snap.kind === "pocket" && now ? {...now, live: true, entry: snap.entry, stop: snap.stop, risk_pct: snap.risk_pct} : now || snap;
     });
   }
   const k = $("#sort").value;
   const low = i => i.low_pct ?? (i.kind === "pocket" ? 99 : i.risk_pct);          // 예전 기록은 리스크가 눌림 저점까지의 거리
   items.sort((a,b) => k === "low_pct" ? low(a)-low(b) : (b[k] ?? -1)-(a[k] ?? -1));   // 포켓 피벗과 풀백은 점수가 없어 점수순에서 뒤로
-  const pp = items.filter(i => i.kind === "pocket").length, lk = items.filter(i => i.kind === "luk").length;
+  const pp = items.filter(i => i.kind === "pocket").length, lk = items.filter(i => i.kind === "luk" || i.kind === "pat").length;
   $("#cnt").textContent = tab === "mine" && items.length ? `눌림목 ${items.length - pp - lk} · 포켓 피벗 ${pp}${lk ? ` · 풀백 ${lk}` : ""}` : items.length + "개";
-  $("#list").innerHTML = items.length ? (tab === "mine" ? sectorBox(adopted) : "") + items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : i.kind === "luk" ? lukCard(i, adopted) : card(i, adopted)).join("")
+  $("#list").innerHTML = items.length ? (tab === "mine" ? sectorBox(adopted) : "") + items.map(i => i.kind === "pocket" ? pocketCard(i, adopted) : i.kind === "pat" ? patCard(i, adopted) : i.kind === "luk" ? lukCard(i, adopted) : card(i, adopted)).join("")
     : `<div class="empty">${tab === "mine" ? "채택한 종목이 없어요." : "오늘은 조건에 맞는 종목이 없어요."}</div>`;
   if(tab === "all") $("#list").innerHTML += pinSection();
 }
@@ -798,7 +836,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest(".adopt"); if(!b) return;
   const a = load(), t = b.dataset.t;
   if(a[t]) delete a[t];
-  else { const it = [...data.items, ...(data.pockets || []), ...(data.luks || [])].find(i => adoptKey(i) === t);
+  else { const it = [...data.items, ...(data.pockets || []), ...(data.patterns || [])].find(i => adoptKey(i) === t);
          a[t] = {date: data.as_of, entry: it.entry, snap: it}; }
   save(a); render();
 });
