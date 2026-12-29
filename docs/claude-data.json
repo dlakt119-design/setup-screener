@@ -1,3 +1,4 @@
 {"rule":1,"days":[
-{"as_of":"2026-12-24","at":"2026-12-26T14:06:33+00:00","rule":1,"picks":[{"kind":"pullback","t":"ILMN","name":"Illumina, Inc.","sector":"Health Care","rs":90,"pool":1,"price":232.75,"entry":234.23,"stop":226.2,"target":255.14,"sell_line":null},{"kind":"pocket","t":"GWW","name":"W. W. Grainger","sector":"Industrials","rs":85,"pool":1,"price":1433.16,"entry":1433.16,"stop":1318.51,"target":null,"sell_line":50}]}
+{"as_of":"2026-12-24","at":"2026-12-26T14:06:33+00:00","rule":1,"picks":[{"kind":"pullback","t":"ILMN","name":"Illumina, Inc.","sector":"Health Care","rs":90,"pool":1,"price":232.75,"entry":234.23,"stop":226.2,"target":255.14,"sell_line":null},{"kind":"pocket","t":"GWW","name":"W. W. Grainger","sector":"Industrials","rs":85,"pool":1,"price":1433.16,"entry":1433.16,"stop":1318.51,"target":null,"sell_line":50}]},
+{"as_of":"2026-12-28","at":"2026-12-29T09:31:57+00:00","rule":1,"picks":[{"kind":"pocket","t":"DLTR","name":"Dollar Tree","sector":"Consumer Staples","rs":89,"pool":2,"price":153.58,"entry":153.58,"stop":141.29,"target":null,"sell_line":50}]}
 ]}

@@ -25,9 +25,9 @@ import screener as S
 ROWS = S.OUT_DIR / "pick-data.json"
 CLAUDE = S.OUT_DIR / "claude-data.json"
 RULE, SEC_MAX = 1, 2
-LISTS = {"items": "pullback", "pockets": "pocket", "luks": "luk"}      # 앱에 채택 버튼이 있는 목록
+LISTS = {"items": "pullback", "pockets": "pocket", "luks": "luk", "patterns": "pat"}      # 앱에 채택 버튼이 있는 목록
 PICK_FROM = {"items": "pullback", "pockets": "pocket"}                 # 그중 Claude가 고르는 목록
-SPEC = ["kind", "t", "as_of", "price", "entry", "stop", "target", "sell_line"]
+SPEC = ["kind", "t", "as_of", "price", "entry", "stop", "target", "sell_line", "broken"]
 RESULT = ["status", "in", "out", "buy", "sell", "ret", "spy"]
 HOLDING = ("wait", "open")
 
