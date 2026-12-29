@@ -47,6 +47,8 @@
   .e{background:var(--entry-bg)} .e b{color:var(--entry)}
   .t{background:var(--tgt-bg)} .t b{color:var(--tgt)}
   .s{background:var(--stop-bg)} .s b{color:var(--stop)}
+  .ema{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 2px 12px;font-size:15px;color:var(--ink)}
+  .ema i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
   .rr{color:var(--sub);font-size:16px;margin:12px 2px}
   .foot{display:flex;align-items:center;gap:10px;margin-top:6px}
   .pill{font-size:15px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
@@ -202,7 +204,7 @@ const NOTES = {
   mine: "규칙에 맞는 후보를 자동으로 고른 목록이며 매수 추천이 아닙니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
   brk: "마지막 거래일에 직전 60거래일 고점(돌파가)을 처음 넘은 종목입니다. 매수 추천이 아닌 후보입니다.<br>🔥 잰거 돌파: 그날 거래량이 50일 평균의 3배 이상. 돌파가보다 5% 넘게 오른 종목은 추격 금지로 표시합니다.<br>⚠️ 2B 경고(스퍼랜디): 최근 5거래일 안에 돌파했다가 종가가 다시 돌파가 아래로 내려온 종목입니다. 가짜 돌파일 수 있다는 경고이며, 공매도 신호가 아닙니다.<br>과거 주가로 계산해 보니, 눌림목·돌파 후보만 사고판 계좌는 2016년부터 한 해 약 3% 벌었고 같은 기간 S&P500은 약 14% 올랐습니다. 후보에 큰돈을 몰아 넣지 마세요.",
   pocket: "주가가 고점을 돌파하기 전에 큰 매수세가 들어온 흔적(포켓 피벗)을 찾은 목록입니다. 매수 추천이 아닌 후보입니다.<br>S&P500 종목의 지난 9년 주가로 확인했을 때, 이 신호가 나온 종목이 시장 평균보다 더 오르지는 않았습니다. 차트를 볼 종목을 추리는 용도로 써 주세요.",
-  luk: "마틴 록의 풀백 매수를 하루 단위 주가로 옮긴 목록입니다. 매수 추천이 아닌 후보입니다.<br>2016년부터의 과거 주가로 확인했을 때, 후보 하나를 살 때마다 평균 +0.4%로 같은 기간 S&P500과 비슷했습니다. 5번 중 4번은 손실로 끝났습니다. 마틴 록은 1~15분 차트를 보며 장중에 사기 때문에 그의 수익률과는 비교할 수 없습니다.",
+  luk: "마틴 록의 풀백 매수를 하루 단위 주가로 옮긴 목록입니다. 매수 추천이 아닌 후보입니다.<br>2016년부터의 과거 주가로 확인했을 때, 기술주 후보 하나를 살 때마다 평균 -0.1%로 S&P500보다 나은 점이 없었고 5번 중 4번은 손실로 끝났습니다. 매출 성장 조건은 과거 자료가 없어 확인하지 못했습니다. 마틴 록은 1~15분 차트를 보며 장중에 사기 때문에 그의 수익률과는 비교할 수 없습니다.",
   score: "앱의 규칙대로 샀다고 가정한 계산이며 실제 매매 기록이 아닙니다. 지난 성적이 앞으로의 수익을 보장하지 않고, 매수 추천도 아닙니다.",
   watch: "돌파가 바로 아래(5% 이내)에 있는 종목입니다. 매수 추천이 아닌 관찰 목록입니다.<br>돌파가를 넘는 날 '필요 거래량' 이상이 거래되면 잰거 기준을 충족합니다.",
 };
@@ -257,7 +259,7 @@ function sectorBox(adopted){
 const noDetails = () => !!data && (data.details_ok === false
   || (data.details_ok === undefined && data.items.length > 0 && data.items.every(i => !i.earnings)));
 function detailLine(){
-  return noDetails() ? `<div class="fresh late"><b>실적 발표일을 확인하지 못했어요</b>이번 스캔은 Yahoo에서 발표일과 회사 정보를 받지 못했어요. 발표가 가까운 종목이 섞여 있을 수 있으니 직접 확인해 주세요. 포켓 피벗은 이번에 고르지 못했어요.</div>` : "";
+  return noDetails() ? `<div class="fresh late"><b>실적 발표일을 확인하지 못했어요</b>이번 스캔은 Yahoo에서 발표일과 회사 정보를 받지 못했어요. 발표가 가까운 종목이 섞여 있을 수 있으니 직접 확인해 주세요. 포켓 피벗과 풀백은 이번에 고르지 못했어요.</div>` : "";
 }
 function earnBadge(d){
   if(!d) return `<span class="pill warn">실적일 모름</span>`;
@@ -499,24 +501,32 @@ function pocketCard(it, adopted){
   </div>`;
 }
 
-// 마틴 록 풀백: 상승 중인 빠른 종목이 겹친 지지선을 찍고 그날 바로 반등한 자리
+// 마틴 록 풀백: 50 EMA 위의 빠른 기술 성장주가 9·21 EMA 를 찍고 그날 바로 회복한 자리
 const LINES = {ema9: "9 EMA", ema21: "21 EMA", vwap_hi: "고점 VWAP", vwap_lo: "저점 VWAP", prev_hi: "직전 고점"};
+// 나스닥100이 세 선 사이를 오가는 횡보장이거나 50일선 아래면 거래를 줄이라는 안내. 후보를 거르지는 않음
+function lukMarket(){
+  const m = data && data.luk_market;
+  if(!m || (m.above50 && !m.choppy)) return "";
+  return `<div class="secbox warn"><b>⚠️ 거래를 줄일 때예요</b>${m.choppy ? `나스닥100(QQQ)이 최근 20거래일 동안 21일선을 ${m.cross21}번 오르내렸어요. 방향이 없는 횡보장이에요.` : ""}${!m.above50 ? `${m.choppy ? " 지금은" : "나스닥100(QQQ)이"} 50일선 아래에 있어요. 마틴 록은 이런 때 새로 사는 일을 줄여요.` : ""}
+    <details><summary>과거에는 어땠나요</summary><div class="kv">2016년부터 횡보장에서 나온 기술주 풀백은 한 번 살 때 평균 약 -2%였고, 그렇지 않을 때는 약 +0.4%였어요. 다만 2006~2015년에는 이런 차이가 없었어요.</div></details></div>`;
+}
 function lukCard(it, adopted){
   const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec;
-  const w = Math.min(25, Math.floor(0.5 / it.risk_pct * 100));         // 계좌의 0.5%만 잃도록 할 때 투자 비중(한 종목 최대 25%)
+  const w = Math.min(25, Math.floor(0.3 / it.risk_pct * 100));         // 계좌의 0.3%만 잃도록 할 때 투자 비중(한 종목 최대 25%)
   const why = {ema9: "최근 9일에 무게를 둔 평균 가격", ema21: "최근 21일에 무게를 둔 평균 가격",
     vwap_hi: "부터 산 사람들의 평균 가격", vwap_lo: "부터 산 사람들의 평균 가격", prev_hi: "에 만든 고점"};
   const old = rec && (!mine ? `당시 종가 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 풀백 목록에 없어 채택 때 정보예요");
   return `<div class="card ${fails().has(it.ticker) ? "fb" : ""}">
     <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
       <span class="badge ${it.days === 0 ? "ok" : "no"} nw">${md(it.signal_date)} 반등</span></div>
-    <div class="tags">${fromTag(it)}${secTag(it, adopted)}${fbTag(it.ticker)}<span class="tag grn">지지선 ${it.lines.length}개 겹침</span>${it.lines.map(x => `<span class="tag">${LINES[x.key]}</span>`).join("")}</div>
+    <div class="tags">${fromTag(it)}${secTag(it, adopted)}${fbTag(it.ticker)}${it.spread_pct === undefined ? "" : it.spread_pct <= 5 ? `<span class="tag grn">세 선 모임 ${it.spread_pct}%</span>` : `<span class="tag ${it.spread_pct > 10 ? "org" : ""}">세 선 ${it.spread_pct > 10 ? "벌어짐" : "간격"} ${it.spread_pct}%</span>`}${it.lines.map(x => `<span class="tag">${LINES[x.key]}</span>`).join("")}</div>
     <div class="px">
       <div class="e"><small>${mine ? "채택 때 종가" : "종가"}</small><b>${fmt(it.entry)}</b></div>
       <div class="t"><small>목표가</small><b>${fmt(it.target)}</b></div>
       <div class="s"><small>손절가</small><b>${fmt(it.stop)}</b></div>
     </div>
     <div class="rr">손절 -${it.risk_pct}% · 목표 +20% · ${it.r.toFixed(1)}R</div>
+    ${it.ema50 ? `<div class="ema"><span><i style="background:#2f9e5b"></i>9일 ${fmt(it.ema9)}</span><span><i style="background:#d9a400"></i>21일 ${fmt(it.ema21)}</span><span><i style="background:#cf3a32"></i>50일 ${fmt(it.ema50)}</span></div>` : ""}
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, rec)}</div>
     ${rec ? `<div class="kv" style="font-size:15px;color:var(--sub)">채택일 ${rec.date} · ${old}</div>` : ""}
@@ -526,14 +536,15 @@ function lukCard(it, adopted){
       <div class="kv"><b>${md(it.signal_date)}에 찍고 반등한 지지선</b><br>
       ${it.lines.map(x => `${LINES[x.key]} ${fmt(x.price)} · ${x.from ? ymd(x.from) : ""}${why[x.key]}`).join("<br>")}<br>
       그날 저가 ${fmt(it.sig_low)} · 하루 평균 변동폭 ${it.adr_pct}% · RS ${it.rs_rank}</div>
+      ${it.ema50 ? `<div class="kv"><b>세 선으로 보기</b><br>종가가 50일선보다 ${it.ext50_pct}% 위, 세 선의 간격은 ${it.spread_pct}%예요. ${it.spread_pct > 10 ? "많이 벌어져 있어요. 마틴 록이라면 선들이 가까워질 때까지 기다릴 수 있는 자리예요." : it.spread_pct <= 5 ? "세 선이 모여 있어 가까운 곳에 손절을 두기 쉬워요." : ""} 간격이 좁은 종목을 위에 보여 주지만, 과거 주가에서는 간격에 따른 성적 차이가 뚜렷하지 않았어요.</div>` : ""}
       <div class="kv"><b>사고파는 기준</b></div>
       <ol class="sell">
         <li>손절 ${fmt(it.stop)} (반등한 날 저가 바로 아래). 이 가격에서 5% 넘게 오른 뒤라면 새로 사지 않기</li>
         <li>목표 ${fmt(it.target)} (+20%). 앱의 성적표도 이 기준으로 계산해요</li>
-        <li>마틴 록 방식: ${fmt(it.tp[0])}(3R)과 ${fmt(it.tp[1])}(5R)에서 15%쯤씩 팔고, 나머지는 종가가 9 EMA(지금 ${fmt(it.ema9)}) 아래로 내려가면 매도. 하루 단위로 시험했을 때는 +20% 목표보다 성적이 낮았어요</li>
+        <li>마틴 록 방식: ${fmt(it.tp[0])}(3R)과 ${fmt(it.tp[1])}(5R)에서 15%쯤씩 팔고, 나머지는 종가가 9 EMA(지금 ${fmt(it.ema9)}) 아래로 내려가면 매도. 하루 단위로 시험했을 때는 +20% 목표와 성적이 비슷했어요</li>
       </ol>
       <div class="kv"><b>투자 비중</b><br>
-      마틴 록처럼 손절될 때 계좌의 0.5%만 잃으려면 이 종목에 계좌의 ${w}%까지예요. 손절이 잦은 방식이라 연달아 잃을 수 있고, 주가가 손절가보다 더 아래에서 시작하면 손실이 더 커질 수 있어요.</div>
+      마틴 록처럼 손절될 때 계좌의 0.3%만 잃으려면 이 종목에 계좌의 ${w}%까지예요. 손절이 잦은 방식이라 연달아 잃을 수 있고, 주가가 손절가보다 더 아래에서 시작하면 손실이 더 커질 수 있어요.</div>
     </details>
   </div>`;
 }
@@ -718,9 +729,9 @@ function render(){
   if(tab === "luk"){
     const list = data && data.luks;
     $("#cnt").textContent = list ? `${list.length}개` : "";
-    $("#list").innerHTML = `<div class="wsub" style="margin:0 4px 10px;line-height:1.6;word-break:keep-all">빠르게 오르던 종목이 지지선 2개 이상이 겹친 곳까지 내려왔다가 <b>그날 바로 반등</b>한 자리예요. 눌림목 탭은 3~10일 쉬는 중인 종목을 반등 전에 보여 주고 손절이 -8%, 여기는 반등을 확인한 종목만 보여 주고 손절이 5% 안이에요.</div>`
-      + (!list ? `<div class="empty">다음 스캔부터 표시돼요.</div>` : list.length ? list.map(i => lukCard(i, adopted)).join("")
-      : `<div class="empty">오늘은 조건에 맞는 종목이 없어요. 조건이 까다로워 없는 날도 많아요.</div>`) + pinSection();
+    $("#list").innerHTML = `<div class="wsub" style="margin:0 4px 10px;line-height:1.6;word-break:keep-all">50일선 위에서 빠르게 오르던 <b>기술 성장주</b>(매출 +10% 이상)가 9일선이나 21일선까지 내려왔다가 <b>그날 바로 회복</b>한 자리예요. 세 선(9·21·50일)이 가까이 모인 순서예요. 눌림목 탭은 3~10일 쉬는 중인 종목을 반등 전에 보여 주고 손절이 -8%, 여기는 반등을 확인한 종목만 보여 주고 손절이 5% 안이에요.</div>`
+      + lukMarket() + (!list ? `<div class="empty">다음 스캔부터 표시돼요.</div>` : list.length ? list.map(i => lukCard(i, adopted)).join("")
+      : `<div class="empty">${noDetails() ? "회사 정보를 받지 못해 이번에는 고르지 못했어요." : `오늘은 조건에 맞는 종목이 없어요.${data.luks_chart ? ` 차트 조건을 통과한 ${data.luks_chart}개 중 기술 성장주가 없거나 실적 발표가 가까웠어요.` : ""}`}</div>`) + pinSection();
     return;
   }
   if(tab === "brk" || tab === "watch"){

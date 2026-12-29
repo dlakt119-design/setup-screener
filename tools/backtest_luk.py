@@ -2,6 +2,7 @@
 마틴 록 풀백 규칙 성과 확인.
 
  - 종목: 지금 미국에 상장된 보통주 전체의 Yahoo 일봉(2005년~). 유동성·상대강도(RS 70 이상)도 앱과 같이 계산
+ - 기술주: 지금의 Yahoo 업종 분류로 나눔(과거 분류와 매출 성장률은 자료가 없어 확인하지 못함)
  - 신호: screener.py 의 luk_signals. 신호 다음 날 시가에 매수. 시가가 이미 손절가 아래면 사지 않음
  - 파는 방법 세 가지를 비교
      저가/+20% : 손절 = 신호일 저가 바로 아래, 목표 +20% (앱 카드)
@@ -75,7 +76,7 @@ def one(t):
     for k in range(CFG["lk_recent"] - 1, 0, -1):
         st = s["stop"].shift(k)
         live = (s["ok"].shift(k, fill_value=False) & ~s["ok"] & (d["Low"].rolling(k).min() > st)
-                & (d["Close"] > s["ema21"]) & (1 - st / d["Close"] <= CFG["lk_max_risk"]))
+                & (d["Close"] > s[["ema21", "ema50"]].max(axis=1)) & (1 - st / d["Close"] <= CFG["lk_max_risk"]))
         late, stop = late | live, stop.where(~live, st)
     s["late"], s["stop"] = late, stop
     pick = np.where((able & (s["late"] | (s["trend"] & (s["adr"] >= CFG["lk_min_adr"])
@@ -84,11 +85,25 @@ def one(t):
     if not len(pick):
         return None
     ret, end = sim(pick + 1, s["stop"].to_numpy(float)[pick], O, H, L, C, s["ema9"].to_numpy(float))
-    x = s.iloc[pick][["ok", "late", "count", "clean", "bounce", "risk"]].copy()
+    x = s.iloc[pick][["ok", "late", "main", "clean", "bounce", "spread", "risk"]].copy()
     x["t"], x["buy"] = t, d.index[pick + 1]
     for w in range(3):
         x[f"ret{w}"], x[f"end{w}"] = ret[w], d.index[end[w]]
     return x.rename_axis("date").reset_index()
+
+
+def tech_tickers() -> set:
+    """앱과 같은 기준의 기술주 목록(시가총액 2억 달러 이상)."""
+    import yfinance as yf
+    Q, out = yf.EquityQuery, set(S.LUK_EXTRA)
+    for field, val in [("sector", S.LUK_SECTOR), *(("industry", v) for v in S.LUK_INDUSTRIES)]:
+        q = Q("and", [Q("eq", ["region", "us"]), Q("eq", [field, val]), Q("gt", ["intradaymarketcap", 200_000_000])])
+        for off in range(0, 5000, 250):
+            r = yf.screen(q, offset=off, size=250, sortField="intradaymarketcap", sortAsc=False)["quotes"]
+            out |= {x["symbol"] for x in r}
+            if len(r) < 250:
+                break
+    return out
 
 
 def spread(x, w):
@@ -106,13 +121,13 @@ def main():
     if not path.exists():
         cur = pd.read_html(io.StringIO(S._get(B.WIKI + "List_of_S%26P_500_companies")))[0]
         B.download(path, list(dict.fromkeys(
-            B.ETF + cur["Symbol"].map(B.fix).tolist() + S._all_us_common()["ticker"].tolist())))
+            B.ETF + ["QQQ"] + cur["Symbol"].map(B.fix).tolist() + S._all_us_common()["ticker"].tolist())))
     G.update({t: g.drop(columns="t").set_index("Date").astype(float)
               for t, g in pd.read_parquet(path).groupby("t", observed=True)})
     spy = G["SPY"]
     for t in G:
         G[t] = G[t][G[t].index.isin(spy.index) & ~G[t].index.duplicated()].replace([np.inf, -np.inf], np.nan).dropna()
-    T = [t for t in G if t not in B.ETF and len(G[t]) > 300]
+    T = [t for t in G if t not in (*B.ETF, "QQQ") and len(G[t]) > 300]
     RS = pd.DataFrame({t: B.rs(G[t].Close) for t in T}).reindex(spy.index).rank(axis=1, pct=True) * 99
     with Pool() as p:                       # 리눅스·맥(fork) 기준
         ev = pd.concat([x for x in p.map(one, T, chunksize=20) if x is not None], ignore_index=True)
@@ -121,14 +136,21 @@ def main():
         ev[f"over{w}"] = ev[f"ret{w}"] - (ev[f"end{w}"].map(spy.Close) / ev["buy"].map(spy.Open) - 1)
     ok = ev["ok"]
     print(f"종목 {len(T)}개, 풀백 신호 {ok.sum()}건, {ev.date.min():%Y-%m-%d} ~ {ev.date.max():%Y-%m-%d}")
+    tech = ev["t"].isin(tech_tickers())
+    q = G["QQQ"]["Close"] if "QQQ" in G else spy["Close"]
+    up = q > q.ewm(span=21).mean()
+    chop = ev["date"].map((up != up.shift(1)).rolling(20).sum()) >= CFG["lk_chop_cross"]
+    app = (ok | ev["late"]) & tech
     groups = {
-        "비교: 같은 추세·변동폭·손절 5% 이내인 날 전부": ~ev["late"],
-        "비교: 추세 안에서 반등했지만 지지선을 안 찍음": ev["clean"] & ev["bounce"] & (ev["count"] == 0) & ~ev["late"],
-        "풀백 신호": ok,
-        "풀백 · 지지선 2개": ok & (ev["count"] == 2),
-        "풀백 · 지지선 3개 이상": ok & (ev["count"] >= 3),
-        "신호 1~2일 뒤에도 유효": ev["late"],
-        "앱에 나오는 것(신호일 + 1~2일 뒤)": ok | ev["late"],
+        "비교: 기술주, 같은 추세·변동폭·손절 5% 이내인 날 전부": tech & ~ev["late"],
+        "비교: 기술주, 반등했지만 9·21 EMA를 안 찍음": tech & ev["clean"] & ev["bounce"] & ~ev["main"] & ~ev["late"],
+        "풀백 신호 · 기술주 (앱)": ok & tech,
+        "풀백 신호 · 기술주 밖": ok & ~tech,
+        "기술주 · 세 선 간격 8% 이내": ok & tech & (ev["spread"] <= .08),
+        "기술주 · 세 선 간격 8% 초과": ok & tech & (ev["spread"] > .08),
+        "기술주 · 나스닥100이 횡보할 때": ok & tech & chop,
+        "기술주 · 나스닥100이 횡보하지 않을 때": ok & tech & ~chop,
+        "기술주, 앱에 나오는 것(신호일 + 1~2일 뒤)": app,
     }
     for a, b in ((2006, 2015), (2016, 2099)):
         print(f"\n[{a}~{min(b, ev.buy.max().year)}]")
