@@ -49,6 +49,11 @@
   .s{background:var(--stop-bg)} .s b{color:var(--stop)}
   .ema{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 2px 12px;font-size:15px;color:var(--ink)}
   .ema i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .pat{margin:0 0 12px;padding:10px 12px;background:#f2f0ea;border-radius:14px;font-size:15px;line-height:1.5;color:var(--sub);word-break:keep-all}
+  .pat b{color:var(--ink)} .pat svg{display:block;width:100%;height:auto;margin:6px 0 4px}
+  .pat path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke:#8b887e}
+  .pat path.u{stroke:#1f5fd0;stroke-width:3} .pat path.h{stroke:var(--warn);stroke-width:3}
+  .pat line{stroke:#a9a599;stroke-dasharray:4 4} .pat text{font-size:12px;fill:var(--sub)} .pat details{margin-top:6px}
   .rr{color:var(--sub);font-size:16px;margin:12px 2px}
   .foot{display:flex;align-items:center;gap:10px;margin-top:6px}
   .pill{font-size:15px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
@@ -510,6 +515,28 @@ function lukMarket(){
   return `<div class="secbox warn"><b>⚠️ 거래를 줄일 때예요</b>${m.choppy ? `나스닥100(QQQ)이 최근 20거래일 동안 21일선을 ${m.cross21}번 오르내렸어요. 방향이 없는 횡보장이에요.` : ""}${!m.above50 ? `${m.choppy ? " 지금은" : "나스닥100(QQQ)이"} 50일선 아래에 있어요. 마틴 록은 이런 때 새로 사는 일을 줄여요.` : ""}
     <details><summary>과거에는 어땠나요</summary><div class="kv">2016년부터 횡보장에서 나온 기술주 풀백은 한 번 살 때 평균 약 -2%였고, 그렇지 않을 때는 약 +0.4%였어요. 다만 2006~2015년에는 이런 차이가 없었어요.</div></details></div>`;
 }
+// 차트 패턴: 컵앤핸들(1)·둥근 바닥(4)이 보이면 모양을 색으로 표시. 후보 선정과 순서에는 쓰지 않음
+const PATTERN = {cup: "컵앤핸들", round: "둥근 바닥"};
+function patternBox(ch){
+  if(!ch || ch.y.length < 2) return "";          // 예전 데이터에는 없음
+  const p = ch.pattern, W = 320, H = 112, hi = Math.max(...ch.y, p ? p.rim : 0), lo = Math.min(...ch.y);
+  const X = i => 4 + i / ch.x[ch.x.length - 1] * (W - 12), Y = v => 8 + (hi - v) / (hi - lo || 1) * (H - 26);
+  const path = (a, b, cls) => { const q = ch.x.map((x, i) => [x, ch.y[i]]).filter(([x]) => x >= a && x <= b);
+    return q.length > 1 ? `<path class="${cls}" d="M${q.map(([x, y]) => X(x).toFixed(1) + " " + Y(y).toFixed(1)).join("L")}"/>` : ""; };
+  const end = ch.x[ch.x.length - 1], ly = ch.y[ch.y.length - 1], stop = p && p.breakout !== null ? p.breakout : end;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p ? PATTERN[p.kind] : "주가"} 차트">
+    ${p ? `<line x1="${X(p.start)}" y1="${Y(p.rim)}" x2="${W - 4}" y2="${Y(p.rim)}"/>` : ""}
+    ${path(0, end, "")}${p ? path(p.start, p.right, "u") + (p.kind === "cup" ? path(p.right, stop, "h") : "") : ""}
+    <circle cx="${X(end)}" cy="${Y(ly)}" r="4" fill="var(--ink)"/>
+    <text x="4" y="${H - 2}">${ymd(ch.from)}</text><text x="${W - 4}" y="${H - 2}" text-anchor="end">지금</text></svg>`;
+  if(!p) return `<div class="pat"><b>차트 패턴 없음</b>${svg}컵앤핸들이나 둥근 바닥 모양은 보이지 않아요.</div>`;
+  const now = p.days === null ? (p.kind === "cup" ? `손잡이를 만드는 중 · ${fmt(p.rim)} 넘으면 돌파` : `아직 돌파 전 · ${fmt(p.rim)} 넘으면 돌파`)
+    : p.days === 0 ? `이날 ${fmt(p.rim)} 돌파` : `${p.days}거래일 전 ${fmt(p.rim)} 돌파`;
+  return `<div class="pat"><b>차트 패턴 · ${PATTERN[p.kind]}</b> <span class="nw">${now}</span>${svg}
+    <span class="nw"><span style="color:#1f5fd0;font-weight:700">파란 선</span> ${p.weeks}주짜리 둥근 바닥, 깊이 ${p.depth_pct}%</span>${p.kind === "cup" ? ` · <span class="nw"><span style="color:var(--warn);font-weight:700">주황 선</span> 손잡이</span>` : ""}
+    <details><summary>이 패턴은 얼마나 믿을 만한가요</summary><div class="kv">불코우스키의 통계로 알려진 ${p.kind === "cup" ? "평균 상승 54%, 실패 5%" : "평균 상승 48%, 실패 4%"}는 돌파한 뒤 가장 높은 가격에 정확히 팔았을 때의 값이라, 실제로 벌 수 있는 수익이 아니에요.<br>
+    이 앱의 풀백 후보로 2016년부터 확인해 보니, 패턴이 있는 종목이 더 낫다고 말할 만한 차이는 없었어요. 모양은 자동으로 찾은 것이라 눈으로 본 것과 다를 수 있어요. 후보를 고르거나 순서를 정하는 데는 쓰지 않아요.</div></details></div>`;
+}
 function lukCard(it, adopted){
   const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec;
   const w = Math.min(25, Math.floor(0.3 / it.risk_pct * 100));         // 계좌의 0.3%만 잃도록 할 때 투자 비중(한 종목 최대 25%)
@@ -527,6 +554,7 @@ function lukCard(it, adopted){
     </div>
     <div class="rr">손절 -${it.risk_pct}% · 목표 +20% · ${it.r.toFixed(1)}R</div>
     ${it.ema50 ? `<div class="ema"><span><i style="background:#2f9e5b"></i>9일 ${fmt(it.ema9)}</span><span><i style="background:#d9a400"></i>21일 ${fmt(it.ema21)}</span><span><i style="background:#cf3a32"></i>50일 ${fmt(it.ema50)}</span></div>` : ""}
+    ${patternBox(it.chart)}
     <div class="foot">${earnBadge(it.earnings)}<span class="sec">${it.sector || ""}</span>
       ${adoptBtn(it, rec)}</div>
     ${rec ? `<div class="kv" style="font-size:15px;color:var(--sub)">채택일 ${rec.date} · ${old}</div>` : ""}
@@ -752,7 +780,7 @@ function render(){
     const today = new Map([...items, ...((data && data.pockets) || []), ...((data && data.luks) || [])].map(i => [adoptKey(i), i]));
     items = Object.keys(adopted).map(k => {
       const now = today.get(k), snap = adopted[k].snap;
-      if(snap.kind === "luk" && now) return {...snap, live: true, price: now.price, earnings: now.earnings, fund: now.fund, base: now.base};
+      if(snap.kind === "luk" && now) return {...snap, live: true, price: now.price, earnings: now.earnings, fund: now.fund, base: now.base, chart: now.chart || snap.chart};
       return snap.kind === "pocket" && now ? {...now, live: true, entry: snap.entry, stop: snap.stop, risk_pct: snap.risk_pct} : now || snap;
     });
   }

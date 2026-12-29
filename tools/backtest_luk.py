@@ -78,15 +78,17 @@ def one(t):
         live = (s["ok"].shift(k, fill_value=False) & ~s["ok"] & (d["Low"].rolling(k).min() > st)
                 & (d["Close"] > s[["ema21", "ema50"]].max(axis=1)) & (1 - st / d["Close"] <= CFG["lk_max_risk"]))
         late, stop = late | live, stop.where(~live, st)
-    s["late"], s["stop"] = late, stop
+    s["late"], s["stop"], s["pattern"] = late, stop, ""
     pick = np.where((able & (s["late"] | (s["trend"] & (s["adr"] >= CFG["lk_min_adr"])
                                           & (s["risk"] <= CFG["lk_max_risk"])))).to_numpy())[0]
     pick = pick[(pick >= 260) & (pick + 1 < len(d))]
     if not len(pick):
         return None
     ret, end = sim(pick + 1, s["stop"].to_numpy(float)[pick], O, H, L, C, s["ema9"].to_numpy(float))
-    x = s.iloc[pick][["ok", "late", "main", "clean", "bounce", "spread", "risk"]].copy()
+    x = s.iloc[pick][["ok", "late", "main", "clean", "bounce", "spread", "risk", "pattern"]].copy()
     x["t"], x["buy"] = t, d.index[pick + 1]
+    for i in pick[x["ok"].to_numpy()]:                   # 앱은 2년치 주가로 패턴을 찾으므로 같은 길이만 봄
+        x.loc[d.index[i], "pattern"] = (S.chart_pattern(d.iloc[max(0, i - 502):i + 1]) or {"kind": ""})["kind"]
     for w in range(3):
         x[f"ret{w}"], x[f"end{w}"] = ret[w], d.index[end[w]]
     return x.rename_axis("date").reset_index()
@@ -150,6 +152,9 @@ def main():
         "기술주 · 세 선 간격 8% 초과": ok & tech & (ev["spread"] > .08),
         "기술주 · 나스닥100이 횡보할 때": ok & tech & chop,
         "기술주 · 나스닥100이 횡보하지 않을 때": ok & tech & ~chop,
+        "기술주 · 차트 패턴 있음(컵앤핸들·둥근 바닥)": ok & tech & (ev["pattern"] != ""),
+        "기술주 · 그중 컵앤핸들": ok & tech & (ev["pattern"] == "cup"),
+        "기술주 · 차트 패턴 없음": ok & tech & (ev["pattern"] == ""),
         "기술주, 앱에 나오는 것(신호일 + 1~2일 뒤)": app,
     }
     for a, b in ((2006, 2015), (2016, 2099)):

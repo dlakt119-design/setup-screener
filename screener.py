@@ -109,6 +109,15 @@ CFG = {
     "lk_max_risk": 0.05,              # 종가에서 그날 저가 아래까지 최대 5%
     "lk_recent": 3,                   # 최근 3거래일 안에 나온 신호까지 보여 줌
     "lk_max_results": 10,
+    # 풀백 카드의 차트 패턴(컵앤핸들·둥근 바닥). 표시만 하고 선정·순서에는 쓰지 않음. 근거: tools/backtest_luk.py
+    "cp_width": [35, 325],            # 왼쪽 고점에서 오른쪽 끝까지 35~325거래일(7~65주)
+    "cp_depth": [0.12, 0.50],         # 바닥의 깊이 12~50%
+    "cp_rim": 0.05,                   # 오른쪽 끝이 왼쪽 고점의 5% 안까지 올라와야 함
+    "cp_round": 0.50,                 # 아래쪽 40% 높이에 머문 날이 절반 이상(V자는 약 40%, U자는 약 63%)
+    "cp_fit": 0.60,                   # 종가가 U자 곡선과 맞는 정도(R²)
+    "cp_handle": [5, 0.15],           # 손잡이는 5거래일 이상, 깊이 15% 이하
+    "cp_prior": 0.30,                 # 컵앤핸들은 컵 전에 30% 이상 오른 적이 있어야 함
+    "cp_recent": 40,                  # 고점을 넘은 지 40거래일이 지나면 표시하지 않음
     "lk_min_growth": 10,              # 성장주 기준: 최근 분기 매출이 1년 전보다 10% 이상 증가
 }
 # ─────────────────────────────────────────────────────────────────────────────
@@ -809,9 +818,74 @@ def luk_check(d: pd.DataFrame, rs_rank: float) -> dict | None:
         "ext50_pct": round((close / float(last["ema50"]) - 1) * 100, 1),
         "entry": round(close, 2), "stop": round(stop, 2), "risk_pct": round(risk * 100, 1),
         "target": round(close * (1 + CFG["zg_target"]), 2), "r": round(CFG["zg_target"] / risk, 2),
-        "tp": [round(close + k * (close - stop), 2) for k in (3, 5)],
+        "tp": [round(close + k * (close - stop), 2) for k in (3, 5)], "chart": pattern_info(d),
         "rs_rank": int(round(rs_rank)),
     }
+
+
+def chart_pattern(d: pd.DataFrame) -> dict | None:
+    """마지막 거래일 기준으로 컵앤핸들이나 둥근 바닥이 보이는지(그날까지의 주가만 사용).
+
+    왼쪽 고점(start) → 둥근 바닥(bottom) → 고점의 5% 안까지 회복(right) → [손잡이] → 종가가 고점(rim)을 넘으면 돌파.
+    손잡이가 있으면 'cup', 없으면 'round'. 여러 개면 컵앤핸들, 그다음 폭이 넓은 것."""
+    h, l, c = (d[k].to_numpy(float) for k in ("High", "Low", "Close"))
+    n, k = len(c), CFG["lk_swing"]
+    (wmin, wmax), (dmin, dmax), (hmin, hmax) = CFG["cp_width"], CFG["cp_depth"], CFG["cp_handle"]
+    best = None
+    for a in range(max(k, n - 1 - wmax - CFG["cp_recent"]), n - wmin):
+        rim = h[a]
+        if rim < h[a - k:a + k + 1].max():
+            continue
+        over = np.where(c[a + 1:] > rim)[0]
+        x = a + 1 + int(over[0]) if len(over) else None          # 종가가 고점을 처음 넘은 날
+        end = n - 1 if x is None else x
+        if end - a < wmin or n - 1 - end > CFG["cp_recent"]:
+            continue
+        m = a + int(np.argmin(l[a:end + 1]))
+        depth = 1 - l[m] / rim
+        back = np.where(h[m:end + 1] >= rim * (1 - CFG["cp_rim"]))[0]
+        if not dmin <= depth <= dmax or not len(back):
+            continue
+        r = m + int(back[0])
+        if not wmin <= r - a <= wmax:
+            continue
+        # U자인지: 2차 곡선과 맞고, 바닥이 가운데쯤이며, 아래쪽에 오래 머묾
+        y, t = c[a:r + 1], np.linspace(-1, 1, r - a + 1)
+        q = np.polyfit(t, y, 2)
+        fit = 1 - ((y - np.polyval(q, t)) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+        if (q[0] <= 0 or abs(q[1] / (2 * q[0])) > 0.5 or fit < CFG["cp_fit"]
+                or (y <= l[m] + 0.4 * (rim - l[m])).mean() < CFG["cp_round"]):
+            continue
+        if x is not None and c[-1] < rim * 0.92:                 # 돌파에 실패하고 되돌아감
+            continue
+        p = r + int(np.argmax(h[r:end + (x is None)])) if end > r else r
+        low = l[p:end + 1].min()
+        handle = (end - p >= hmin and 0.03 <= 1 - low / h[p] <= hmax and low >= (rim + l[m]) / 2
+                  and rim / l[max(0, a - 126):a + 1].min() - 1 >= CFG["cp_prior"])
+        key = (handle, r - a)
+        if best is None or key > best[0]:
+            best = (key, {"kind": "cup" if handle else "round", "rim": rim, "depth": depth, "start": a, "bottom": m,
+                          "right": p if handle else r, "breakout": x, "weeks": (r - a) / 5})
+    return best[1] if best else None
+
+
+def pattern_info(d: pd.DataFrame) -> dict:
+    """카드에 그릴 작은 차트: 종가(최대 약 90개 점)와 패턴의 위치."""
+    pt, n = chart_pattern(d), len(d)
+    first = max(0, min(n - 126, pt["start"] - 15 if pt else n))
+    step = max(1, math.ceil((n - first) / 90))
+    idx = sorted({*range(n - 1, first - 1, -step), *([pt[k] for k in ("start", "bottom", "right", "breakout")
+                                                    if pt[k] is not None] if pt else [])})
+    day = lambda i: pd.Timestamp(d.index[i]).strftime("%Y-%m-%d")
+    out = {"from": day(idx[0]), "x": [i - first for i in idx], "y": [round(float(d["Close"].iloc[i]), 2) for i in idx],
+           "pattern": None}
+    if pt:
+        at = {k: None if pt[k] is None else pt[k] - first for k in ("start", "bottom", "right", "breakout")}
+        out["pattern"] = {**at, "kind": pt["kind"], "rim": round(float(pt["rim"]), 2),
+                          "low": round(float(d["Low"].iloc[pt["bottom"]]), 2),
+                          "depth_pct": round(pt["depth"] * 100), "weeks": round(pt["weeks"]),
+                          "start_date": day(pt["start"]), "days": None if pt["breakout"] is None else n - 1 - pt["breakout"]}
+    return out
 
 
 def luk_company(r: dict) -> bool:
