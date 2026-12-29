@@ -265,7 +265,7 @@ function sectorBox(adopted){
 const noDetails = () => !!data && (data.details_ok === false
   || (data.details_ok === undefined && data.items.length > 0 && data.items.every(i => !i.earnings)));
 function detailLine(){
-  return noDetails() ? `<div class="fresh late"><b>실적 발표일을 확인하지 못했어요</b>이번 스캔은 Yahoo에서 발표일과 회사 정보를 받지 못했어요. 발표가 가까운 종목이 섞여 있을 수 있으니 직접 확인해 주세요. 포켓 피벗과 풀백은 이번에 고르지 못했어요.</div>` : "";
+  return noDetails() ? `<div class="fresh late"><b>실적 발표일을 확인하지 못했어요</b>이번 스캔은 Yahoo에서 발표일과 회사 정보를 받지 못했어요. 발표가 가까운 종목이 섞여 있을 수 있으니 직접 확인해 주세요. 포켓 피벗은 이번에 고르지 못했어요.</div>` : "";
 }
 function earnBadge(d){
   if(!d) return `<span class="pill warn">실적일 모름</span>`;
@@ -573,12 +573,13 @@ function lukCard(it, adopted){
 // 풀백 탭: 컵앤핸들·둥근 바닥
 function patCard(it, adopted){
   const rec = adopted[adoptKey(it)], mine = tab === "mine" && rec, p = it.chart.pattern;
+  const over = p.days !== null;                 // 지금 돌파했는지. it.broken 은 채택할 때 값이라 다를 수 있음
   const any = (data && data.rules && data.rules.cp_real_any) || 65;
   const w = Math.min(25, Math.floor(1 / it.risk_pct * 100));
   const old = rec && (!mine ? `당시 사는 가격 ${fmt(rec.entry)} · 당시 손절가 ${fmt(rec.snap.stop)}` : it.live ? `지금 종가 ${fmt(it.price)}` : "지금은 풀백 목록에 없어 채택 때 정보예요");
   return `<div class="card ${it.earnings_soon ? "warn" : ""}">
     <div class="top"><div><div class="tk">${it.ticker}</div><div class="nm">${it.name}</div></div>
-      <span class="badge ${it.broken ? "ok" : "no"} nw">${it.broken ? "돌파함" : "돌파 전"}</span></div>
+      <span class="badge ${over ? "ok" : "no"} nw">${over ? "돌파함" : "돌파 전"}</span></div>
     <div class="tags">${fromTag(it)}${secTag(it, adopted)}${fbTag(it.ticker)}<span class="tag">${PATTERN[p.kind]}</span>${it.earnings_soon ? `<span class="tag org">실적 임박</span>` : ""}</div>
     <div class="big">
       <div><small>진짜일 확률</small><b>${it.real_pct}%</b></div>
@@ -605,7 +606,7 @@ function patCard(it, adopted){
       주가가 매끈한 U자 곡선과 얼마나 맞는지예요. 60%부터 보여 줘요. 높다고 성적이 더 좋지는 않았어요.</div>
       <div class="kv"><b>사고파는 기준</b></div>
       <ol class="sell">
-        <li>${it.broken ? `이미 고점 ${fmt(p.rim)}를 넘었어요. 고점보다 5% 넘게 오른 뒤라면 새로 사지 않기` : `고점 ${fmt(p.rim)}를 넘을 때만 사기. 넘기 전에는 모양이 완성되지 않은 거예요`}</li>
+        <li>${over ? `이미 고점 ${fmt(p.rim)}를 넘었어요. 고점보다 5% 넘게 오른 뒤라면 새로 사지 않기` : `고점 ${fmt(p.rim)}를 넘을 때만 사기. 넘기 전에는 모양이 완성되지 않은 거예요`}</li>
         <li>손절: 산 가격에서 -${it.risk_pct}% (${fmt(it.stop)})</li>
         <li>목표: 산 가격에서 +20% (${fmt(it.target)})</li>
       </ol>
