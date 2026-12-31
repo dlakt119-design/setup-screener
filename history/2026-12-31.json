@@ -1,0 +1,10246 @@
+{
+ "as_of": "2026-12-31",
+ "generated_at": "2026-12-31T23:04:29+00:00",
+ "universe": 4682,
+ "requested": 5151,
+ "sources": {
+  "S&P500": "ok 503",
+  "NDX100": "ok 101",
+  "R2000_note": "iShares 실패(CSV 형식 아님(앞부분: '<!DOCTYPE html>\\n<html xmlns=\"http://www.w3.org/1999/xhtml\" pref) → 미국 상장 보통주 전체로 대체(가격·거래대금 필터로 소형~중형주까지 스캔)",
+  "R2000": "ok 5141"
+ },
+ "count": 30,
+ "rules": {
+  "min_price": 10.0,
+  "min_dollar_vol": 20000000,
+  "pullback_days_min": 3,
+  "pullback_days_max": 10,
+  "pullback_max_depth": 0.15,
+  "prior_runup_min": 0.15,
+  "dryup_ratio": 0.6,
+  "max_risk": 0.08,
+  "min_r": 2.5,
+  "target_mode": "measured",
+  "fixed_r": 3.0,
+  "pb_exit": "wide",
+  "earnings_block_days": 10,
+  "min_coverage": 0.7,
+  "min_rs_rank": 70,
+  "min_score": 50,
+  "max_results": 30,
+  "zg_pivot_days": 60,
+  "zg_pivot_min_age": 5,
+  "zg_vol_mult": 3.0,
+  "zg_max_extend": 0.05,
+  "zg_watch_within": 0.05,
+  "zg_take_profit": [
+   0.15,
+   0.2
+  ],
+  "zg_target": 0.2,
+  "zg_max_watch": 30,
+  "fb_days": 5,
+  "pin_lookback": 126,
+  "pin_jump": 0.12,
+  "pin_min_days": 10,
+  "pin_range": 0.04,
+  "bc_min_days": 25,
+  "bc_step": 0.2,
+  "bc_max_days": 252,
+  "bc_max_depth": 0.5,
+  "bc_history": "5y",
+  "pp_vol_days": 10,
+  "pp_near": 0.02,
+  "pp_max_extend": 0.05,
+  "pp_down_days": 105,
+  "pp_v_drop": 0.12,
+  "pp_v_bounce": 0.08,
+  "pp_wedge_up": 7,
+  "pp_wedge_vol": 0.85,
+  "pp_recent": 5,
+  "pp_hold_days": 35,
+  "pp_max_results": 10,
+  "pp_check": 60,
+  "pp_min_roe": 0.17,
+  "pp_min_margin": 0.05,
+  "cp_swing": 10,
+  "cp_width": [
+   35,
+   325
+  ],
+  "cp_depth": [
+   0.12,
+   0.5
+  ],
+  "cp_rim": 0.05,
+  "cp_round": 0.5,
+  "cp_fit": 0.6,
+  "cp_handle": [
+   5,
+   0.15
+  ],
+  "cp_prior": 0.3,
+  "cp_recent": 2,
+  "cp_max_results": 20,
+  "cp_real": [
+   [
+    0.2,
+    66
+   ],
+   [
+    0.3,
+    63
+   ],
+   [
+    0.5,
+    60
+   ]
+  ],
+  "cp_real_any": 65
+ },
+ "market": {
+  "ticker": "SPY",
+  "close": 723.41,
+  "sma200": 734.29,
+  "above200": false,
+  "gap_pct": -1.48
+ },
+ "items": [
+  {
+   "price": 31.06,
+   "entry": 31.31,
+   "target": 37.57,
+   "stop": 28.81,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 88.9,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.7,
+    "눌림": 18.1,
+    "거래량": 9.9,
+    "변동성": 12.2
+   },
+   "rs_rank": 95,
+   "pullback_days": 9,
+   "depth_pct": 7.6,
+   "dryup": 0.6,
+   "breakout_vol": 2638027,
+   "zanger_vol": 5652916,
+   "ema21": 31.08,
+   "swing_hi": 33.62,
+   "pb_low": 30.69,
+   "low_pct": 2.4,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "ADPT",
+   "name": "Adaptive Biotechnologies Corporation",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-04",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": -67,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -11,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 3
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 3,
+     "checked": 5,
+     "margin": {
+      "now": 76.2,
+      "prev": 80.7,
+      "warn": true
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": {
+      "inv": 1,
+      "rev": -11,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.3,
+      "now": 4.3,
+      "prev": 4.7,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": null,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 6,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2024-05-14",
+      "pivot": 3.12,
+      "weeks": 5
+     },
+     {
+      "stage": 2,
+      "date": "2024-07-16",
+      "pivot": 4.2,
+      "weeks": 8
+     },
+     {
+      "stage": 3,
+      "date": "2024-11-11",
+      "pivot": 6.33,
+      "weeks": 12
+     },
+     {
+      "stage": 4,
+      "date": "2025-05-02",
+      "pivot": 9.01,
+      "weeks": 6
+     },
+     {
+      "stage": 5,
+      "date": "2025-08-13",
+      "pivot": 12.93,
+      "weeks": 7
+     },
+     {
+      "stage": 6,
+      "date": "2026-06-26",
+      "pivot": 20.76,
+      "weeks": 29
+     }
+    ]
+   }
+  },
+  {
+   "price": 273.18,
+   "entry": 275.26,
+   "target": 330.32,
+   "stop": 253.24,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 88.7,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.4,
+    "눌림": 11.0,
+    "거래량": 15.0,
+    "변동성": 13.3
+   },
+   "rs_rank": 97,
+   "pullback_days": 4,
+   "depth_pct": 3.0,
+   "dryup": 0.36,
+   "breakout_vol": 2023420,
+   "zanger_vol": 4335900,
+   "ema21": 266.85,
+   "swing_hi": 281.6,
+   "pb_low": 269.57,
+   "low_pct": 2.4,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "GKOS",
+   "name": "Glaukos Corporation",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-16",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_profit",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 58,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 193.8,
+     "loss": false,
+     "analysts": 13
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 85.2,
+      "prev": 78.4,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": -4,
+      "rev": 58,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.6,
+      "now": 4.8,
+      "prev": 7.6,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 3,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-12-03",
+      "pivot": 106.82,
+      "weeks": 20
+     },
+     {
+      "stage": 2,
+      "date": "2026-04-30",
+      "pivot": 130.23,
+      "weeks": 14
+     },
+     {
+      "stage": 2,
+      "date": "2026-07-02",
+      "pivot": 148.11,
+      "weeks": 6
+     },
+     {
+      "stage": 3,
+      "date": "2026-10-29",
+      "pivot": 191.62,
+      "weeks": 10
+     }
+    ]
+   }
+  },
+  {
+   "price": 147.44,
+   "entry": 149.36,
+   "target": 179.23,
+   "stop": 137.41,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.9,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.0,
+    "눌림": 15.8,
+    "거래량": 13.7,
+    "변동성": 10.5
+   },
+   "rs_rank": 88,
+   "pullback_days": 3,
+   "depth_pct": 5.4,
+   "dryup": 0.45,
+   "breakout_vol": 3156337,
+   "zanger_vol": 6763579,
+   "ema21": 147.36,
+   "swing_hi": 155.78,
+   "pb_low": 146.68,
+   "low_pct": 2.1,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "DLTR",
+   "name": "Dollar Tree",
+   "sector": "Consumer Staples",
+   "index": "S&P500·US상장",
+   "earnings": "2027-03-15",
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 17.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 3,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 7,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 18.5,
+     "loss": false,
+     "analysts": 28
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": false,
+      "years": 2.3,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-04-02",
+      "pivot": 76.98,
+      "weeks": 27
+     },
+     {
+      "stage": 2,
+      "date": "2025-12-05",
+      "pivot": 119.21,
+      "weeks": 17
+     },
+     {
+      "stage": 2,
+      "date": "2026-11-04",
+      "pivot": 142.4,
+      "weeks": 40
+     }
+    ],
+    "base": {
+     "start": "2026-11-24",
+     "pivot": 156.99,
+     "weeks": 5
+    }
+   }
+  },
+  {
+   "price": 151.64,
+   "entry": 154.16,
+   "target": 185.0,
+   "stop": 141.83,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.9,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.7,
+    "눌림": 12.0,
+    "거래량": 13.5,
+    "변동성": 12.7
+   },
+   "rs_rank": 95,
+   "pullback_days": 7,
+   "depth_pct": 5.4,
+   "dryup": 0.46,
+   "breakout_vol": 2351579,
+   "zanger_vol": 5039098,
+   "ema21": 153.87,
+   "swing_hi": 160.34,
+   "pb_low": 148.66,
+   "low_pct": 3.9,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "KYMR",
+   "name": "Kymera Therapeutics, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -100,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 22
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 1,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 4,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-05-07",
+      "pivot": 27.36,
+      "weeks": 5
+     },
+     {
+      "stage": 2,
+      "date": "2025-09-18",
+      "pivot": 50.69,
+      "weeks": 14
+     },
+     {
+      "stage": 3,
+      "date": "2026-06-25",
+      "pivot": 105.0,
+      "weeks": 27
+     },
+     {
+      "stage": 4,
+      "date": "2026-11-04",
+      "pivot": 133.88,
+      "weeks": 18
+     }
+    ]
+   }
+  },
+  {
+   "price": 62.05,
+   "entry": 62.26,
+   "target": 74.71,
+   "stop": 57.28,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.5,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.8,
+    "눌림": 12.7,
+    "거래량": 11.7,
+    "변동성": 13.3
+   },
+   "rs_rank": 95,
+   "pullback_days": 7,
+   "depth_pct": 3.8,
+   "dryup": 0.53,
+   "breakout_vol": 1042849,
+   "zanger_vol": 2234677,
+   "ema21": 61.34,
+   "swing_hi": 64.5,
+   "pb_low": 60.87,
+   "low_pct": 2.5,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "VCEL",
+   "name": "Vericel Corporation",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 97.0,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 170,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 26,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 65.9,
+     "loss": false,
+     "analysts": 5
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 73.3,
+      "prev": 73.5,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": -6,
+      "rev": 26,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.5,
+      "now": 4.2,
+      "prev": 4.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-24",
+      "pivot": 41.11,
+      "weeks": 6
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-05",
+      "pivot": 49.32,
+      "weeks": 14
+     }
+    ]
+   }
+  },
+  {
+   "price": 48.95,
+   "entry": 49.68,
+   "target": 59.62,
+   "stop": 45.71,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.3,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.0,
+    "눌림": 16.4,
+    "거래량": 9.6,
+    "변동성": 11.3
+   },
+   "rs_rank": 96,
+   "pullback_days": 7,
+   "depth_pct": 5.8,
+   "dryup": 0.62,
+   "breakout_vol": 1175238,
+   "zanger_vol": 2518369,
+   "ema21": 48.76,
+   "swing_hi": 51.98,
+   "pb_low": 48.45,
+   "low_pct": 2.8,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "AZTA",
+   "name": "Azenta, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-03",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": -86,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 55.3,
+     "loss": false,
+     "analysts": 6
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 46.0,
+      "prev": 42.7,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 3,
+      "rev": 5,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.5,
+      "now": 9.2,
+      "prev": 9.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 3,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-07-15",
+      "pivot": 26.47,
+      "weeks": 11
+     },
+     {
+      "stage": 2,
+      "date": "2026-10-02",
+      "pivot": 37.49,
+      "weeks": 6
+     },
+     {
+      "stage": 3,
+      "date": "2026-11-11",
+      "pivot": 46.41,
+      "weeks": 5
+     }
+    ]
+   }
+  },
+  {
+   "price": 32.21,
+   "entry": 32.39,
+   "target": 38.87,
+   "stop": 29.8,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.2,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 21.9,
+    "눌림": 18.4,
+    "거래량": 11.2,
+    "변동성": 9.7
+   },
+   "rs_rank": 88,
+   "pullback_days": 6,
+   "depth_pct": 7.4,
+   "dryup": 0.55,
+   "breakout_vol": 2259930,
+   "zanger_vol": 4842708,
+   "ema21": 32.02,
+   "swing_hi": 34.79,
+   "pb_low": 31.69,
+   "low_pct": 2.5,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "ARQT",
+   "name": "Arcutis Biotherapeutics, Inc. - Common stock",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-24",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 153.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 0,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 45,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 30.0,
+     "loss": false,
+     "analysts": 7
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 4,
+     "margin": {
+      "now": 91.3,
+      "prev": 91.2,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 104,
+      "rev": 45,
+      "small": false,
+      "warn": true
+     },
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 4,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2023-12-20",
+      "pivot": 2.56,
+      "weeks": 8
+     },
+     {
+      "stage": 2,
+      "date": "2024-12-16",
+      "pivot": 13.5,
+      "weeks": 35
+     },
+     {
+      "stage": 3,
+      "date": "2025-03-17",
+      "pivot": 16.2,
+      "weeks": 9
+     },
+     {
+      "stage": 3,
+      "date": "2025-09-09",
+      "pivot": 17.75,
+      "weeks": 23
+     },
+     {
+      "stage": 4,
+      "date": "2026-10-19",
+      "pivot": 31.77,
+      "weeks": 43
+     }
+    ],
+    "base": {
+     "start": "2026-11-04",
+     "pivot": 34.8,
+     "weeks": 8
+    }
+   }
+  },
+  {
+   "price": 38.99,
+   "entry": 39.31,
+   "target": 47.17,
+   "stop": 36.16,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.0,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.3,
+    "눌림": 15.9,
+    "거래량": 15.0,
+    "변동성": 5.9
+   },
+   "rs_rank": 97,
+   "pullback_days": 4,
+   "depth_pct": 5.9,
+   "dryup": 0.4,
+   "breakout_vol": 3351119,
+   "zanger_vol": 7180969,
+   "ema21": 38.7,
+   "swing_hi": 41.44,
+   "pb_low": 38.28,
+   "low_pct": 3.0,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "VRDN",
+   "name": "Viridian Therapeutics, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -64,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 14
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 3,
+     "checked": 4,
+     "margin": {
+      "now": 94.1,
+      "prev": 100.0,
+      "warn": true
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": null,
+     "capex": {
+      "x": 17.0,
+      "now": 1.3,
+      "prev": 0.2,
+      "heavy": true,
+      "warn": true
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-05-12",
+      "pivot": 12.61,
+      "weeks": 5
+     },
+     {
+      "stage": 2,
+      "date": "2026-11-24",
+      "pivot": 34.29,
+      "weeks": 43
+     }
+    ]
+   }
+  },
+  {
+   "price": 50.26,
+   "entry": 51.05,
+   "target": 61.26,
+   "stop": 46.97,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 85.2,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.7,
+    "눌림": 12.2,
+    "거래량": 13.3,
+    "변동성": 11.9
+   },
+   "rs_rank": 91,
+   "pullback_days": 6,
+   "depth_pct": 6.4,
+   "dryup": 0.47,
+   "breakout_vol": 967475,
+   "zanger_vol": 2073160,
+   "ema21": 51.16,
+   "swing_hi": 53.7,
+   "pb_low": 49.47,
+   "low_pct": 3.4,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "GRDN",
+   "name": "Guardian Pharmacy Services, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-03-11",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 43.0,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 93,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -2,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 33.3,
+     "loss": false,
+     "analysts": 7
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 23.0,
+      "prev": 19.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 19,
+      "rev": -2,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.8,
+      "now": 1.6,
+      "prev": 1.5,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 3,
+    "from": "2024-09-26",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2024-11-06",
+      "pivot": 20.1,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2025-09-03",
+      "pivot": 26.91,
+      "weeks": 36
+     },
+     {
+      "stage": 2,
+      "date": "2025-11-11",
+      "pivot": 30.39,
+      "weeks": 8
+     },
+     {
+      "stage": 3,
+      "date": "2026-04-07",
+      "pivot": 39.18,
+      "weeks": 20
+     },
+     {
+      "stage": 3,
+      "date": "2026-06-09",
+      "pivot": 41.79,
+      "weeks": 9
+     },
+     {
+      "stage": 3,
+      "date": "2026-09-15",
+      "pivot": 47.02,
+      "weeks": 12
+     },
+     {
+      "stage": 3,
+      "date": "2026-11-10",
+      "pivot": 48.33,
+      "weeks": 8
+     }
+    ]
+   }
+  },
+  {
+   "price": 174.37,
+   "entry": 174.71,
+   "target": 209.66,
+   "stop": 160.74,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 85.1,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.8,
+    "눌림": 12.8,
+    "거래량": 11.0,
+    "변동성": 13.5
+   },
+   "rs_rank": 91,
+   "pullback_days": 7,
+   "depth_pct": 3.1,
+   "dryup": 0.56,
+   "breakout_vol": 2774547,
+   "zanger_vol": 5945458,
+   "ema21": 170.5,
+   "swing_hi": 180.0,
+   "pb_low": 170.76,
+   "low_pct": 2.6,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "GH",
+   "name": "Guardant Health, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-18",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 36,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 22
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 5,
+     "margin": {
+      "now": 65.4,
+      "prev": 64.7,
+      "warn": false
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": {
+      "inv": 3,
+      "rev": 36,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.5,
+      "now": 2.8,
+      "prev": 3.5,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": null,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-10-06",
+     "pivot": 191.05,
+     "weeks": 12
+    }
+   }
+  },
+  {
+   "price": 24.72,
+   "entry": 24.92,
+   "target": 29.91,
+   "stop": 22.93,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 85.1,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.3,
+    "눌림": 16.4,
+    "거래량": 11.8,
+    "변동성": 7.7
+   },
+   "rs_rank": 97,
+   "pullback_days": 4,
+   "depth_pct": 5.8,
+   "dryup": 0.53,
+   "breakout_vol": 4478548,
+   "zanger_vol": 9596888,
+   "ema21": 23.01,
+   "swing_hi": 26.25,
+   "pb_low": 24.32,
+   "low_pct": 2.9,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "RLAY",
+   "name": "Relay Therapeutics, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": false
+    },
+    "rev": null,
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 10
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 1,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 3,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-05-05",
+      "pivot": 2.97,
+      "weeks": 5
+     },
+     {
+      "stage": 1,
+      "date": "2025-06-10",
+      "pivot": 3.48,
+      "weeks": 5
+     },
+     {
+      "stage": 1,
+      "date": "2025-09-03",
+      "pivot": 3.97,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2026-02-27",
+      "pivot": 9.54,
+      "weeks": 10
+     },
+     {
+      "stage": 3,
+      "date": "2026-06-24",
+      "pivot": 17.7,
+      "weeks": 9
+     },
+     {
+      "stage": 3,
+      "date": "2026-12-15",
+      "pivot": 21.27,
+      "weeks": 22
+     }
+    ]
+   }
+  },
+  {
+   "price": 17.96,
+   "entry": 18.22,
+   "target": 21.87,
+   "stop": 16.77,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 84.5,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.2,
+    "눌림": 17.6,
+    "거래량": 7.0,
+    "변동성": 11.8
+   },
+   "rs_rank": 93,
+   "pullback_days": 7,
+   "depth_pct": 6.4,
+   "dryup": 0.72,
+   "breakout_vol": 2309032,
+   "zanger_vol": 4947927,
+   "ema21": 17.87,
+   "swing_hi": 19.19,
+   "pb_low": 17.79,
+   "low_pct": 2.7,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "NEO",
+   "name": "NeoGenomics, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-16",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 57.9,
+     "loss": false,
+     "analysts": 12
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 5,
+     "margin": {
+      "now": 46.2,
+      "prev": 42.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": false,
+      "warn": true
+     },
+     "inventory": {
+      "inv": -10,
+      "rev": 11,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.5,
+      "now": 7.7,
+      "prev": 8.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 18.8,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 3,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-09-03",
+      "pivot": 5.72,
+      "weeks": 5
+     },
+     {
+      "stage": 2,
+      "date": "2026-06-26",
+      "pivot": 13.88,
+      "weeks": 23
+     }
+    ],
+    "base": {
+     "start": "2026-10-06",
+     "pivot": 20.15,
+     "weeks": 12
+    }
+   }
+  },
+  {
+   "price": 304.44,
+   "entry": 306.38,
+   "target": 367.65,
+   "stop": 281.87,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 84.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.2,
+    "눌림": 11.7,
+    "거래량": 11.2,
+    "변동성": 13.3
+   },
+   "rs_rank": 93,
+   "pullback_days": 5,
+   "depth_pct": 3.5,
+   "dryup": 0.55,
+   "breakout_vol": 1119928,
+   "zanger_vol": 2399846,
+   "ema21": 296.14,
+   "swing_hi": 315.43,
+   "pb_low": 301.02,
+   "low_pct": 2.0,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "THC",
+   "name": "Tenet Healthcare Corporation",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-10",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 8.8,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 222,
+     "down": false
+    },
+    "rev": null,
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 15.1,
+     "loss": false,
+     "analysts": 21
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": false,
+      "years": 1.7,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-07-28",
+      "pivot": 247.21,
+      "weeks": 20
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-04",
+      "pivot": 283.05,
+      "weeks": 10
+     },
+     {
+      "stage": 1,
+      "date": "2026-12-21",
+      "pivot": 303.55,
+      "weeks": 6
+     }
+    ]
+   }
+  },
+  {
+   "price": 31.83,
+   "entry": 32.15,
+   "target": 38.58,
+   "stop": 29.58,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 84.2,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.8,
+    "눌림": 14.8,
+    "거래량": 11.0,
+    "변동성": 10.6
+   },
+   "rs_rank": 91,
+   "pullback_days": 4,
+   "depth_pct": 4.6,
+   "dryup": 0.56,
+   "breakout_vol": 18907621,
+   "zanger_vol": 40516332,
+   "ema21": 30.88,
+   "swing_hi": 33.35,
+   "pb_low": 31.49,
+   "low_pct": 2.4,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "HPQ",
+   "name": "HP Inc.",
+   "sector": "Information Technology",
+   "index": "S&P500·US상장",
+   "earnings": "2027-02-23",
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 12.1,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 0,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 9,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 9.0,
+     "loss": false,
+     "analysts": 16
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": false,
+      "years": 1.3,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-01",
+      "pivot": 27.56,
+      "weeks": 36
+     },
+     {
+      "stage": 1,
+      "date": "2026-08-07",
+      "pivot": 28.72,
+      "weeks": 9
+     }
+    ],
+    "base": {
+     "start": "2026-09-11",
+     "pivot": 35.87,
+     "weeks": 15
+    }
+   }
+  },
+  {
+   "price": 114.67,
+   "entry": 116.01,
+   "target": 139.21,
+   "stop": 106.73,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 83.6,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.8,
+    "눌림": 16.3,
+    "거래량": 10.9,
+    "변동성": 7.5
+   },
+   "rs_rank": 95,
+   "pullback_days": 7,
+   "depth_pct": 7.5,
+   "dryup": 0.56,
+   "breakout_vol": 1019154,
+   "zanger_vol": 2183901,
+   "ema21": 114.77,
+   "swing_hi": 124.0,
+   "pb_low": 111.01,
+   "low_pct": 4.8,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "XMTR",
+   "name": "Xometry, Inc.",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-02-23",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_profit",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 40,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 83.6,
+     "loss": false,
+     "analysts": 10
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 39.1,
+      "prev": 39.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": false,
+      "warn": true
+     },
+     "inventory": {
+      "inv": -11,
+      "rev": 40,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 2.2,
+      "now": 2.5,
+      "prev": 2.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-07-21",
+      "pivot": 102.0,
+      "weeks": 7
+     },
+     {
+      "stage": 1,
+      "date": "2026-10-06",
+      "pivot": 108.55,
+      "weeks": 11
+     }
+    ],
+    "base": {
+     "start": "2026-11-11",
+     "pivot": 127.49,
+     "weeks": 7
+    }
+   }
+  },
+  {
+   "price": 32.31,
+   "entry": 32.53,
+   "target": 39.04,
+   "stop": 29.93,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 83.5,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.1,
+    "눌림": 15.3,
+    "거래량": 9.0,
+    "변동성": 10.1
+   },
+   "rs_rank": 97,
+   "pullback_days": 7,
+   "depth_pct": 4.7,
+   "dryup": 0.64,
+   "breakout_vol": 4471805,
+   "zanger_vol": 9582439,
+   "ema21": 31.3,
+   "swing_hi": 33.9,
+   "pb_low": 31.34,
+   "low_pct": 4.0,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "MGNI",
+   "name": "Magnite, Inc.",
+   "sector": "Communication Services",
+   "index": "US상장",
+   "earnings": "2027-02-24",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 27.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 77,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 14,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 23.6,
+     "loss": false,
+     "analysts": 11
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 68.6,
+      "prev": 61.4,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 1.3,
+      "now": 6.8,
+      "prev": 6.9,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 0.1,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-01",
+      "pivot": 14.84,
+      "weeks": 12
+     },
+     {
+      "stage": 2,
+      "date": "2026-11-05",
+      "pivot": 26.84,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "price": 49.51,
+   "entry": 50.34,
+   "target": 60.4,
+   "stop": 46.31,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 83.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.1,
+    "눌림": 15.4,
+    "거래량": 10.9,
+    "변동성": 10.1
+   },
+   "rs_rank": 88,
+   "pullback_days": 6,
+   "depth_pct": 5.3,
+   "dryup": 0.56,
+   "breakout_vol": 1059288,
+   "zanger_vol": 2269904,
+   "ema21": 49.39,
+   "swing_hi": 52.28,
+   "pb_low": 49.05,
+   "low_pct": 2.9,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "PACS",
+   "name": "PACS Group, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 28.1,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 16,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 17.3,
+     "loss": false,
+     "analysts": 5
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 4,
+     "margin": {
+      "now": 17.2,
+      "prev": 15.1,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 7.8,
+      "now": 1.3,
+      "prev": 1.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 6.6,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2024-04-11",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-09-26",
+      "pivot": 13.84,
+      "weeks": 14
+     },
+     {
+      "stage": 1,
+      "date": "2025-11-17",
+      "pivot": 14.75,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2026-07-01",
+      "pivot": 43.93,
+      "weeks": 23
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-21",
+      "pivot": 51.68,
+      "weeks": 19
+     }
+    ]
+   }
+  },
+  {
+   "price": 59.46,
+   "entry": 60.18,
+   "target": 72.22,
+   "stop": 55.37,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 83.3,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 21.9,
+    "눌림": 11.7,
+    "거래량": 12.1,
+    "변동성": 12.6
+   },
+   "rs_rank": 88,
+   "pullback_days": 3,
+   "depth_pct": 3.2,
+   "dryup": 0.52,
+   "breakout_vol": 4184267,
+   "zanger_vol": 8966287,
+   "ema21": 59.36,
+   "swing_hi": 61.4,
+   "pb_low": 59.06,
+   "low_pct": 2.0,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "ARMK",
+   "name": "Aramark",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-02-10",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 36.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 55,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-06-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 18.1,
+     "loss": false,
+     "analysts": 12
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 1,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": false,
+      "years": 4.3,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 3,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2024-03-12",
+      "pivot": 31.0,
+      "weeks": 33
+     },
+     {
+      "stage": 1,
+      "date": "2024-05-10",
+      "pivot": 32.09,
+      "weeks": 8
+     },
+     {
+      "stage": 2,
+      "date": "2025-07-01",
+      "pivot": 41.54,
+      "weeks": 29
+     },
+     {
+      "stage": 2,
+      "date": "2026-04-14",
+      "pivot": 43.87,
+      "weeks": 36
+     }
+    ],
+    "base": {
+     "start": "2026-08-14",
+     "pivot": 62.38,
+     "weeks": 19
+    }
+   }
+  },
+  {
+   "price": 185.14,
+   "entry": 187.16,
+   "target": 224.59,
+   "stop": 172.19,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 82.1,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.8,
+    "눌림": 17.0,
+    "거래량": 9.7,
+    "변동성": 6.6
+   },
+   "rs_rank": 95,
+   "pullback_days": 3,
+   "depth_pct": 6.3,
+   "dryup": 0.61,
+   "breakout_vol": 1697762,
+   "zanger_vol": 3638062,
+   "ema21": 180.81,
+   "swing_hi": 197.51,
+   "pb_low": 182.21,
+   "low_pct": 3.0,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "ANF",
+   "name": "Abercrombie & Fitch Company",
+   "sector": "Consumer Cyclical",
+   "index": "US상장",
+   "earnings": "2027-03-03",
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 14.1,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 62,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 13.4,
+     "loss": false,
+     "analysts": 7
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": false,
+      "years": 0.7,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-12-10",
+      "pivot": 105.77,
+      "weeks": 39
+     },
+     {
+      "stage": 2,
+      "date": "2026-08-26",
+      "pivot": 133.11,
+      "weeks": 31
+     },
+     {
+      "stage": 2,
+      "date": "2026-10-19",
+      "pivot": 156.72,
+      "weeks": 6
+     }
+    ]
+   }
+  },
+  {
+   "price": 172.11,
+   "entry": 175.11,
+   "target": 210.13,
+   "stop": 161.1,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 82.1,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 21.8,
+    "눌림": 16.7,
+    "거래량": 12.1,
+    "변동성": 6.4
+   },
+   "rs_rank": 87,
+   "pullback_days": 4,
+   "depth_pct": 6.7,
+   "dryup": 0.51,
+   "breakout_vol": 16359043,
+   "zanger_vol": 35055093,
+   "ema21": 165.71,
+   "swing_hi": 184.5,
+   "pb_low": 169.3,
+   "low_pct": 3.8,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "SHOP",
+   "name": "Shopify",
+   "sector": "Technology",
+   "index": "NDX100·US상장",
+   "earnings": "2027-02-10",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 104.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 80,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 32,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 69.8,
+     "loss": false,
+     "analysts": 41
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 47.6,
+      "prev": 48.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 4.3,
+      "now": 0.2,
+      "prev": 0.3,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-10-12",
+     "pivot": 180.88,
+     "weeks": 11
+    }
+   }
+  },
+  {
+   "price": 224.79,
+   "entry": 227.13,
+   "target": 272.55,
+   "stop": 208.96,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 81.5,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 20.1,
+    "눌림": 13.4,
+    "거래량": 10.4,
+    "변동성": 12.6
+   },
+   "rs_rank": 80,
+   "pullback_days": 4,
+   "depth_pct": 4.1,
+   "dryup": 0.58,
+   "breakout_vol": 573222,
+   "zanger_vol": 1228333,
+   "ema21": 224.0,
+   "swing_hi": 234.35,
+   "pb_low": 222.9,
+   "low_pct": 2.1,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "CR",
+   "name": "Crane Company",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-01-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 38.6,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 6,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 28,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 27.5,
+     "loss": false,
+     "analysts": 10
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": {
+      "now": 41.7,
+      "prev": 42.7,
+      "warn": false
+     },
+     "fcf": null,
+     "inventory": {
+      "inv": 31,
+      "rev": 28,
+      "small": false,
+      "warn": false
+     },
+     "capex": null,
+     "debt": null
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2023-03-29",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-09",
+      "pivot": 196.4,
+      "weeks": 7
+     },
+     {
+      "stage": 1,
+      "date": "2026-12-23",
+      "pivot": 230.22,
+      "weeks": 21
+     }
+    ]
+   }
+  },
+  {
+   "price": 65.03,
+   "entry": 65.83,
+   "target": 79.0,
+   "stop": 60.56,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 80.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.0,
+    "눌림": 18.9,
+    "거래량": 8.3,
+    "변동성": 4.1
+   },
+   "rs_rank": 96,
+   "pullback_days": 7,
+   "depth_pct": 7.0,
+   "dryup": 0.67,
+   "breakout_vol": 2753892,
+   "zanger_vol": 5901198,
+   "ema21": 61.0,
+   "swing_hi": 69.94,
+   "pb_low": 64.6,
+   "low_pct": 2.3,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "ALKS",
+   "name": "Alkermes plc - Ordinary Shares",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-24",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": -82,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 22,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 53.6,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 1,
+     "checked": 2,
+     "margin": {
+      "now": 80.4,
+      "prev": 86.9,
+      "warn": true
+     },
+     "fcf": null,
+     "inventory": {
+      "inv": 37,
+      "rev": 22,
+      "small": false,
+      "warn": false
+     },
+     "capex": null,
+     "debt": null
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-05-12",
+      "pivot": 36.6,
+      "weeks": 26
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-16",
+      "pivot": 55.67,
+      "weeks": 23
+     }
+    ]
+   }
+  },
+  {
+   "price": 32.32,
+   "entry": 32.83,
+   "target": 39.4,
+   "stop": 30.21,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 80.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.2,
+    "눌림": 14.7,
+    "거래량": 7.4,
+    "변동성": 10.1
+   },
+   "rs_rank": 93,
+   "pullback_days": 9,
+   "depth_pct": 8.1,
+   "dryup": 0.7,
+   "breakout_vol": 3440387,
+   "zanger_vol": 7372258,
+   "ema21": 33.1,
+   "swing_hi": 35.18,
+   "pb_low": 32.14,
+   "low_pct": 2.5,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "GEO",
+   "name": "Geo Group Inc (The) REIT",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-02-11",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 25.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -70,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 12,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 13.7,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 3,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.8,
+      "now": 4.5,
+      "prev": 4.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.8,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-02",
+      "pivot": 33.17,
+      "weeks": 14
+     }
+    ]
+   }
+  },
+  {
+   "price": 261.78,
+   "entry": 267.09,
+   "target": 320.5,
+   "stop": 245.72,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 80.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 20.1,
+    "눌림": 13.6,
+    "거래량": 12.1,
+    "변동성": 9.7
+   },
+   "rs_rank": 80,
+   "pullback_days": 8,
+   "depth_pct": 5.1,
+   "dryup": 0.52,
+   "breakout_vol": 7067568,
+   "zanger_vol": 15144789,
+   "ema21": 262.59,
+   "swing_hi": 275.92,
+   "pb_low": 257.68,
+   "low_pct": 3.9,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "NXPI",
+   "name": "NXP Semiconductors",
+   "sector": "Information Technology",
+   "index": "NDX100·S&P500·US상장",
+   "earnings": "2027-02-01",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 20.6,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 40,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 19,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 14.3,
+     "loss": false,
+     "analysts": 27
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 57.8,
+      "prev": 56.3,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 6,
+      "rev": 19,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.6,
+      "now": 5.1,
+      "prev": 6.3,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 1.6,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-04-29",
+      "pivot": 252.03,
+      "weeks": 10
+     }
+    ],
+    "base": {
+     "start": "2026-05-27",
+     "pivot": 335.94,
+     "weeks": 30
+    }
+   }
+  },
+  {
+   "price": 78.41,
+   "entry": 79.41,
+   "target": 95.29,
+   "stop": 73.06,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 80.1,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.9,
+    "눌림": 12.5,
+    "거래량": 8.7,
+    "변동성": 11.1
+   },
+   "rs_rank": 91,
+   "pullback_days": 4,
+   "depth_pct": 4.3,
+   "dryup": 0.65,
+   "breakout_vol": 2031056,
+   "zanger_vol": 4352263,
+   "ema21": 76.07,
+   "swing_hi": 81.95,
+   "pb_low": 77.12,
+   "low_pct": 3.2,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "RAL",
+   "name": "Ralliant Corporation",
+   "sector": "Technology",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": 120,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 17,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 21.4,
+     "loss": false,
+     "analysts": 11
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 53.2,
+      "prev": 50.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 14,
+      "rev": 17,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.3,
+      "now": 4.7,
+      "prev": 5.7,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 1.7,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2025-06-25",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-04-17",
+      "pivot": 47.14,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-03",
+      "pivot": 75.3,
+      "weeks": 22
+     }
+    ]
+   }
+  },
+  {
+   "price": 15.85,
+   "entry": 16.11,
+   "target": 19.33,
+   "stop": 14.82,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 79.9,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.6,
+    "눌림": 13.4,
+    "거래량": 9.0,
+    "변동성": 9.9
+   },
+   "rs_rank": 90,
+   "pullback_days": 4,
+   "depth_pct": 6.2,
+   "dryup": 0.64,
+   "breakout_vol": 2764738,
+   "zanger_vol": 5924439,
+   "ema21": 16.09,
+   "swing_hi": 16.9,
+   "pb_low": 15.65,
+   "low_pct": 3.2,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "PRGO",
+   "name": "Perrigo Company plc Ordinary Shares",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_loss",
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -5,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 6.9,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 5,
+     "margin": {
+      "now": 32.4,
+      "prev": 36.1,
+      "warn": true
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": -17,
+      "rev": -5,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.2,
+      "now": 8.3,
+      "prev": 8.2,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 5.4,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-08-05",
+      "pivot": 11.8,
+      "weeks": 12
+     }
+    ]
+   }
+  },
+  {
+   "price": 17.38,
+   "entry": 17.65,
+   "target": 21.18,
+   "stop": 16.24,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 79.8,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 21.9,
+    "눌림": 18.0,
+    "거래량": 8.3,
+    "변동성": 6.6
+   },
+   "rs_rank": 88,
+   "pullback_days": 6,
+   "depth_pct": 8.1,
+   "dryup": 0.67,
+   "breakout_vol": 2650061,
+   "zanger_vol": 5678703,
+   "ema21": 16.95,
+   "swing_hi": 18.92,
+   "pb_low": 17.09,
+   "low_pct": 3.6,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "GRND",
+   "name": "Grindr Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 57.9,
+    "per_note": null,
+    "eps": {
+     "kind": "to_loss",
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 22,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 24.5,
+     "loss": false,
+     "analysts": 1
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 75.5,
+      "prev": 75.0,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 1.6,
+      "now": 1.3,
+      "prev": 1.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.9,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-05-08",
+      "pivot": 14.72,
+      "weeks": 24
+     },
+     {
+      "stage": 1,
+      "date": "2026-07-01",
+      "pivot": 15.18,
+      "weeks": 7
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-21",
+      "pivot": 18.67,
+      "weeks": 20
+     }
+    ]
+   }
+  },
+  {
+   "price": 25.92,
+   "entry": 26.46,
+   "target": 31.75,
+   "stop": 24.34,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 79.8,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 22.6,
+    "눌림": 14.9,
+    "거래량": 8.4,
+    "변동성": 8.8
+   },
+   "rs_rank": 91,
+   "pullback_days": 5,
+   "depth_pct": 4.5,
+   "dryup": 0.66,
+   "breakout_vol": 1933803,
+   "zanger_vol": 4143863,
+   "ema21": 25.76,
+   "swing_hi": 27.14,
+   "pb_low": 25.72,
+   "low_pct": 3.1,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "SLDE",
+   "name": "Slide Insurance Holdings, Inc.",
+   "sector": "Financial Services",
+   "index": "US상장",
+   "earnings": "2027-02-23",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 5.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 38,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 36,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 6.9,
+     "loss": false,
+     "analysts": 5
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 3,
+    "from": "2025-06-18",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-10-03",
+      "pivot": 13.84,
+      "weeks": 5
+     },
+     {
+      "stage": 2,
+      "date": "2026-07-02",
+      "pivot": 18.9,
+      "weeks": 25
+     }
+    ],
+    "base": {
+     "start": "2026-10-26",
+     "pivot": 27.4,
+     "weeks": 9
+    }
+   }
+  },
+  {
+   "price": 222.89,
+   "entry": 225.48,
+   "target": 270.58,
+   "stop": 207.44,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 79.2,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 20.7,
+    "눌림": 10.9,
+    "거래량": 10.9,
+    "변동성": 11.7
+   },
+   "rs_rank": 83,
+   "pullback_days": 4,
+   "depth_pct": 4.3,
+   "dryup": 0.56,
+   "breakout_vol": 1365488,
+   "zanger_vol": 2926047,
+   "ema21": 224.89,
+   "swing_hi": 232.85,
+   "pb_low": 221.14,
+   "low_pct": 2.1,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "거래량 수축",
+    "추세 템플릿"
+   ],
+   "ticker": "ITT",
+   "name": "ITT Inc.",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-02-04",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 45.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -15,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 44,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 22.4,
+     "loss": false,
+     "analysts": 15
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 5,
+     "margin": {
+      "now": 38.2,
+      "prev": 35.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 43,
+      "rev": 44,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.4,
+      "now": 6.5,
+      "prev": 3.5,
+      "heavy": false,
+      "warn": true
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 3.1,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-02-05",
+      "pivot": 195.21,
+      "weeks": 13
+     },
+     {
+      "stage": 1,
+      "date": "2026-04-08",
+      "pivot": 208.11,
+      "weeks": 6
+     },
+     {
+      "stage": 1,
+      "date": "2026-12-03",
+      "pivot": 229.68,
+      "weeks": 29
+     }
+    ]
+   }
+  },
+  {
+   "price": 36.48,
+   "entry": 36.64,
+   "target": 43.96,
+   "stop": 33.71,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 78.8,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.8,
+    "눌림": 18.4,
+    "거래량": 3.2,
+    "변동성": 8.4
+   },
+   "rs_rank": 95,
+   "pullback_days": 7,
+   "depth_pct": 7.3,
+   "dryup": 0.87,
+   "breakout_vol": 6683116,
+   "zanger_vol": 14320964,
+   "ema21": 35.98,
+   "swing_hi": 39.34,
+   "pb_low": 35.56,
+   "low_pct": 3.4,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "ZETA",
+   "name": "Zeta Global Holdings Corp.",
+   "sector": "Technology",
+   "index": "US상장",
+   "earnings": "2027-02-23",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 260.6,
+    "per_note": null,
+    "eps": {
+     "kind": "to_profit",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 46,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 26.3,
+     "loss": false,
+     "analysts": 12
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 60.3,
+      "prev": 60.5,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.4,
+      "now": 4.3,
+      "prev": 5.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-01",
+      "pivot": 24.9,
+      "weeks": 19
+     },
+     {
+      "stage": 1,
+      "date": "2026-08-05",
+      "pivot": 25.95,
+      "weeks": 9
+     }
+    ]
+   }
+  }
+ ],
+ "breakouts": [],
+ "watch": [
+  {
+   "price": 253.42,
+   "pivot": 254.36,
+   "pivot_date": "2026-12-14",
+   "vol50": 3336272,
+   "need_vol": 10008816,
+   "rs_rank": 92,
+   "ema21": 229.98,
+   "kind": "watch",
+   "gap_pct": 0.4,
+   "tp": [
+    292.51,
+    305.23
+   ],
+   "ticker": "MOD",
+   "name": "Modexus Solutions, Inc.",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-02-03",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "unclear",
+    "eps": null,
+    "rev": {
+     "kind": "pct",
+     "pct": 35,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 24.3,
+     "loss": false,
+     "analysts": 8
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 20.7,
+      "prev": 22.3,
+      "warn": false
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": false,
+      "warn": true
+     },
+     "inventory": {
+      "inv": 32,
+      "rev": 35,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 2.1,
+      "now": 2.1,
+      "prev": 2.7,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 1.2,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-07",
+      "pivot": 171.2,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "price": 273.58,
+   "pivot": 274.88,
+   "pivot_date": "2026-12-07",
+   "vol50": 936500,
+   "need_vol": 2809500,
+   "rs_rank": 91,
+   "ema21": 268.73,
+   "kind": "watch",
+   "gap_pct": 0.5,
+   "tp": [
+    316.11,
+    329.86
+   ],
+   "ticker": "DGX",
+   "name": "Quest Diagnostics",
+   "sector": "Health Care",
+   "index": "S&P500·US상장",
+   "earnings": "2027-02-09",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 27.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 29,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 10,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 22.7,
+     "loss": false,
+     "analysts": 17
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 33.6,
+      "prev": 33.7,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 17,
+      "rev": 10,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.0,
+      "now": 4.7,
+      "prev": 5.0,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.4,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2024-05-17",
+      "pivot": 136.56,
+      "weeks": 19
+     },
+     {
+      "stage": 1,
+      "date": "2024-07-16",
+      "pivot": 140.72,
+      "weeks": 8
+     },
+     {
+      "stage": 1,
+      "date": "2024-11-21",
+      "pivot": 157.21,
+      "weeks": 11
+     },
+     {
+      "stage": 1,
+      "date": "2025-02-13",
+      "pivot": 163.11,
+      "weeks": 11
+     },
+     {
+      "stage": 1,
+      "date": "2025-04-29",
+      "pivot": 173.49,
+      "weeks": 7
+     },
+     {
+      "stage": 1,
+      "date": "2025-08-19",
+      "pivot": 177.76,
+      "weeks": 9
+     },
+     {
+      "stage": 1,
+      "date": "2026-02-10",
+      "pivot": 194.28,
+      "weeks": 15
+     },
+     {
+      "stage": 1,
+      "date": "2026-06-29",
+      "pivot": 210.93,
+      "weeks": 17
+     },
+     {
+      "stage": 1,
+      "date": "2026-10-29",
+      "pivot": 249.73,
+      "weeks": 6
+     }
+    ]
+   }
+  },
+  {
+   "price": 170.26,
+   "pivot": 171.31,
+   "pivot_date": "2026-12-02",
+   "vol50": 6670512,
+   "need_vol": 20011536,
+   "rs_rank": 91,
+   "ema21": 166.13,
+   "kind": "watch",
+   "gap_pct": 0.6,
+   "tp": [
+    197.01,
+    205.57
+   ],
+   "ticker": "INSM",
+   "name": "Insmed Incorporated",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-18",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 268,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": 251.8,
+     "loss": false,
+     "analysts": 18
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 85.1,
+      "prev": 79.4,
+      "warn": false
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": {
+      "inv": 36,
+      "rev": 268,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.3,
+      "now": 1.6,
+      "prev": 2.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "price": 26.55,
+   "pivot": 26.73,
+   "pivot_date": "2026-12-16",
+   "vol50": 1479516,
+   "need_vol": 4438548,
+   "rs_rank": 94,
+   "ema21": 24.74,
+   "kind": "watch",
+   "gap_pct": 0.7,
+   "tp": [
+    30.74,
+    32.08
+   ],
+   "ticker": "CRTO",
+   "name": "Criteo S.A. - Ordinary Shares",
+   "sector": "Communication Services",
+   "index": "US상장",
+   "earnings": "2027-02-17",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 19.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -84,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -11,
+     "down": true
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 7.2,
+     "loss": false,
+     "analysts": 8
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 4,
+     "margin": {
+      "now": 49.9,
+      "prev": 54.6,
+      "warn": true
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 1.4,
+      "now": 6.3,
+      "prev": 7.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-14",
+      "pivot": 25.29,
+      "weeks": 23
+     }
+    ]
+   }
+  },
+  {
+   "price": 128.0,
+   "pivot": 129.0,
+   "pivot_date": "2026-12-14",
+   "vol50": 1992952,
+   "need_vol": 5978856,
+   "rs_rank": 90,
+   "ema21": 124.8,
+   "kind": "watch",
+   "gap_pct": 0.8,
+   "tp": [
+    148.35,
+    154.8
+   ],
+   "ticker": "RYTM",
+   "name": "Rhythm Pharmaceuticals, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "loss",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 80,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": true,
+     "profit": false
+    },
+    "fwd": {
+     "per": null,
+     "loss": true,
+     "analysts": 10
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 4,
+     "margin": {
+      "now": 86.8,
+      "prev": 89.3,
+      "warn": true
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": true,
+      "warn": true
+     },
+     "inventory": {
+      "inv": 41,
+      "rev": 80,
+      "small": false,
+      "warn": false
+     },
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-11-27",
+      "pivot": 119.75,
+      "weeks": 15
+     }
+    ]
+   }
+  },
+  {
+   "price": 222.23,
+   "pivot": 223.9,
+   "pivot_date": "2026-12-23",
+   "vol50": 311106,
+   "need_vol": 933318,
+   "rs_rank": 82,
+   "ema21": 215.2,
+   "kind": "watch",
+   "gap_pct": 0.8,
+   "tp": [
+    257.48,
+    268.68
+   ],
+   "ticker": "TM",
+   "name": "Toyota Motor Corporation",
+   "sector": "Consumer Cyclical",
+   "index": "US상장",
+   "earnings": "2027-02-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "currency",
+    "eps": {
+     "kind": "pct",
+     "pct": -9,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 9,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 10.6,
+     "loss": false,
+     "analysts": 3
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 5,
+     "margin": {
+      "now": 16.6,
+      "prev": 15.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": false,
+      "warn": true
+     },
+     "inventory": {
+      "inv": 14,
+      "rev": 9,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 2.1,
+      "now": 4.8,
+      "prev": 4.7,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 4.5,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-11-05",
+      "pivot": 200.86,
+      "weeks": 9
+     },
+     {
+      "stage": 1,
+      "date": "2026-12-23",
+      "pivot": 221.61,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "price": 33.93,
+   "pivot": 34.22,
+   "pivot_date": "2026-12-22",
+   "vol50": 12671428,
+   "need_vol": 38014284,
+   "rs_rank": 76,
+   "ema21": 32.73,
+   "kind": "watch",
+   "gap_pct": 0.9,
+   "tp": [
+    39.35,
+    41.06
+   ],
+   "ticker": "CPRT",
+   "name": "Copart",
+   "sector": "Industrials",
+   "index": "NDX100·S&P500·US상장",
+   "earnings": "2027-02-18",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 22.8,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -15,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 19.3,
+     "loss": false,
+     "analysts": 8
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "price": 38.43,
+   "pivot": 38.89,
+   "pivot_date": "2026-12-22",
+   "vol50": 1067388,
+   "need_vol": 3202164,
+   "rs_rank": 95,
+   "ema21": 37.23,
+   "kind": "watch",
+   "gap_pct": 1.2,
+   "tp": [
+    44.72,
+    46.67
+   ],
+   "ticker": "PGNY",
+   "name": "Progyny, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 35.3,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 113,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 9,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 16.0,
+     "loss": false,
+     "analysts": 9
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 24.5,
+      "prev": 23.2,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 4.2,
+      "now": 0.6,
+      "prev": 0.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-29",
+      "pivot": 28.75,
+      "weeks": 23
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-05",
+      "pivot": 33.06,
+      "weeks": 16
+     }
+    ]
+   }
+  },
+  {
+   "price": 44.67,
+   "pivot": 45.32,
+   "pivot_date": "2026-10-26",
+   "vol50": 4088710,
+   "need_vol": 12266130,
+   "rs_rank": 86,
+   "ema21": 42.59,
+   "kind": "watch",
+   "gap_pct": 1.5,
+   "tp": [
+    52.12,
+    54.38
+   ],
+   "ticker": "IOT",
+   "name": "Samsara Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "earnings": "2027-03-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 186.1,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 800,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 30,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 48.2,
+     "loss": false,
+     "analysts": 26
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-03-06",
+      "pivot": 32.26,
+      "weeks": 5
+     },
+     {
+      "stage": 1,
+      "date": "2026-06-01",
+      "pivot": 35.56,
+      "weeks": 12
+     },
+     {
+      "stage": 1,
+      "date": "2026-08-07",
+      "pivot": 39.99,
+      "weeks": 9
+     }
+    ],
+    "base": {
+     "start": "2026-09-04",
+     "pivot": 45.32,
+     "weeks": 16
+    }
+   }
+  },
+  {
+   "price": 27.27,
+   "pivot": 27.69,
+   "pivot_date": "2026-12-09",
+   "vol50": 30175236,
+   "need_vol": 90525708,
+   "rs_rank": 81,
+   "ema21": 26.48,
+   "kind": "watch",
+   "gap_pct": 1.5,
+   "tp": [
+    31.84,
+    33.23
+   ],
+   "ticker": "CMCSA",
+   "name": "Comcast",
+   "sector": "Communication Services",
+   "index": "NDX100·S&P500·US상장",
+   "earnings": "2027-01-28",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "unclear",
+    "eps": null,
+    "rev": {
+     "kind": "pct",
+     "pct": -6,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 7.7,
+     "loss": false,
+     "analysts": 19
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 74.3,
+      "prev": 72.3,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.9,
+      "now": 12.6,
+      "prev": 12.9,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.4,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-08",
+      "pivot": 26.93,
+      "weeks": 15
+     }
+    ]
+   }
+  },
+  {
+   "price": 222.7,
+   "pivot": 226.0,
+   "pivot_date": "2026-12-17",
+   "vol50": 439388,
+   "need_vol": 1318164,
+   "rs_rank": 81,
+   "ema21": 223.71,
+   "kind": "watch",
+   "gap_pct": 1.5,
+   "tp": [
+    259.9,
+    271.2
+   ],
+   "ticker": "SLAB",
+   "name": "Silicon Laboratories, Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "earnings": "2027-02-03",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_profit",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 22,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 48.4,
+     "loss": false,
+     "analysts": 7
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 4,
+     "margin": {
+      "now": 60.8,
+      "prev": 57.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 62,
+      "rev": 22,
+      "small": false,
+      "warn": true
+     },
+     "capex": {
+      "x": 1.2,
+      "now": 3.3,
+      "prev": 4.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": null
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-02-04",
+      "pivot": 160.0,
+      "weeks": 48
+     },
+     {
+      "stage": 2,
+      "date": "2026-04-07",
+      "pivot": 209.57,
+      "weeks": 8
+     },
+     {
+      "stage": 2,
+      "date": "2026-10-01",
+      "pivot": 222.49,
+      "weeks": 15
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-10",
+      "pivot": 223.5,
+      "weeks": 10
+     }
+    ]
+   }
+  },
+  {
+   "price": 380.81,
+   "pivot": 386.6,
+   "pivot_date": "2026-10-30",
+   "vol50": 1136608,
+   "need_vol": 3409824,
+   "rs_rank": 77,
+   "ema21": 373.51,
+   "kind": "watch",
+   "gap_pct": 1.5,
+   "tp": [
+    444.59,
+    463.92
+   ],
+   "ticker": "GD",
+   "name": "General Dynamics",
+   "sector": "Industrials",
+   "index": "S&P500·US상장",
+   "earnings": "2027-01-27",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 22.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 16,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 13,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 20.1,
+     "loss": false,
+     "analysts": 21
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 15.4,
+      "prev": 15.2,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": -7,
+      "rev": 13,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.6,
+      "now": 1.6,
+      "prev": 1.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 0.7,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-10-30",
+     "pivot": 386.6,
+     "weeks": 8
+    }
+   }
+  },
+  {
+   "price": 18.29,
+   "pivot": 18.56,
+   "pivot_date": "2026-12-22",
+   "vol50": 14275218,
+   "need_vol": 42825654,
+   "rs_rank": 73,
+   "ema21": 17.58,
+   "kind": "watch",
+   "gap_pct": 1.5,
+   "tp": [
+    21.34,
+    22.27
+   ],
+   "ticker": "CPNG",
+   "name": "Coupang, Inc.",
+   "sector": "Consumer Cyclical",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_loss",
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 7,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": true,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 81.3,
+     "loss": false,
+     "analysts": 6
+    },
+    "safe": {
+     "level": "warn",
+     "warns": 2,
+     "checked": 5,
+     "margin": {
+      "now": 25.7,
+      "prev": 29.4,
+      "warn": true
+     },
+     "fcf": {
+      "neg": true,
+      "ocf_neg": false,
+      "warn": true
+     },
+     "inventory": {
+      "inv": -3,
+      "rev": 7,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 2.2,
+      "now": 1.5,
+      "prev": 1.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "price": 230.55,
+   "pivot": 234.31,
+   "pivot_date": "2026-11-05",
+   "vol50": 836172,
+   "need_vol": 2508516,
+   "rs_rank": 91,
+   "ema21": 220.51,
+   "kind": "watch",
+   "gap_pct": 1.6,
+   "tp": [
+    269.46,
+    281.17
+   ],
+   "ticker": "MOH",
+   "name": "Molina Healthcare Inc",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-03",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": -52,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -3,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 24.2,
+     "loss": false,
+     "analysts": 6
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 3,
+     "margin": {
+      "now": 7.8,
+      "prev": 8.1,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-04-23",
+      "pivot": 158.59,
+      "weeks": 8
+     }
+    ],
+    "base": {
+     "start": "2026-07-14",
+     "pivot": 244.89,
+     "weeks": 24
+    }
+   }
+  },
+  {
+   "price": 20.95,
+   "pivot": 21.31,
+   "pivot_date": "2026-12-23",
+   "vol50": 2813700,
+   "need_vol": 8441100,
+   "rs_rank": 99,
+   "ema21": 19.71,
+   "kind": "watch",
+   "gap_pct": 1.7,
+   "tp": [
+    24.51,
+    25.57
+   ],
+   "ticker": "XERS",
+   "name": "Xeris Biopharma Holdings, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-03-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "to_profit",
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 44,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 76.6,
+     "loss": false,
+     "analysts": 3
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 88.4,
+      "prev": 85.2,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 14,
+      "rev": 44,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.1,
+      "now": 3.0,
+      "prev": 4.3,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 1.6,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 4,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2023-03-31",
+      "pivot": 1.58,
+      "weeks": 16
+     },
+     {
+      "stage": 2,
+      "date": "2024-02-14",
+      "pivot": 3.07,
+      "weeks": 38
+     },
+     {
+      "stage": 2,
+      "date": "2024-11-08",
+      "pivot": 3.42,
+      "weeks": 37
+     },
+     {
+      "stage": 2,
+      "date": "2025-02-19",
+      "pivot": 3.92,
+      "weeks": 10
+     },
+     {
+      "stage": 3,
+      "date": "2025-08-07",
+      "pivot": 6.07,
+      "weeks": 18
+     },
+     {
+      "stage": 4,
+      "date": "2026-11-05",
+      "pivot": 11.42,
+      "weeks": 50
+     }
+    ]
+   }
+  },
+  {
+   "price": 384.87,
+   "pivot": 391.37,
+   "pivot_date": "2026-12-09",
+   "vol50": 1041682,
+   "need_vol": 3125046,
+   "rs_rank": 94,
+   "ema21": 372.25,
+   "kind": "watch",
+   "gap_pct": 1.7,
+   "tp": [
+    450.08,
+    469.64
+   ],
+   "ticker": "CBOE",
+   "name": "Cboe Global Markets",
+   "sector": "Financials",
+   "index": "S&P500",
+   "earnings": "2027-02-05",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 27.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 43,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 19,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 24.6,
+     "loss": false,
+     "analysts": 16
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-21",
+      "pivot": 316.67,
+      "weeks": 8
+     }
+    ]
+   }
+  },
+  {
+   "price": 587.01,
+   "pivot": 596.92,
+   "pivot_date": "2026-11-12",
+   "vol50": 5052758,
+   "need_vol": 15158274,
+   "rs_rank": 83,
+   "ema21": 578.62,
+   "kind": "watch",
+   "gap_pct": 1.7,
+   "tp": [
+    686.46,
+    716.3
+   ],
+   "ticker": "BRK-B",
+   "name": "Berkshire Hathaway",
+   "sector": "Financials",
+   "index": "S&P500",
+   "earnings": "2027-03-01",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 16.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -28,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 25.7,
+     "loss": false,
+     "analysts": 3
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-08-06",
+      "pivot": 520.67,
+      "weeks": 34
+     },
+     {
+      "stage": 1,
+      "date": "2026-10-20",
+      "pivot": 537.74,
+      "weeks": 10
+     }
+    ],
+    "base": {
+     "start": "2026-11-12",
+     "pivot": 596.92,
+     "weeks": 7
+    }
+   }
+  },
+  {
+   "price": 586.22,
+   "pivot": 596.03,
+   "pivot_date": "2026-12-04",
+   "vol50": 839448,
+   "need_vol": 2518344,
+   "rs_rank": 74,
+   "ema21": 570.91,
+   "kind": "watch",
+   "gap_pct": 1.7,
+   "tp": [
+    685.43,
+    715.24
+   ],
+   "ticker": "NOC",
+   "name": "Northrop Grumman",
+   "sector": "Industrials",
+   "index": "S&P500·US상장",
+   "earnings": "2027-01-26",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 18.5,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 3,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 7,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 19.6,
+     "loss": false,
+     "analysts": 26
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 21.1,
+      "prev": 21.4,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": -16,
+      "rev": 7,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.9,
+      "now": 3.4,
+      "prev": 3.6,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.1,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "price": 14.17,
+   "pivot": 14.41,
+   "pivot_date": "2026-11-12",
+   "vol50": 1420048,
+   "need_vol": 4260144,
+   "rs_rank": 71,
+   "ema21": 13.77,
+   "kind": "watch",
+   "gap_pct": 1.7,
+   "tp": [
+    16.57,
+    17.29
+   ],
+   "ticker": "DOLE",
+   "name": "Dole plc Ordinary Shares",
+   "sector": "Consumer Defensive",
+   "index": "US상장",
+   "earnings": "2027-02-24",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 14.5,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 720,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 4,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 10.2,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 7.1,
+      "prev": 6.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 5,
+      "rev": 4,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.8,
+      "now": 1.1,
+      "prev": 1.3,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 3.2,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-02-06",
+     "pivot": 16.17,
+     "weeks": 45
+    }
+   }
+  },
+  {
+   "price": 280.96,
+   "pivot": 286.29,
+   "pivot_date": "2026-11-05",
+   "vol50": 1816420,
+   "need_vol": 5449260,
+   "rs_rank": 88,
+   "ema21": 274.05,
+   "kind": "watch",
+   "gap_pct": 1.9,
+   "tp": [
+    329.23,
+    343.55
+   ],
+   "ticker": "CAH",
+   "name": "Cardinal Health",
+   "sector": "Health Care",
+   "index": "S&P500·US상장",
+   "earnings": "2027-02-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 36.3,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 27,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 19.5,
+     "loss": false,
+     "analysts": 17
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 3.8,
+      "prev": 3.6,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 5,
+      "rev": 5,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.7,
+      "now": 0.4,
+      "prev": 0.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 0.8,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-25",
+      "pivot": 231.99,
+      "weeks": 16
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-04",
+      "pivot": 259.84,
+      "weeks": 12
+     }
+    ],
+    "base": {
+     "start": "2026-11-05",
+     "pivot": 286.29,
+     "weeks": 8
+    }
+   }
+  },
+  {
+   "price": 196.21,
+   "pivot": 199.9,
+   "pivot_date": "2026-12-11",
+   "vol50": 1205636,
+   "need_vol": 3616908,
+   "rs_rank": 84,
+   "ema21": 192.98,
+   "kind": "watch",
+   "gap_pct": 1.9,
+   "tp": [
+    229.88,
+    239.88
+   ],
+   "ticker": "BR",
+   "name": "Broadridge Financial Solutions",
+   "sector": "Industrials",
+   "index": "S&P500·US상장",
+   "earnings": "2027-02-02",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 21.7,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -41,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 16.7,
+     "loss": false,
+     "analysts": 10
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 25.7,
+      "prev": 26.6,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.3,
+      "now": 4.5,
+      "prev": 5.3,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.0,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-22",
+      "pivot": 184.73,
+      "weeks": 8
+     }
+    ]
+   }
+  },
+  {
+   "price": 381.2,
+   "pivot": 388.81,
+   "pivot_date": "2026-12-09",
+   "vol50": 685326,
+   "need_vol": 2055978,
+   "rs_rank": 91,
+   "ema21": 378.61,
+   "kind": "watch",
+   "gap_pct": 2.0,
+   "tp": [
+    447.13,
+    466.57
+   ],
+   "ticker": "LH",
+   "name": "Labcorp",
+   "sector": "Health Care",
+   "index": "S&P500·US상장",
+   "earnings": "2027-02-23",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 31.3,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 3,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 7,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 19.4,
+     "loss": false,
+     "analysts": 19
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 29.1,
+      "prev": 28.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 3,
+      "rev": 7,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.7,
+      "now": 4.8,
+      "prev": 4.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.8,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-02-04",
+      "pivot": 272.93,
+      "weeks": 9
+     },
+     {
+      "stage": 1,
+      "date": "2026-07-27",
+      "pivot": 297.37,
+      "weeks": 22
+     },
+     {
+      "stage": 1,
+      "date": "2026-10-28",
+      "pivot": 340.41,
+      "weeks": 9
+     }
+    ]
+   }
+  },
+  {
+   "price": 79.68,
+   "pivot": 81.24,
+   "pivot_date": "2026-12-07",
+   "vol50": 2756706,
+   "need_vol": 8270118,
+   "rs_rank": 80,
+   "ema21": 78.46,
+   "kind": "watch",
+   "gap_pct": 2.0,
+   "tp": [
+    93.43,
+    97.49
+   ],
+   "ticker": "QSR",
+   "name": "Restaurant Brands International Inc. Common Shares",
+   "sector": "Consumer Cyclical",
+   "index": "US상장",
+   "earnings": "2027-02-11",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 18.5,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 60,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 3,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 18.1,
+     "loss": false,
+     "analysts": 26
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 35.4,
+      "prev": 34.4,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 10,
+      "rev": 3,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.9,
+      "now": 2.9,
+      "prev": 3.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 5.0,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-08-24",
+     "pivot": 80.48,
+     "weeks": 18
+    }
+   }
+  },
+  {
+   "price": 15.67,
+   "pivot": 16.0,
+   "pivot_date": "2026-12-22",
+   "vol50": 1698002,
+   "need_vol": 5094006,
+   "rs_rank": 98,
+   "ema21": 14.97,
+   "kind": "watch",
+   "gap_pct": 2.1,
+   "tp": [
+    18.4,
+    19.2
+   ],
+   "ticker": "GDYN",
+   "name": "Grid Dynamics Holdings, Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "earnings": "2027-03-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 174.1,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 700,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 10,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 25.7,
+     "loss": false,
+     "analysts": 7
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 40.3,
+      "prev": 33.3,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.5,
+      "now": 6.5,
+      "prev": 6.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-30",
+      "pivot": 10.21,
+      "weeks": 45
+     }
+    ]
+   }
+  },
+  {
+   "price": 117.76,
+   "pivot": 120.47,
+   "pivot_date": "2026-10-14",
+   "vol50": 724518,
+   "need_vol": 2173554,
+   "rs_rank": 96,
+   "ema21": 106.12,
+   "kind": "watch",
+   "gap_pct": 2.3,
+   "tp": [
+    138.55,
+    144.57
+   ],
+   "ticker": "INSW",
+   "name": "International Seaways, Inc.",
+   "sector": "Energy",
+   "index": "US상장",
+   "earnings": "2027-02-25",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 5.6,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 386,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 146,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 10.3,
+     "loss": false,
+     "analysts": 5
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 65.4,
+      "prev": 39.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 3706,
+      "rev": 146,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 2.2,
+      "now": 8.5,
+      "prev": 21.0,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 0.2,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 4,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-08-05",
+      "pivot": 33.87,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2025-10-29",
+      "pivot": 40.77,
+      "weeks": 6
+     },
+     {
+      "stage": 2,
+      "date": "2026-01-08",
+      "pivot": 45.16,
+      "weeks": 6
+     },
+     {
+      "stage": 3,
+      "date": "2026-06-22",
+      "pivot": 79.5,
+      "weeks": 6
+     }
+    ],
+    "base": {
+     "start": "2026-10-14",
+     "pivot": 120.47,
+     "weeks": 11
+    }
+   }
+  },
+  {
+   "price": 186.96,
+   "pivot": 191.35,
+   "pivot_date": "2026-12-18",
+   "vol50": 1408898,
+   "need_vol": 4226694,
+   "rs_rank": 93,
+   "ema21": 181.0,
+   "kind": "watch",
+   "gap_pct": 2.3,
+   "tp": [
+    220.05,
+    229.62
+   ],
+   "ticker": "CDW",
+   "name": "CDW Corporation",
+   "sector": "Information Technology",
+   "index": "S&P500·US상장",
+   "earnings": "2027-02-03",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 21.8,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 18,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 15.0,
+     "loss": false,
+     "analysts": 10
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 20.5,
+      "prev": 21.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 102,
+      "rev": 18,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.4,
+      "now": 1.1,
+      "prev": 1.3,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.8,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-21",
+      "pivot": 157.4,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "price": 244.79,
+   "pivot": 250.53,
+   "pivot_date": "2026-12-18",
+   "vol50": 1039074,
+   "need_vol": 3117222,
+   "rs_rank": 89,
+   "ema21": 240.28,
+   "kind": "watch",
+   "gap_pct": 2.3,
+   "tp": [
+    288.11,
+    300.64
+   ],
+   "ticker": "DRI",
+   "name": "Darden Restaurants",
+   "sector": "Consumer Discretionary",
+   "index": "S&P500·US상장",
+   "earnings": "2027-03-25",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-08-31",
+    "per": 23.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -7,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-08-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 19.6,
+     "loss": false,
+     "analysts": 29
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 20.5,
+      "prev": 20.5,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 4,
+      "rev": 5,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.3,
+      "now": 4.5,
+      "prev": 4.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.9,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-08-10",
+      "pivot": 215.86,
+      "weeks": 24
+     },
+     {
+      "stage": 1,
+      "date": "2026-11-04",
+      "pivot": 227.9,
+      "weeks": 12
+     }
+    ]
+   }
+  },
+  {
+   "price": 508.76,
+   "pivot": 520.63,
+   "pivot_date": "2026-11-05",
+   "vol50": 1315354,
+   "need_vol": 3946062,
+   "rs_rank": 82,
+   "ema21": 495.02,
+   "kind": "watch",
+   "gap_pct": 2.3,
+   "tp": [
+    598.73,
+    624.76
+   ],
+   "ticker": "HCA",
+   "name": "HCA Healthcare",
+   "sector": "Health Care",
+   "index": "S&P500·US상장",
+   "earnings": "2027-01-26",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 16.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 4,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 4,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 16.3,
+     "loss": false,
+     "analysts": 23
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 42.6,
+      "prev": 41.8,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": -4,
+      "rev": 4,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.4,
+      "now": 4.8,
+      "prev": 4.6,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 3.3,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-11-05",
+     "pivot": 520.63,
+     "weeks": 8
+    }
+   }
+  },
+  {
+   "price": 109.92,
+   "pivot": 112.59,
+   "pivot_date": "2026-12-08",
+   "vol50": 2262532,
+   "need_vol": 6787596,
+   "rs_rank": 94,
+   "ema21": 104.01,
+   "kind": "watch",
+   "gap_pct": 2.4,
+   "tp": [
+    129.48,
+    135.11
+   ],
+   "ticker": "BAH",
+   "name": "Booz Allen Hamilton Holding Corporation",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-01-29",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 17.1,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 6,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -4,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 16.3,
+     "loss": false,
+     "analysts": 16
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 4,
+     "margin": {
+      "now": 52.0,
+      "prev": 53.6,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.5,
+      "now": 1.8,
+      "prev": 1.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 3.7,
+      "warn": true
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-26",
+      "pivot": 80.64,
+      "weeks": 6
+     }
+    ]
+   }
+  },
+  {
+   "price": 317.76,
+   "pivot": 325.25,
+   "pivot_date": "2026-12-07",
+   "vol50": 2246728,
+   "need_vol": 6740184,
+   "rs_rank": 91,
+   "ema21": 313.34,
+   "kind": "watch",
+   "gap_pct": 2.4,
+   "tp": [
+    374.04,
+    390.31
+   ],
+   "ticker": "ADP",
+   "name": "Automatic Data Processing",
+   "sector": "Industrials",
+   "index": "NDX100·S&P500·US상장",
+   "earnings": "2027-01-27",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 28.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 14,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 6,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 23.5,
+     "loss": false,
+     "analysts": 19
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 46.0,
+      "prev": 45.2,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 1.2,
+      "now": 2.8,
+      "prev": 2.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 0.3,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-20",
+      "pivot": 288.38,
+      "weeks": 7
+     }
+    ]
+   }
+  }
+ ],
+ "pockets": [
+  {
+   "kind": "pocket",
+   "price": 34.23,
+   "signal_date": "2026-12-31",
+   "days": 0,
+   "expiry": false,
+   "volume": 1375269,
+   "down_max": 1065300,
+   "vol_x": 1.29,
+   "line": 10,
+   "ext_pct": 2.3,
+   "sma10": 33.46,
+   "sma50": 29.67,
+   "held10": 35,
+   "sell_line": 10,
+   "entry": 34.23,
+   "stop": 31.49,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 93,
+   "ticker": "ZIM",
+   "name": "ZIM Integrated Shipping Services Ltd. Ordinary Shares",
+   "sector": "Industrials",
+   "index": "US상장",
+   "margin_pct": 11,
+   "roe_pct": 19,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 4.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 575,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 53,
+     "down": false
+    },
+    "one_off": true,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 4.0,
+     "loss": false,
+     "analysts": 1
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 46.9,
+      "prev": 19.0,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 28,
+      "rev": 53,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.1,
+      "now": 12.3,
+      "prev": 18.7,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 1.1,
+      "warn": false
+     }
+    }
+   },
+   "earnings": "2027-03-08",
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-11-28",
+      "pivot": 18.35,
+      "weeks": 27
+     },
+     {
+      "stage": 2,
+      "date": "2026-09-08",
+      "pivot": 27.62,
+      "weeks": 28
+     },
+     {
+      "stage": 2,
+      "date": "2026-11-30",
+      "pivot": 29.06,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pocket",
+   "price": 139.42,
+   "signal_date": "2026-12-31",
+   "days": 0,
+   "expiry": false,
+   "volume": 7328902,
+   "down_max": 3521000,
+   "vol_x": 2.08,
+   "line": 50,
+   "ext_pct": 1.3,
+   "sma10": 135.11,
+   "sma50": 137.63,
+   "held10": 10,
+   "sell_line": 50,
+   "entry": 139.42,
+   "stop": 128.27,
+   "risk_pct": 8.0,
+   "r": 2.5,
+   "rs_rank": 87,
+   "ticker": "COP",
+   "name": "ConocoPhillips",
+   "sector": "Energy",
+   "index": "S&P500·US상장",
+   "margin_pct": 17,
+   "roe_pct": 18,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 14.6,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 142,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 29,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 12.6,
+     "loss": false,
+     "analysts": 26
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 33.8,
+      "prev": 24.1,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 15,
+      "rev": 29,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.0,
+      "now": 15.5,
+      "prev": 19.4,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 0.5,
+      "warn": false
+     }
+    }
+   },
+   "earnings": "2027-02-04",
+   "base": {
+    "state": "base",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-01-05",
+      "pivot": 95.97,
+      "weeks": 17
+     },
+     {
+      "stage": 2,
+      "date": "2026-08-20",
+      "pivot": 133.1,
+      "weeks": 20
+     }
+    ],
+    "base": {
+     "start": "2026-10-30",
+     "pivot": 153.27,
+     "weeks": 8
+    }
+   }
+  }
+ ],
+ "patterns": [
+  {
+   "kind": "pat",
+   "price": 31.53,
+   "broken": false,
+   "gap_pct": 3.2,
+   "real_pct": 66,
+   "entry": 32.57,
+   "stop": 29.96,
+   "risk_pct": 8.0,
+   "target": 39.08,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     20,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     62,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     78,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     30.12,
+     30.04,
+     30.72,
+     30.44,
+     30.23,
+     29.86,
+     29.42,
+     30.75,
+     32.28,
+     31.19,
+     31.77,
+     30.08,
+     29.34,
+     29.73,
+     29.49,
+     29.46,
+     29.84,
+     28.7,
+     29.27,
+     28.96,
+     28.63,
+     28.63,
+     28.35,
+     27.54,
+     27.3,
+     28.07,
+     27.47,
+     27.24,
+     27.18,
+     26.37,
+     26.76,
+     26.64,
+     26.27,
+     26.42,
+     26.87,
+     26.96,
+     27.67,
+     27.88,
+     29.06,
+     29.32,
+     30.88,
+     30.83,
+     30.47,
+     30.12,
+     29.7,
+     30.17,
+     32.01,
+     31.05,
+     31.04,
+     31.28,
+     30.51,
+     29.83,
+     29.98,
+     30.92,
+     31.02,
+     30.9,
+     31.57,
+     31.49,
+     30.49,
+     31.79,
+     31.45,
+     30.95,
+     31.99,
+     32.4,
+     31.77,
+     31.53
+    ],
+    "pattern": {
+     "start": 20,
+     "bottom": 62,
+     "right": 78,
+     "breakout": null,
+     "kind": "round",
+     "rim": 32.53,
+     "low": 26.07,
+     "fit_pct": 72,
+     "depth_pct": 20,
+     "weeks": 12,
+     "start_date": "2026-08-03",
+     "days": null
+    }
+   },
+   "ticker": "SNN",
+   "name": "Smith & Nephew SNATS, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "rs_rank": 75,
+   "earnings": "2027-03-01",
+   "earnings_soon": false,
+   "fund": null,
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-19",
+      "pivot": 28.18,
+      "weeks": 5
+     }
+    ],
+    "base": {
+     "start": "2026-11-05",
+     "pivot": 33.0,
+     "weeks": 8
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 114.24,
+   "broken": false,
+   "gap_pct": 3.9,
+   "real_pct": 66,
+   "entry": 118.85,
+   "stop": 109.35,
+   "risk_pct": 8.0,
+   "target": 142.62,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     36,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     62,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     86,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     111.49,
+     110.0,
+     111.98,
+     103.5,
+     105.14,
+     106.2,
+     104.56,
+     105.48,
+     109.17,
+     104.88,
+     108.24,
+     108.23,
+     111.91,
+     113.74,
+     113.89,
+     113.43,
+     110.79,
+     113.6,
+     115.16,
+     111.34,
+     112.7,
+     109.75,
+     103.67,
+     103.07,
+     100.53,
+     101.99,
+     102.01,
+     99.0,
+     102.6,
+     100.21,
+     100.17,
+     98.27,
+     98.77,
+     98.61,
+     99.27,
+     101.25,
+     100.28,
+     100.27,
+     103.5,
+     105.03,
+     111.29,
+     108.02,
+     107.4,
+     108.73,
+     108.86,
+     111.06,
+     107.5,
+     107.92,
+     110.46,
+     109.94,
+     107.37,
+     104.78,
+     103.68,
+     112.21,
+     111.48,
+     112.06,
+     118.1,
+     116.34,
+     112.83,
+     112.99,
+     107.71,
+     110.91,
+     110.62,
+     113.09,
+     116.23,
+     114.24
+    ],
+    "pattern": {
+     "start": 36,
+     "bottom": 62,
+     "right": 86,
+     "breakout": null,
+     "kind": "round",
+     "rim": 118.73,
+     "low": 96.1,
+     "fit_pct": 85,
+     "depth_pct": 19,
+     "weeks": 10,
+     "start_date": "2026-08-25",
+     "days": null
+    }
+   },
+   "ticker": "MZTI",
+   "name": "The Marzetti Company",
+   "sector": "Consumer Defensive",
+   "index": "US상장",
+   "rs_rank": 59,
+   "earnings": "2027-02-02",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 18.0,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -37,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -2,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 16.2,
+     "loss": false,
+     "analysts": 5
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": false,
+      "years": 0.8,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 32.82,
+   "broken": false,
+   "gap_pct": 4.7,
+   "real_pct": 66,
+   "entry": 34.39,
+   "stop": 31.64,
+   "risk_pct": 8.0,
+   "target": 41.27,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     33.31,
+     32.27,
+     33.12,
+     32.83,
+     33.38,
+     32.65,
+     32.44,
+     32.77,
+     33.03,
+     32.74,
+     33.83,
+     33.85,
+     33.44,
+     33.15,
+     33.39,
+     32.99,
+     33.67,
+     34.11,
+     33.47,
+     32.86,
+     32.74,
+     32.05,
+     31.65,
+     30.92,
+     30.99,
+     31.07,
+     30.71,
+     30.97,
+     30.37,
+     30.26,
+     30.09,
+     29.96,
+     30.17,
+     30.19,
+     30.39,
+     30.34,
+     30.97,
+     30.85,
+     31.58,
+     31.79,
+     30.89,
+     31.29,
+     31.21,
+     32.76,
+     32.57,
+     32.21,
+     32.1,
+     31.86,
+     31.48,
+     31.78,
+     33.06,
+     32.42,
+     32.84,
+     33.19,
+     33.18,
+     32.57,
+     32.98,
+     33.08,
+     32.82,
+     33.35,
+     34.26,
+     33.64,
+     32.82
+    ],
+    "pattern": {
+     "start": 23,
+     "bottom": 67,
+     "right": 87,
+     "breakout": null,
+     "kind": "round",
+     "rim": 34.36,
+     "low": 29.66,
+     "fit_pct": 81,
+     "depth_pct": 14,
+     "weeks": 13,
+     "start_date": "2026-08-06",
+     "days": null
+    }
+   },
+   "ticker": "AMH",
+   "name": "American Homes 4 Rent Common Shares of Beneficial Interest",
+   "sector": "Real Estate",
+   "index": "US상장",
+   "rs_rank": 74,
+   "earnings": "2027-02-18",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 26.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -15,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 4,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 44.0,
+     "loss": false,
+     "analysts": 3
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-08-06",
+     "pivot": 34.37,
+     "weeks": 20
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 119.39,
+   "broken": false,
+   "gap_pct": 4.8,
+   "real_pct": 66,
+   "entry": 125.26,
+   "stop": 115.24,
+   "risk_pct": 8.0,
+   "target": 150.31,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     58,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     121.07,
+     117.55,
+     119.59,
+     117.2,
+     120.24,
+     117.85,
+     118.8,
+     120.22,
+     126.66,
+     122.24,
+     120.45,
+     119.12,
+     117.38,
+     117.16,
+     122.06,
+     118.97,
+     121.07,
+     122.19,
+     123.99,
+     121.69,
+     120.22,
+     118.65,
+     116.47,
+     113.78,
+     116.86,
+     113.74,
+     112.61,
+     112.63,
+     110.02,
+     111.14,
+     111.16,
+     110.78,
+     110.75,
+     112.07,
+     111.8,
+     114.46,
+     114.24,
+     118.08,
+     119.43,
+     119.86,
+     119.84,
+     110.18,
+     113.26,
+     115.3,
+     122.08,
+     120.33,
+     118.28,
+     118.52,
+     116.9,
+     114.82,
+     114.56,
+     118.34,
+     119.01,
+     121.15,
+     121.96,
+     119.08,
+     118.19,
+     119.47,
+     118.73,
+     118.31,
+     122.42,
+     124.97,
+     123.47,
+     119.39
+    ],
+    "pattern": {
+     "start": 37,
+     "bottom": 58,
+     "right": 75,
+     "breakout": null,
+     "kind": "round",
+     "rim": 125.13,
+     "low": 109.29,
+     "fit_pct": 92,
+     "depth_pct": 13,
+     "weeks": 8,
+     "start_date": "2026-08-26",
+     "days": null
+    }
+   },
+   "ticker": "SUI",
+   "name": "Sun Communities, Inc.",
+   "sector": "Real Estate",
+   "index": "US상장",
+   "rs_rank": 65,
+   "earnings": "2027-02-23",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": 1329,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 0,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 43.3,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-24",
+      "pivot": 123.84,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 40.86,
+   "broken": true,
+   "gap_pct": 0.6,
+   "real_pct": 63,
+   "entry": 40.86,
+   "stop": 37.59,
+   "risk_pct": 8.0,
+   "target": 49.03,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     98,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     124,
+     125
+    ],
+    "y": [
+     42.37,
+     44.84,
+     43.14,
+     41.91,
+     41.3,
+     41.75,
+     39.45,
+     39.98,
+     38.93,
+     40.67,
+     42.21,
+     40.13,
+     38.64,
+     39.49,
+     39.67,
+     38.94,
+     38.04,
+     37.81,
+     38.5,
+     39.06,
+     38.0,
+     37.5,
+     36.98,
+     37.44,
+     37.37,
+     38.51,
+     38.21,
+     39.14,
+     39.25,
+     39.41,
+     40.18,
+     40.96,
+     40.99,
+     39.3,
+     40.05,
+     38.63,
+     38.07,
+     38.7,
+     38.31,
+     40.76,
+     39.53,
+     38.37,
+     37.93,
+     31.83,
+     32.47,
+     32.72,
+     32.13,
+     31.45,
+     33.14,
+     30.65,
+     32.14,
+     32.32,
+     33.71,
+     33.8,
+     36.8,
+     36.63,
+     34.31,
+     34.73,
+     36.45,
+     39.36,
+     39.14,
+     39.14,
+     40.59,
+     41.56,
+     40.86
+    ],
+    "pattern": {
+     "start": 79,
+     "bottom": 98,
+     "right": 117,
+     "breakout": 124,
+     "kind": "round",
+     "rim": 41.1,
+     "low": 30.45,
+     "fit_pct": 71,
+     "depth_pct": 26,
+     "weeks": 8,
+     "start_date": "2026-10-26",
+     "days": 1
+    }
+   },
+   "ticker": "NTCT",
+   "name": "NetScout Systems, Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "rs_rank": 81,
+   "earnings": "2027-02-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 23.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 34,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 1,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 14.6,
+     "loss": false,
+     "analysts": 2
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 79.5,
+      "prev": 80.1,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 185,
+      "rev": 1,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.2,
+      "now": 9.1,
+      "prev": 8.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 60.13,
+   "broken": false,
+   "gap_pct": 0.8,
+   "real_pct": 63,
+   "entry": 60.65,
+   "stop": 55.8,
+   "risk_pct": 8.0,
+   "target": 72.78,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-01-08",
+    "x": [
+     2,
+     5,
+     8,
+     11,
+     14,
+     15,
+     17,
+     20,
+     23,
+     26,
+     29,
+     32,
+     35,
+     38,
+     41,
+     44,
+     47,
+     50,
+     53,
+     56,
+     59,
+     62,
+     65,
+     68,
+     71,
+     74,
+     77,
+     80,
+     83,
+     86,
+     89,
+     92,
+     95,
+     98,
+     101,
+     104,
+     107,
+     110,
+     113,
+     116,
+     119,
+     122,
+     125,
+     128,
+     131,
+     134,
+     137,
+     140,
+     143,
+     146,
+     147,
+     149,
+     152,
+     155,
+     158,
+     161,
+     164,
+     167,
+     170,
+     173,
+     176,
+     179,
+     182,
+     185,
+     188,
+     191,
+     194,
+     197,
+     200,
+     203,
+     206,
+     209,
+     212,
+     215,
+     218,
+     221,
+     224,
+     227,
+     230,
+     233,
+     236,
+     239,
+     242,
+     245,
+     248
+    ],
+    "y": [
+     57.78,
+     56.37,
+     59.41,
+     59.61,
+     60.01,
+     59.7,
+     59.26,
+     57.01,
+     56.73,
+     56.81,
+     55.99,
+     52.97,
+     54.19,
+     53.36,
+     53.76,
+     53.11,
+     51.61,
+     52.19,
+     51.68,
+     48.55,
+     48.91,
+     50.87,
+     50.25,
+     54.75,
+     52.03,
+     51.14,
+     51.74,
+     53.21,
+     54.28,
+     49.74,
+     48.21,
+     48.06,
+     47.2,
+     48.78,
+     49.05,
+     49.28,
+     49.27,
+     49.03,
+     48.72,
+     47.89,
+     49.58,
+     49.96,
+     49.34,
+     50.75,
+     53.68,
+     52.37,
+     51.68,
+     52.5,
+     53.88,
+     54.88,
+     57.23,
+     57.32,
+     57.09,
+     56.48,
+     57.21,
+     56.89,
+     56.29,
+     56.01,
+     54.43,
+     55.15,
+     54.81,
+     54.02,
+     54.01,
+     54.59,
+     53.71,
+     52.96,
+     52.73,
+     52.38,
+     53.32,
+     53.26,
+     54.46,
+     56.79,
+     56.57,
+     55.68,
+     54.7,
+     54.51,
+     57.12,
+     56.71,
+     57.9,
+     56.33,
+     56.95,
+     56.5,
+     58.81,
+     60.38,
+     60.13
+    ],
+    "pattern": {
+     "start": 15,
+     "bottom": 95,
+     "right": 147,
+     "breakout": null,
+     "kind": "round",
+     "rim": 60.59,
+     "low": 46.56,
+     "fit_pct": 73,
+     "depth_pct": 23,
+     "weeks": 26,
+     "start_date": "2026-01-28",
+     "days": null
+    }
+   },
+   "ticker": "MAIN",
+   "name": "Main Street Capital Corporation",
+   "sector": "Financial Services",
+   "index": "US상장",
+   "rs_rank": 80,
+   "earnings": "2027-02-25",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 12.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -9,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 2,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 15.7,
+     "loss": false,
+     "analysts": 9
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-04",
+      "pivot": 57.88,
+      "weeks": 16
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 33.93,
+   "broken": false,
+   "gap_pct": 2.1,
+   "real_pct": 63,
+   "entry": 34.66,
+   "stop": 31.89,
+   "risk_pct": 8.0,
+   "target": 41.6,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     29.27,
+     28.33,
+     27.45,
+     27.28,
+     27.61,
+     27.17,
+     27.2,
+     29.79,
+     30.82,
+     29.12,
+     29.4,
+     29.01,
+     29.59,
+     28.99,
+     31.61,
+     31.51,
+     34.33,
+     33.26,
+     32.67,
+     32.99,
+     32.47,
+     33.58,
+     32.6,
+     30.75,
+     31.73,
+     30.82,
+     29.28,
+     28.8,
+     28.04,
+     27.22,
+     27.28,
+     27.22,
+     26.82,
+     27.48,
+     26.48,
+     26.27,
+     27.87,
+     27.83,
+     29.09,
+     29.15,
+     28.96,
+     30.13,
+     31.06,
+     32.48,
+     32.45,
+     32.17,
+     31.83,
+     31.45,
+     30.86,
+     31.62,
+     33.17,
+     31.95,
+     29.66,
+     28.38,
+     29.68,
+     31.95,
+     32.72,
+     32.84,
+     32.31,
+     33.58,
+     34.14,
+     34.09,
+     33.93
+    ],
+    "pattern": {
+     "start": 33,
+     "bottom": 71,
+     "right": 87,
+     "breakout": null,
+     "kind": "round",
+     "rim": 34.63,
+     "low": 25.72,
+     "fit_pct": 83,
+     "depth_pct": 26,
+     "weeks": 11,
+     "start_date": "2026-08-20",
+     "days": null
+    }
+   },
+   "ticker": "CPRT",
+   "name": "Copart",
+   "sector": "Industrials",
+   "index": "NDX100·S&P500·US상장",
+   "rs_rank": 76,
+   "earnings": "2027-02-18",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-10-31",
+    "per": 22.8,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -15,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-07-31",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 19.3,
+     "loss": false,
+     "analysts": 8
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 0,
+     "checked": 2,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": null,
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 0,
+    "from": "2022-01-03",
+    "history": []
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 63.67,
+   "broken": false,
+   "gap_pct": 3.2,
+   "real_pct": 63,
+   "entry": 65.76,
+   "stop": 60.5,
+   "risk_pct": 8.0,
+   "target": 78.91,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     62.41,
+     60.1,
+     59.76,
+     56.87,
+     59.21,
+     60.11,
+     58.65,
+     61.45,
+     62.52,
+     59.95,
+     61.57,
+     65.63,
+     62.0,
+     60.13,
+     59.8,
+     58.44,
+     55.86,
+     57.92,
+     58.04,
+     58.29,
+     57.42,
+     58.09,
+     56.53,
+     56.3,
+     58.35,
+     57.28,
+     56.31,
+     55.91,
+     54.88,
+     53.59,
+     52.8,
+     55.01,
+     56.49,
+     59.31,
+     59.88,
+     59.35,
+     61.23,
+     61.67,
+     62.16,
+     60.13,
+     57.96,
+     59.04,
+     60.89,
+     63.86,
+     59.8,
+     63.03,
+     63.02,
+     63.58,
+     63.54,
+     65.04,
+     64.73,
+     63.72,
+     63.29,
+     63.1,
+     63.44,
+     62.59,
+     60.69,
+     59.68,
+     62.12,
+     63.29,
+     64.1,
+     64.16,
+     63.67
+    ],
+    "pattern": {
+     "start": 23,
+     "bottom": 61,
+     "right": 77,
+     "breakout": null,
+     "kind": "round",
+     "rim": 65.69,
+     "low": 52.49,
+     "fit_pct": 69,
+     "depth_pct": 20,
+     "weeks": 11,
+     "start_date": "2026-08-06",
+     "days": null
+    }
+   },
+   "ticker": "SKWD",
+   "name": "Skyward Specialty Insurance Group, Inc.",
+   "sector": "Financial Services",
+   "index": "US상장",
+   "rs_rank": 85,
+   "earnings": "2027-02-23",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 14.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -1,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 19,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 11.3,
+     "loss": false,
+     "analysts": 13
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2023-01-13",
+    "history": [],
+    "base": {
+     "start": "2026-08-06",
+     "pivot": 66.4,
+     "weeks": 20
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 319.66,
+   "broken": false,
+   "gap_pct": 3.7,
+   "real_pct": 63,
+   "entry": 331.74,
+   "stop": 305.2,
+   "risk_pct": 8.0,
+   "target": 398.09,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     20,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     70,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     82,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     286.76,
+     283.54,
+     282.2,
+     275.2,
+     266.62,
+     266.25,
+     284.41,
+     285.56,
+     277.78,
+     323.4,
+     322.91,
+     320.05,
+     318.76,
+     327.72,
+     323.75,
+     324.65,
+     314.65,
+     298.59,
+     291.88,
+     293.63,
+     292.82,
+     291.04,
+     289.36,
+     286.31,
+     280.34,
+     278.69,
+     276.78,
+     271.57,
+     269.67,
+     264.75,
+     255.84,
+     265.81,
+     267.28,
+     262.51,
+     263.77,
+     262.79,
+     256.63,
+     263.28,
+     270.72,
+     270.95,
+     277.55,
+     279.73,
+     277.94,
+     314.72,
+     315.39,
+     315.44,
+     288.05,
+     302.93,
+     312.48,
+     304.8,
+     296.04,
+     285.21,
+     285.22,
+     297.93,
+     304.39,
+     306.52,
+     315.12,
+     306.52,
+     309.38,
+     305.96,
+     293.11,
+     308.5,
+     317.49,
+     322.18,
+     323.45,
+     319.66
+    ],
+    "pattern": {
+     "start": 20,
+     "bottom": 70,
+     "right": 82,
+     "breakout": null,
+     "kind": "round",
+     "rim": 331.41,
+     "low": 254.16,
+     "fit_pct": 87,
+     "depth_pct": 23,
+     "weeks": 12,
+     "start_date": "2026-08-03",
+     "days": null
+    }
+   },
+   "ticker": "HII",
+   "name": "Huntington Ingalls Industries",
+   "sector": "Industrials",
+   "index": "S&P500·US상장",
+   "rs_rank": 70,
+   "earnings": "2027-02-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 17.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 49,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 15.6,
+     "loss": false,
+     "analysts": 11
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 13.6,
+      "prev": 12.3,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 9,
+      "rev": 11,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.3,
+      "now": 2.1,
+      "prev": 2.5,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.5,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-10-29",
+     "pivot": 326.85,
+     "weeks": 9
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 230.18,
+   "broken": false,
+   "gap_pct": 3.9,
+   "real_pct": 63,
+   "entry": 239.5,
+   "stop": 220.34,
+   "risk_pct": 8.0,
+   "target": 287.4,
+   "r": 2.5,
+   "chart": {
+    "from": "2025-08-01",
+    "x": [
+     2,
+     6,
+     10,
+     14,
+     15,
+     18,
+     22,
+     26,
+     30,
+     34,
+     38,
+     42,
+     46,
+     50,
+     54,
+     58,
+     62,
+     66,
+     67,
+     70,
+     74,
+     78,
+     82,
+     86,
+     90,
+     94,
+     98,
+     102,
+     106,
+     110,
+     114,
+     118,
+     122,
+     126,
+     130,
+     134,
+     138,
+     142,
+     146,
+     150,
+     154,
+     158,
+     162,
+     166,
+     170,
+     174,
+     178,
+     182,
+     186,
+     190,
+     194,
+     198,
+     202,
+     206,
+     210,
+     214,
+     218,
+     222,
+     226,
+     230,
+     232,
+     234,
+     238,
+     242,
+     246,
+     250,
+     254,
+     258,
+     262,
+     266,
+     270,
+     274,
+     278,
+     282,
+     286,
+     290,
+     294,
+     298,
+     302,
+     306,
+     310,
+     314,
+     318,
+     322,
+     326,
+     330,
+     334,
+     338,
+     342,
+     346,
+     350,
+     354,
+     358
+    ],
+    "y": [
+     226.27,
+     230.23,
+     233.87,
+     235.24,
+     237.15,
+     229.09,
+     231.88,
+     228.87,
+     233.51,
+     228.64,
+     223.95,
+     229.38,
+     230.69,
+     227.37,
+     212.67,
+     208.06,
+     203.36,
+     193.42,
+     191.26,
+     196.81,
+     208.32,
+     211.14,
+     211.33,
+     213.9,
+     209.28,
+     216.36,
+     213.39,
+     213.97,
+     215.92,
+     212.04,
+     216.19,
+     202.08,
+     205.73,
+     207.96,
+     205.24,
+     202.31,
+     207.6,
+     203.4,
+     213.35,
+     210.28,
+     200.93,
+     203.5,
+     204.8,
+     198.55,
+     195.07,
+     199.69,
+     201.04,
+     207.31,
+     201.79,
+     199.13,
+     195.57,
+     195.78,
+     202.68,
+     198.6,
+     192.49,
+     203.83,
+     202.07,
+     204.23,
+     220.3,
+     218.25,
+     232.11,
+     234.29,
+     234.37,
+     207.85,
+     206.97,
+     219.88,
+     210.65,
+     213.85,
+     209.5,
+     220.23,
+     222.4,
+     220.43,
+     214.8,
+     220.91,
+     213.38,
+     202.07,
+     207.21,
+     212.05,
+     220.28,
+     218.49,
+     229.62,
+     225.66,
+     229.11,
+     227.52,
+     235.78,
+     229.96,
+     238.7,
+     229.37,
+     231.57,
+     220.11,
+     226.08,
+     230.46,
+     230.18
+    ],
+    "pattern": {
+     "start": 15,
+     "bottom": 67,
+     "right": 232,
+     "breakout": null,
+     "kind": "round",
+     "rim": 239.26,
+     "low": 187.69,
+     "fit_pct": 60,
+     "depth_pct": 22,
+     "weeks": 43,
+     "start_date": "2025-08-20",
+     "days": null
+    }
+   },
+   "ticker": "PGR",
+   "name": "Progressive Corporation",
+   "sector": "Financials",
+   "index": "S&P500·US상장",
+   "rs_rank": 75,
+   "earnings": "2027-01-27",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 11.6,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -2,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 3,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 14.4,
+     "loss": false,
+     "analysts": 24
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-06-26",
+      "pivot": 222.94,
+      "weeks": 26
+     }
+    ],
+    "base": {
+     "start": "2026-07-07",
+     "pivot": 241.02,
+     "weeks": 25
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 34.49,
+   "broken": true,
+   "gap_pct": -2.2,
+   "real_pct": 60,
+   "entry": 34.49,
+   "stop": 31.73,
+   "risk_pct": 8.0,
+   "target": 41.39,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-06-17",
+    "x": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     14,
+     15,
+     16,
+     18,
+     20,
+     22,
+     24,
+     26,
+     28,
+     30,
+     32,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     46,
+     48,
+     50,
+     52,
+     54,
+     56,
+     58,
+     60,
+     62,
+     64,
+     66,
+     68,
+     70,
+     72,
+     74,
+     76,
+     78,
+     80,
+     82,
+     84,
+     86,
+     88,
+     90,
+     92,
+     94,
+     96,
+     98,
+     100,
+     102,
+     104,
+     106,
+     108,
+     110,
+     112,
+     114,
+     116,
+     118,
+     120,
+     122,
+     124,
+     126,
+     128,
+     130,
+     132,
+     134,
+     136
+    ],
+    "y": [
+     30.83,
+     31.85,
+     30.93,
+     31.74,
+     32.37,
+     29.8,
+     30.02,
+     32.87,
+     33.71,
+     32.91,
+     30.5,
+     30.34,
+     30.44,
+     29.73,
+     29.95,
+     29.07,
+     30.14,
+     32.34,
+     24.32,
+     23.54,
+     24.42,
+     24.41,
+     23.75,
+     22.32,
+     22.38,
+     22.84,
+     22.58,
+     21.78,
+     21.89,
+     21.65,
+     21.18,
+     21.63,
+     21.89,
+     22.31,
+     22.11,
+     21.64,
+     21.0,
+     21.45,
+     23.12,
+     24.54,
+     24.18,
+     23.55,
+     22.46,
+     21.73,
+     22.22,
+     22.04,
+     22.7,
+     24.44,
+     22.61,
+     22.81,
+     21.05,
+     25.6,
+     26.67,
+     26.75,
+     26.19,
+     26.65,
+     25.74,
+     24.28,
+     26.42,
+     27.61,
+     28.7,
+     30.59,
+     28.67,
+     27.94,
+     29.97,
+     33.48,
+     32.96,
+     32.99,
+     34.62,
+     34.49
+    ],
+    "pattern": {
+     "start": 15,
+     "bottom": 98,
+     "right": 128,
+     "breakout": 134,
+     "kind": "cup",
+     "rim": 33.73,
+     "low": 20.2,
+     "fit_pct": 83,
+     "depth_pct": 40,
+     "weeks": 22,
+     "start_date": "2026-07-10",
+     "days": 2
+    }
+   },
+   "ticker": "EXTR",
+   "name": "Extreme Networks, Inc.",
+   "sector": "Technology",
+   "index": "US상장",
+   "rs_rank": 96,
+   "earnings": "2027-01-27",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 88.4,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 200,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 10,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 21.8,
+     "loss": false,
+     "analysts": 9
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 62.1,
+      "prev": 60.6,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 7,
+      "rev": 10,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.5,
+      "now": 1.4,
+      "prev": 1.6,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2025-08-06",
+      "pivot": 19.24,
+      "weeks": 31
+     },
+     {
+      "stage": 1,
+      "date": "2026-05-05",
+      "pivot": 23.2,
+      "weeks": 32
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-29",
+      "pivot": 34.29,
+      "weeks": 24
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 33.68,
+   "broken": false,
+   "gap_pct": 3.2,
+   "real_pct": 60,
+   "entry": 34.79,
+   "stop": 32.01,
+   "risk_pct": 8.0,
+   "target": 41.75,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-05-01",
+    "x": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     14,
+     15,
+     16,
+     18,
+     20,
+     22,
+     24,
+     26,
+     28,
+     30,
+     32,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     46,
+     48,
+     50,
+     52,
+     54,
+     56,
+     58,
+     60,
+     62,
+     64,
+     66,
+     68,
+     70,
+     72,
+     74,
+     76,
+     78,
+     80,
+     82,
+     84,
+     86,
+     88,
+     90,
+     92,
+     94,
+     96,
+     98,
+     100,
+     102,
+     104,
+     106,
+     108,
+     110,
+     112,
+     114,
+     116,
+     118,
+     120,
+     122,
+     124,
+     126,
+     128,
+     130,
+     132,
+     134,
+     136,
+     138,
+     140,
+     142,
+     144,
+     146,
+     148,
+     150,
+     152,
+     154,
+     156,
+     158,
+     160,
+     162,
+     164,
+     166,
+     168
+    ],
+    "y": [
+     27.45,
+     27.96,
+     30.46,
+     32.32,
+     32.08,
+     32.8,
+     33.65,
+     33.93,
+     34.07,
+     34.1,
+     31.92,
+     30.71,
+     29.03,
+     29.53,
+     28.97,
+     28.17,
+     28.11,
+     28.14,
+     27.1,
+     26.57,
+     26.6,
+     26.71,
+     27.9,
+     28.06,
+     28.75,
+     28.36,
+     27.93,
+     27.95,
+     27.57,
+     26.24,
+     27.24,
+     28.81,
+     25.61,
+     25.45,
+     26.09,
+     26.06,
+     24.46,
+     25.31,
+     25.95,
+     26.93,
+     27.59,
+     27.76,
+     27.86,
+     27.8,
+     29.37,
+     27.86,
+     27.67,
+     29.07,
+     28.13,
+     27.85,
+     27.22,
+     27.12,
+     26.97,
+     27.44,
+     26.65,
+     27.44,
+     28.73,
+     28.48,
+     28.73,
+     31.21,
+     31.14,
+     31.5,
+     30.11,
+     29.4,
+     30.43,
+     30.94,
+     31.73,
+     31.6,
+     31.66,
+     32.1,
+     32.23,
+     32.56,
+     32.76,
+     32.46,
+     32.47,
+     32.88,
+     33.19,
+     33.51,
+     33.42,
+     33.3,
+     33.13,
+     32.47,
+     33.67,
+     34.46,
+     33.82,
+     33.68
+    ],
+    "pattern": {
+     "start": 15,
+     "bottom": 70,
+     "right": 140,
+     "breakout": null,
+     "kind": "round",
+     "rim": 34.75,
+     "low": 24.19,
+     "fit_pct": 72,
+     "depth_pct": 30,
+     "weeks": 25,
+     "start_date": "2026-05-22",
+     "days": null
+    }
+   },
+   "ticker": "WMG",
+   "name": "Warner Music Group Corp.",
+   "sector": "Communication Services",
+   "index": "US상장",
+   "rs_rank": 87,
+   "earnings": "2027-02-04",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 24.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": 62,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 7,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 13.9,
+     "loss": false,
+     "analysts": 7
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 46.5,
+      "prev": 44.6,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 29,
+      "rev": 7,
+      "small": true,
+      "warn": false
+     },
+     "capex": {
+      "x": 1.6,
+      "now": 4.8,
+      "prev": 5.6,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.6,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-05-18",
+      "pivot": 33.55,
+      "weeks": 37
+     }
+    ],
+    "base": {
+     "start": "2026-05-22",
+     "pivot": 34.75,
+     "weeks": 31
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 466.28,
+   "broken": false,
+   "gap_pct": 3.7,
+   "real_pct": 60,
+   "entry": 483.78,
+   "stop": 445.08,
+   "risk_pct": 8.0,
+   "target": 580.54,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     417.11,
+     430.32,
+     420.95,
+     421.47,
+     409.1,
+     408.74,
+     388.08,
+     407.96,
+     386.95,
+     402.57,
+     412.25,
+     413.07,
+     409.99,
+     422.95,
+     403.2,
+     393.62,
+     377.79,
+     379.04,
+     399.59,
+     394.24,
+     395.72,
+     392.15,
+     389.62,
+     398.48,
+     411.49,
+     423.59,
+     432.03,
+     453.33,
+     446.55,
+     435.56,
+     445.18,
+     454.04,
+     469.79,
+     461.66,
+     473.49,
+     457.26,
+     442.03,
+     456.71,
+     450.08,
+     461.6,
+     365.53,
+     338.34,
+     331.15,
+     311.74,
+     317.75,
+     320.01,
+     309.14,
+     305.15,
+     318.09,
+     321.27,
+     317.05,
+     328.64,
+     331.72,
+     395.9,
+     412.53,
+     387.27,
+     394.22,
+     436.95,
+     453.9,
+     444.89,
+     450.1,
+     456.97,
+     466.28
+    ],
+    "pattern": {
+     "start": 69,
+     "bottom": 95,
+     "right": 117,
+     "breakout": null,
+     "kind": "round",
+     "rim": 483.3,
+     "low": 299.24,
+     "fit_pct": 83,
+     "depth_pct": 38,
+     "weeks": 10,
+     "start_date": "2026-10-12",
+     "days": null
+    }
+   },
+   "ticker": "FFIV",
+   "name": "F5, Inc.",
+   "sector": "Information Technology",
+   "index": "S&P500·US상장",
+   "rs_rank": 91,
+   "earnings": "2027-01-26",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-06-30",
+    "per": null,
+    "per_note": "unclear",
+    "eps": {
+     "kind": "pct",
+     "pct": 11,
+     "down": false
+    },
+    "rev": null,
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 24.1,
+     "loss": false,
+     "analysts": 9
+    },
+    "safe": {
+     "level": "mid",
+     "warns": 1,
+     "checked": 5,
+     "margin": {
+      "now": 82.2,
+      "prev": 82.2,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 239,
+      "rev": 13,
+      "small": false,
+      "warn": true
+     },
+     "capex": {
+      "x": 0.9,
+      "now": 2.6,
+      "prev": 3.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "base",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [],
+    "base": {
+     "start": "2026-10-12",
+     "pivot": 483.3,
+     "weeks": 11
+    }
+   }
+  },
+  {
+   "kind": "pat",
+   "price": 192.57,
+   "broken": false,
+   "gap_pct": 3.8,
+   "real_pct": 60,
+   "entry": 200.1,
+   "stop": 184.09,
+   "risk_pct": 8.0,
+   "target": 240.12,
+   "r": 2.5,
+   "chart": {
+    "from": "2025-11-18",
+    "x": [
+     3,
+     7,
+     11,
+     15,
+     19,
+     23,
+     27,
+     31,
+     35,
+     39,
+     43,
+     47,
+     51,
+     55,
+     59,
+     63,
+     67,
+     71,
+     75,
+     79,
+     83,
+     87,
+     91,
+     95,
+     99,
+     103,
+     107,
+     111,
+     114,
+     115,
+     119,
+     123,
+     127,
+     131,
+     135,
+     139,
+     143,
+     147,
+     151,
+     155,
+     159,
+     163,
+     167,
+     171,
+     175,
+     179,
+     183,
+     187,
+     191,
+     195,
+     199,
+     203,
+     207,
+     211,
+     215,
+     219,
+     223,
+     227,
+     231,
+     235,
+     239,
+     243,
+     247,
+     251,
+     255,
+     259,
+     263,
+     267,
+     271,
+     275,
+     279,
+     281,
+     283
+    ],
+    "y": [
+     190.7,
+     183.55,
+     187.05,
+     193.06,
+     198.48,
+     187.34,
+     189.44,
+     187.46,
+     186.01,
+     190.0,
+     185.54,
+     181.23,
+     178.21,
+     176.49,
+     180.57,
+     165.02,
+     154.73,
+     152.07,
+     164.48,
+     154.04,
+     153.95,
+     151.25,
+     138.84,
+     148.23,
+     141.85,
+     134.69,
+     140.08,
+     138.11,
+     112.47,
+     114.51,
+     115.56,
+     115.17,
+     125.98,
+     131.08,
+     139.05,
+     135.82,
+     123.12,
+     121.89,
+     124.68,
+     131.43,
+     138.75,
+     134.32,
+     137.1,
+     126.01,
+     139.67,
+     123.92,
+     131.14,
+     131.72,
+     130.32,
+     129.05,
+     134.47,
+     132.9,
+     138.5,
+     132.71,
+     136.29,
+     128.35,
+     131.98,
+     134.32,
+     137.87,
+     151.98,
+     155.22,
+     142.28,
+     143.96,
+     147.18,
+     155.5,
+     163.77,
+     162.77,
+     181.46,
+     169.08,
+     176.25,
+     185.56,
+     189.71,
+     192.57
+    ],
+    "pattern": {
+     "start": 15,
+     "bottom": 114,
+     "right": 281,
+     "breakout": null,
+     "kind": "round",
+     "rim": 199.9,
+     "low": 112.23,
+     "fit_pct": 89,
+     "depth_pct": 44,
+     "weeks": 53,
+     "start_date": "2025-12-05",
+     "days": null
+    }
+   },
+   "ticker": "CHKP",
+   "name": "Check Point Software Technologies Ltd. - Ordinary Shares",
+   "sector": "Technology",
+   "index": "US상장",
+   "rs_rank": 91,
+   "earnings": "2027-02-18",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 23.2,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -45,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": -1,
+     "down": true
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 17.5,
+     "loss": false,
+     "analysts": 37
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 4,
+     "margin": {
+      "now": 85.4,
+      "prev": 86.9,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.4,
+      "now": 2.9,
+      "prev": 3.7,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-10-21",
+      "pivot": 142.1,
+      "weeks": 15
+     }
+    ]
+   }
+  }
+ ],
+ "patterns_all": 14,
+ "details_ok": true,
+ "pockets_chart": 9,
+ "fails": [
+  {
+   "kind": "fail",
+   "price": 250.96,
+   "pivot": 255.98,
+   "pivot_date": "2026-12-08",
+   "breakout_date": "2026-12-30",
+   "fail_date": "2026-12-31",
+   "days": 1,
+   "top": 263.6,
+   "below_pct": 2.0,
+   "vol_x": 1.42,
+   "zanger": false,
+   "rs_rank": 97,
+   "listed": true,
+   "ticker": "QLYS",
+   "name": "Qualys, Inc.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 66.56,
+   "pivot": 67.71,
+   "pivot_date": "2026-12-04",
+   "breakout_date": "2026-12-30",
+   "fail_date": "2026-12-31",
+   "days": 1,
+   "top": 69.16,
+   "below_pct": 1.7,
+   "vol_x": 0.53,
+   "zanger": false,
+   "rs_rank": 92,
+   "listed": false,
+   "ticker": "BJRI",
+   "name": "BJ's Restaurants, Inc.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 122.19,
+   "pivot": 127.61,
+   "pivot_date": "2026-12-14",
+   "breakout_date": "2026-12-29",
+   "fail_date": "2026-12-30",
+   "days": 2,
+   "top": 128.5,
+   "below_pct": 4.2,
+   "vol_x": 1.01,
+   "zanger": false,
+   "rs_rank": 94,
+   "listed": false,
+   "ticker": "VAC",
+   "name": "Marriott Vacations Worldwide Corporation",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 197.14,
+   "pivot": 197.15,
+   "pivot_date": "2026-12-08",
+   "breakout_date": "2026-12-29",
+   "fail_date": "2026-12-30",
+   "days": 2,
+   "top": 197.25,
+   "below_pct": 0.0,
+   "vol_x": 0.34,
+   "zanger": false,
+   "rs_rank": 92,
+   "listed": false,
+   "ticker": "PTC",
+   "name": "PTC Inc.",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 97.99,
+   "pivot": 101.1,
+   "pivot_date": "2026-12-14",
+   "breakout_date": "2026-12-28",
+   "fail_date": "2026-12-30",
+   "days": 3,
+   "top": 103.55,
+   "below_pct": 3.1,
+   "vol_x": 0.95,
+   "zanger": false,
+   "rs_rank": 76,
+   "listed": false,
+   "ticker": "OLLI",
+   "name": "Ollie's Bargain Outlet Holdings, Inc.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 1263.37,
+   "pivot": 1304.02,
+   "pivot_date": "2026-12-11",
+   "breakout_date": "2026-12-28",
+   "fail_date": "2026-12-29",
+   "days": 3,
+   "top": 1307.31,
+   "below_pct": 3.1,
+   "vol_x": 0.54,
+   "zanger": false,
+   "rs_rank": 71,
+   "listed": false,
+   "ticker": "TDG",
+   "name": "TransDigm Group",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 59.46,
+   "pivot": 61.22,
+   "pivot_date": "2026-12-04",
+   "breakout_date": "2026-12-28",
+   "fail_date": "2026-12-29",
+   "days": 3,
+   "top": 61.4,
+   "below_pct": 2.9,
+   "vol_x": 0.5,
+   "zanger": false,
+   "rs_rank": 88,
+   "listed": false,
+   "ticker": "ARMK",
+   "name": "Aramark",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 29.76,
+   "pivot": 29.77,
+   "pivot_date": "2026-10-05",
+   "breakout_date": "2026-12-28",
+   "fail_date": "2026-12-30",
+   "days": 3,
+   "top": 29.88,
+   "below_pct": 0.0,
+   "vol_x": 0.41,
+   "zanger": false,
+   "rs_rank": 73,
+   "listed": false,
+   "ticker": "CZR",
+   "name": "Caesars Entertainment, Inc.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 102.35,
+   "pivot": 102.5,
+   "pivot_date": "2026-12-18",
+   "breakout_date": "2026-12-28",
+   "fail_date": "2026-12-29",
+   "days": 3,
+   "top": 102.57,
+   "below_pct": 0.1,
+   "vol_x": 0.28,
+   "zanger": false,
+   "rs_rank": 83,
+   "listed": false,
+   "ticker": "LNTH",
+   "name": "Lantheus Holdings, Inc.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 20.08,
+   "pivot": 20.92,
+   "pivot_date": "2026-11-27",
+   "breakout_date": "2026-12-24",
+   "fail_date": "2026-12-29",
+   "days": 4,
+   "top": 21.11,
+   "below_pct": 4.0,
+   "vol_x": 0.35,
+   "zanger": false,
+   "rs_rank": 79,
+   "listed": false,
+   "ticker": "DOC",
+   "name": "Healthpeak Properties",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 663.6,
+   "pivot": 682.16,
+   "pivot_date": "2026-12-07",
+   "breakout_date": "2026-12-24",
+   "fail_date": "2026-12-28",
+   "days": 4,
+   "top": 686.0,
+   "below_pct": 2.7,
+   "vol_x": 0.31,
+   "zanger": false,
+   "rs_rank": 87,
+   "listed": false,
+   "ticker": "MA",
+   "name": "Mastercard",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 328.07,
+   "pivot": 337.72,
+   "pivot_date": "2026-12-11",
+   "breakout_date": "2026-12-24",
+   "fail_date": "2026-12-28",
+   "days": 4,
+   "top": 340.94,
+   "below_pct": 2.9,
+   "vol_x": 0.27,
+   "zanger": false,
+   "rs_rank": 88,
+   "listed": false,
+   "ticker": "MSGK",
+   "name": "MSG Knickerbockers Corp.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 89.39,
+   "pivot": 92.17,
+   "pivot_date": "2026-12-07",
+   "breakout_date": "2026-12-24",
+   "fail_date": "2026-12-30",
+   "days": 4,
+   "top": 93.48,
+   "below_pct": 3.0,
+   "vol_x": 0.18,
+   "zanger": false,
+   "rs_rank": 73,
+   "listed": false,
+   "ticker": "VTR",
+   "name": "Ventas",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 9.98,
+   "pivot": 9.99,
+   "pivot_date": "2026-10-29",
+   "breakout_date": "2026-12-24",
+   "fail_date": "2026-12-28",
+   "days": 4,
+   "top": 10.0,
+   "below_pct": 0.1,
+   "vol_x": 0.12,
+   "zanger": false,
+   "rs_rank": 94,
+   "listed": false,
+   "ticker": "ADT",
+   "name": "ADT Inc.",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 185.99,
+   "pivot": 190.25,
+   "pivot_date": "2026-12-09",
+   "breakout_date": "2026-12-23",
+   "fail_date": "2026-12-30",
+   "days": 5,
+   "top": 191.97,
+   "below_pct": 2.2,
+   "vol_x": 1.21,
+   "zanger": false,
+   "rs_rank": 75,
+   "listed": false,
+   "ticker": "MSA",
+   "name": "MSA Safety Incorporated",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 133.12,
+   "pivot": 133.35,
+   "pivot_date": "2026-12-15",
+   "breakout_date": "2026-12-23",
+   "fail_date": "2026-12-31",
+   "days": 5,
+   "top": 136.64,
+   "below_pct": 0.2,
+   "vol_x": 1.0,
+   "zanger": false,
+   "rs_rank": 90,
+   "listed": false,
+   "ticker": "DIS",
+   "name": "Walt Disney Company (The)",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 32.82,
+   "pivot": 33.48,
+   "pivot_date": "2026-12-15",
+   "breakout_date": "2026-12-23",
+   "fail_date": "2026-12-30",
+   "days": 5,
+   "top": 34.37,
+   "below_pct": 2.0,
+   "vol_x": 0.81,
+   "zanger": false,
+   "rs_rank": 74,
+   "listed": false,
+   "ticker": "AMH",
+   "name": "American Homes 4 Rent Common Shares of Beneficial Interest",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 58.19,
+   "pivot": 59.12,
+   "pivot_date": "2026-12-11",
+   "breakout_date": "2026-12-23",
+   "fail_date": "2026-12-31",
+   "days": 5,
+   "top": 59.72,
+   "below_pct": 1.6,
+   "vol_x": 0.78,
+   "zanger": false,
+   "rs_rank": 87,
+   "listed": false,
+   "ticker": "BATRK",
+   "name": "Atlanta Braves Holdings, Inc. - Series C",
+   "index": "US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 66.08,
+   "pivot": 67.22,
+   "pivot_date": "2026-12-07",
+   "breakout_date": "2026-12-23",
+   "fail_date": "2026-12-30",
+   "days": 5,
+   "top": 68.79,
+   "below_pct": 1.7,
+   "vol_x": 0.54,
+   "zanger": false,
+   "rs_rank": 74,
+   "listed": false,
+   "ticker": "VMRK",
+   "name": "Vivmark Residential",
+   "index": "S&P500·US상장"
+  },
+  {
+   "kind": "fail",
+   "price": 224.79,
+   "pivot": 230.22,
+   "pivot_date": "2026-12-03",
+   "breakout_date": "2026-12-23",
+   "fail_date": "2026-12-30",
+   "days": 5,
+   "top": 234.35,
+   "below_pct": 2.4,
+   "vol_x": 0.4,
+   "zanger": false,
+   "rs_rank": 80,
+   "listed": false,
+   "ticker": "CR",
+   "name": "Crane Company",
+   "index": "US상장"
+  }
+ ],
+ "pinned": [
+  {
+   "ticker": "BRZE",
+   "name": "Braze, Inc.",
+   "jump_date": "2026-10-20",
+   "jump_pct": 51.7,
+   "days": 50,
+   "range_pct": 2.6,
+   "price": 46.74
+  },
+  {
+   "ticker": "LIND",
+   "name": "Lindblad Expeditions Holdings Inc.",
+   "jump_date": "2026-11-30",
+   "jump_pct": 24.8,
+   "days": 22,
+   "range_pct": 0.6,
+   "price": 40.43
+  },
+  {
+   "ticker": "SLN",
+   "name": "Silence Therapeutics Plc - American Depository Share",
+   "jump_date": "2026-10-19",
+   "jump_pct": 125.6,
+   "days": 51,
+   "range_pct": 2.2,
+   "price": 19.91
+  }
+ ]
+}
