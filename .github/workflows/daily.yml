@@ -24,7 +24,7 @@ jobs:
         run: |
           git config user.name "screener-bot"
           git config user.email "screener-bot@users.noreply.github.com"
-          git add docs/data.json docs/score-data.json history/
+          git add docs/data.json docs/score-data.json docs/pick-data.json docs/claude-data.json history/
           git diff --cached --quiet || git commit -m "scan $(date -u +%F)"
           # 스캔하는 동안 코드가 합쳐졌으면 최신 코드 위에 결과를 얹어 올림
           for i in 1 2 3; do
