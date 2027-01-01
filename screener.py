@@ -18,6 +18,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -1197,7 +1198,7 @@ def summarize_safety(q: pd.DataFrame, bs: pd.DataFrame | None, cf: pd.DataFrame 
                      sector: str, today) -> dict | None:
     """재무제표로 매출총이익률·잉여현금흐름·재고·감가상각·빚을 점검.
     금융·부동산 회사는 빚과 현금흐름의 뜻이 달라 판정하지 않습니다.
-    재무제표 밖의 약정(오프밸런스 부채)은 Yahoo에 없어 점검하지 못합니다."""
+    재무제표 밖의 약정(오프밸런스 부채)은 Yahoo에 없어 add_commitments()에서 따로 붙입니다."""
     if any(w in str(sector).lower() for w in ("financ", "real estate")):
         return {"level": "skip"}
     today = pd.Timestamp(today)
@@ -1292,7 +1293,67 @@ def summarize_safety(q: pd.DataFrame, bs: pd.DataFrame | None, cf: pd.DataFrame 
         level = "unknown"
     else:
         level = "mid" if warns else "ok"
-    return {"level": level, "warns": warns, "checked": len(got), **out}
+    year_rev = ttm(rev, rev.index[-1]) if fresh(rev) else None
+    return {"level": level, "warns": warns, "checked": len(got), "year_rev": year_rev, **out}
+
+
+# 장부 밖 약정: 미국 증권거래위원회(SEC) 공시에서 회사가 숫자로 표시한 구매 약정.
+# 갚을 빚까지 섞어 적는 항목(ContractualObligation 등)은 장부 밖 금액이 아니라서 쓰지 않습니다.
+SEC_TAGS = ("PurchaseObligation", "UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount",
+            "PurchaseCommitmentRemainingMinimumAmountCommitted")
+SEC_UA = {"User-Agent": "setup-screener (personal research script)"}
+
+
+def _company_key(name: str) -> str:
+    """회사 이름 비교용: 'Porch Group, Inc.'와 'PORCH GROUP INC'를 같게 봄."""
+    drop = {"inc", "corp", "corporation", "ltd", "limited", "co", "company", "plc", "the", "common", "stock",
+            "class", "a", "b", "c", "shares", "ordinary", "sa", "nv", "llc", "de", "new", "group", "holdings"}
+    return " ".join(w for w in re.sub(r"[^a-z0-9]+", " ", str(name).lower()).split() if w not in drop)
+
+
+def _sec_json(path: str) -> dict | None:
+    """SEC 무료 자료. 없는 분기·항목은 404라 None."""
+    import requests
+    time.sleep(0.15)                                 # SEC 제한(1초 10번)보다 천천히
+    r = requests.get(f"https://data.sec.gov/{path}", headers=SEC_UA, timeout=30)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()
+
+
+def add_commitments(rows: list[dict]) -> int:
+    """재무 점검에 장부 밖 구매 약정 금액을 붙임(표시용). 등급은 바꾸지 않습니다.
+    공시에 숫자로 표시하지 않는 회사가 많아, 못 찾은 것은 약정이 없다는 뜻이 아닙니다."""
+    targets = [r for r in rows if (r.get("fund") or {}).get("safe", None)
+               and r["fund"]["safe"]["level"] != "skip"]
+    if not targets:
+        return 0
+    found: dict[str, dict[int, list]] = {}
+    last = pd.Timestamp.now().to_period("Q")
+    for tag in SEC_TAGS:
+        for back in range(6):                         # 연간 보고서에만 적는 회사가 있어 1년 넘게 거슬러 봄
+            q = last - back
+            d = _sec_json(f"api/xbrl/frames/us-gaap/{tag}/USD/CY{q.year}Q{q.quarter}I.json")
+            for x in (d or {}).get("data", []):
+                found.setdefault(_company_key(x["entityName"]), {}).setdefault(x["cik"], []).append(
+                    (x["end"], float(x["val"])))
+    n = 0
+    for r in targets:
+        for cik, vals in found.get(_company_key(r["name"]), {}).items():
+            info = _sec_json(f"submissions/CIK{cik:010d}.json") or {}
+            if r["ticker"] not in [t.replace(".", "-") for t in info.get("tickers", [])]:
+                continue                               # 이름만 같은 다른 회사
+            end = max(e for e, _ in vals)
+            amount = max(v for e, v in vals if e == end)
+            if amount <= 0 or (pd.Timestamp.now() - pd.Timestamp(end)).days > 460:
+                continue
+            rev = r["fund"]["safe"].get("year_rev")
+            r["fund"]["safe"]["commit"] = {"usd": round(amount), "end": end,
+                                           "rev_pct": round(amount / rev * 100) if rev and rev > 0 else None}
+            n += 1
+            break
+    return n
 
 
 def _try(ticker: str, what: str, fn):
@@ -1326,6 +1387,8 @@ def fundamentals(ticker: str, price: float, sector: str = "") -> dict | None:
             out["safe"] = _try(ticker, "재무 점검",
                                lambda: summarize_safety(q, t.quarterly_balance_sheet, t.quarterly_cash_flow,
                                                         sector, datetime.now(timezone.utc).date()))
+            if out["safe"] and currency != "USD":          # 약정(달러)과 매출의 통화가 다르면 비교하지 않음
+                out["safe"]["year_rev"] = None
         return out
     except Exception as e:
         print(f"[warn] 실적 {ticker}:", e)
@@ -1511,6 +1574,9 @@ def run():
     print(f"회사 실적 {len(funds)}/{len(shown)}개, 예상 PER {sum(bool(f['fwd']) for f in funds)}개, "
           f"현금 {sum(bool(f['cash']) for f in funds)}개, "
           f"재무 점검 {sum(bool(f['safe']) for f in funds)}개")
+
+    committed = _try("SEC", "장부 밖 약정", lambda: add_commitments(shown))
+    print(f"장부 밖 약정 {'받지 못함' if committed is None else f'{committed}개'}")
 
     # 돌파 단계(표시용): 이것도 목록과 순서를 바꾸지 않음
     add_stages(shown, last_bar)
