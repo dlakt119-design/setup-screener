@@ -1,7 +1,7 @@
 {
  "as_of": "2026-12-31",
- "generated_at": "2026-12-31T23:04:29+00:00",
- "universe": 4682,
+ "generated_at": "2027-01-01T23:04:12+00:00",
+ "universe": 4755,
  "requested": 5151,
  "sources": {
   "S&P500": "ok 503",
@@ -108,9 +108,9 @@
  "items": [
   {
    "price": 31.06,
-   "entry": 31.31,
-   "target": 37.57,
-   "stop": 28.81,
+   "entry": 31.32,
+   "target": 37.59,
+   "stop": 28.82,
    "r": 2.5,
    "risk_pct": 8.0,
    "score": 88.9,
@@ -125,8 +125,8 @@
    "pullback_days": 9,
    "depth_pct": 7.6,
    "dryup": 0.6,
-   "breakout_vol": 2638027,
-   "zanger_vol": 5652916,
+   "breakout_vol": 2638028,
+   "zanger_vol": 5652918,
    "ema21": 31.08,
    "swing_hi": 33.62,
    "pb_low": 30.69,
@@ -264,7 +264,7 @@
    "pullback_days": 4,
    "depth_pct": 3.0,
    "dryup": 0.36,
-   "breakout_vol": 2023420,
+   "breakout_vol": 2023419,
    "zanger_vol": 4335900,
    "ema21": 266.85,
    "swing_hi": 281.6,
@@ -391,11 +391,11 @@
    "pullback_days": 3,
    "depth_pct": 5.4,
    "dryup": 0.45,
-   "breakout_vol": 3156337,
-   "zanger_vol": 6763579,
+   "breakout_vol": 3156336,
+   "zanger_vol": 6763578,
    "ema21": 147.36,
    "swing_hi": 155.78,
-   "pb_low": 146.68,
+   "pb_low": 146.69,
    "low_pct": 2.1,
    "exit": "wide",
    "tags": [
@@ -486,9 +486,9 @@
   },
   {
    "price": 151.64,
-   "entry": 154.16,
-   "target": 185.0,
-   "stop": 141.83,
+   "entry": 154.18,
+   "target": 185.02,
+   "stop": 141.85,
    "r": 2.5,
    "risk_pct": 8.0,
    "score": 86.9,
@@ -503,8 +503,8 @@
    "pullback_days": 7,
    "depth_pct": 5.4,
    "dryup": 0.46,
-   "breakout_vol": 2351579,
-   "zanger_vol": 5039098,
+   "breakout_vol": 2351580,
+   "zanger_vol": 5039100,
    "ema21": 153.87,
    "swing_hi": 160.34,
    "pb_low": 148.66,
@@ -598,9 +598,9 @@
   },
   {
    "price": 62.05,
-   "entry": 62.26,
-   "target": 74.71,
-   "stop": 57.28,
+   "entry": 62.27,
+   "target": 74.73,
+   "stop": 57.29,
    "r": 2.5,
    "risk_pct": 8.0,
    "score": 86.5,
@@ -615,8 +615,8 @@
    "pullback_days": 7,
    "depth_pct": 3.8,
    "dryup": 0.53,
-   "breakout_vol": 1042849,
-   "zanger_vol": 2234677,
+   "breakout_vol": 1042904,
+   "zanger_vol": 2234796,
    "ema21": 61.34,
    "swing_hi": 64.5,
    "pb_low": 60.87,
@@ -713,127 +713,6 @@
    }
   },
   {
-   "price": 48.95,
-   "entry": 49.68,
-   "target": 59.62,
-   "stop": 45.71,
-   "r": 2.5,
-   "risk_pct": 8.0,
-   "score": 86.3,
-   "breakdown": {
-    "추세": 25.0,
-    "상대강도": 24.0,
-    "눌림": 16.4,
-    "거래량": 9.6,
-    "변동성": 11.3
-   },
-   "rs_rank": 96,
-   "pullback_days": 7,
-   "depth_pct": 5.8,
-   "dryup": 0.62,
-   "breakout_vol": 1175238,
-   "zanger_vol": 2518369,
-   "ema21": 48.76,
-   "swing_hi": 51.98,
-   "pb_low": 48.45,
-   "low_pct": 2.8,
-   "exit": "wide",
-   "tags": [
-    "추세 눌림목",
-    "추세 템플릿"
-   ],
-   "ticker": "AZTA",
-   "name": "Azenta, Inc.",
-   "sector": "Healthcare",
-   "index": "US상장",
-   "earnings": "2027-02-03",
-   "fund": {
-    "quarter": "2026-09-30",
-    "per": null,
-    "per_note": "loss",
-    "eps": {
-     "kind": "pct",
-     "pct": -86,
-     "down": true
-    },
-    "rev": {
-     "kind": "pct",
-     "pct": 5,
-     "down": false
-    },
-    "one_off": false,
-    "cash": {
-     "quarter": "2026-09-30",
-     "fcf_neg": false,
-     "ocf_neg": false,
-     "profit": false
-    },
-    "fwd": {
-     "per": 55.3,
-     "loss": false,
-     "analysts": 6
-    },
-    "safe": {
-     "level": "ok",
-     "warns": 0,
-     "checked": 5,
-     "margin": {
-      "now": 46.0,
-      "prev": 42.7,
-      "warn": false
-     },
-     "fcf": {
-      "neg": false,
-      "ocf_neg": false,
-      "warn": false
-     },
-     "inventory": {
-      "inv": 3,
-      "rev": 5,
-      "small": false,
-      "warn": false
-     },
-     "capex": {
-      "x": 0.5,
-      "now": 9.2,
-      "prev": 9.1,
-      "heavy": false,
-      "warn": false
-     },
-     "debt": {
-      "net_cash": true,
-      "years": null,
-      "warn": false
-     }
-    }
-   },
-   "base": {
-    "state": "advance",
-    "stage": 3,
-    "from": "2022-01-03",
-    "history": [
-     {
-      "stage": 1,
-      "date": "2026-07-15",
-      "pivot": 26.47,
-      "weeks": 11
-     },
-     {
-      "stage": 2,
-      "date": "2026-10-02",
-      "pivot": 37.49,
-      "weeks": 6
-     },
-     {
-      "stage": 3,
-      "date": "2026-11-11",
-      "pivot": 46.41,
-      "weeks": 5
-     }
-    ]
-   }
-  },
-  {
    "price": 32.21,
    "entry": 32.39,
    "target": 38.87,
@@ -852,8 +731,8 @@
    "pullback_days": 6,
    "depth_pct": 7.4,
    "dryup": 0.55,
-   "breakout_vol": 2259930,
-   "zanger_vol": 4842708,
+   "breakout_vol": 2259933,
+   "zanger_vol": 4842714,
    "ema21": 32.02,
    "swing_hi": 34.79,
    "pb_low": 31.69,
@@ -967,6 +846,127 @@
    }
   },
   {
+   "price": 48.95,
+   "entry": 49.68,
+   "target": 59.62,
+   "stop": 45.71,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 86.0,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.0,
+    "눌림": 16.2,
+    "거래량": 9.6,
+    "변동성": 11.2
+   },
+   "rs_rank": 96,
+   "pullback_days": 7,
+   "depth_pct": 5.8,
+   "dryup": 0.62,
+   "breakout_vol": 1175238,
+   "zanger_vol": 2518368,
+   "ema21": 48.76,
+   "swing_hi": 51.98,
+   "pb_low": 48.39,
+   "low_pct": 3.0,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "AZTA",
+   "name": "Azenta, Inc.",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-03",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": -86,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 5,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 55.3,
+     "loss": false,
+     "analysts": 6
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 5,
+     "margin": {
+      "now": 46.0,
+      "prev": 42.7,
+      "warn": false
+     },
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": {
+      "inv": 3,
+      "rev": 5,
+      "small": false,
+      "warn": false
+     },
+     "capex": {
+      "x": 0.5,
+      "now": 9.2,
+      "prev": 9.1,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": true,
+      "years": null,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 3,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-07-15",
+      "pivot": 26.47,
+      "weeks": 11
+     },
+     {
+      "stage": 2,
+      "date": "2026-10-02",
+      "pivot": 37.49,
+      "weeks": 6
+     },
+     {
+      "stage": 3,
+      "date": "2026-11-11",
+      "pivot": 46.41,
+      "weeks": 5
+     }
+    ]
+   }
+  },
+  {
    "price": 38.99,
    "entry": 39.31,
    "target": 47.17,
@@ -985,8 +985,8 @@
    "pullback_days": 4,
    "depth_pct": 5.9,
    "dryup": 0.4,
-   "breakout_vol": 3351119,
-   "zanger_vol": 7180969,
+   "breakout_vol": 3351129,
+   "zanger_vol": 7180992,
    "ema21": 38.7,
    "swing_hi": 41.44,
    "pb_low": 38.28,
@@ -1096,7 +1096,7 @@
    "depth_pct": 6.4,
    "dryup": 0.47,
    "breakout_vol": 967475,
-   "zanger_vol": 2073160,
+   "zanger_vol": 2073162,
    "ema21": 51.16,
    "swing_hi": 53.7,
    "pb_low": 49.47,
@@ -1241,8 +1241,8 @@
    "pullback_days": 7,
    "depth_pct": 3.1,
    "dryup": 0.56,
-   "breakout_vol": 2774547,
-   "zanger_vol": 5945458,
+   "breakout_vol": 2774556,
+   "zanger_vol": 5945478,
    "ema21": 170.5,
    "swing_hi": 180.0,
    "pb_low": 170.76,
@@ -1348,8 +1348,8 @@
    "pullback_days": 4,
    "depth_pct": 5.8,
    "dryup": 0.53,
-   "breakout_vol": 4478548,
-   "zanger_vol": 9596888,
+   "breakout_vol": 4478552,
+   "zanger_vol": 9596898,
    "ema21": 23.01,
    "swing_hi": 26.25,
    "pb_low": 24.32,
@@ -1451,7 +1451,7 @@
   },
   {
    "price": 17.96,
-   "entry": 18.22,
+   "entry": 18.23,
    "target": 21.87,
    "stop": 16.77,
    "r": 2.5,
@@ -1468,8 +1468,8 @@
    "pullback_days": 7,
    "depth_pct": 6.4,
    "dryup": 0.72,
-   "breakout_vol": 2309032,
-   "zanger_vol": 4947927,
+   "breakout_vol": 2309034,
+   "zanger_vol": 4947930,
    "ema21": 17.87,
    "swing_hi": 19.19,
    "pb_low": 17.79,
@@ -1587,11 +1587,11 @@
    "pullback_days": 5,
    "depth_pct": 3.5,
    "dryup": 0.55,
-   "breakout_vol": 1119928,
-   "zanger_vol": 2399846,
+   "breakout_vol": 1119930,
+   "zanger_vol": 2399850,
    "ema21": 296.14,
    "swing_hi": 315.43,
-   "pb_low": 301.02,
+   "pb_low": 301.0,
    "low_pct": 2.0,
    "exit": "wide",
    "tags": [
@@ -1690,8 +1690,8 @@
    "pullback_days": 4,
    "depth_pct": 4.6,
    "dryup": 0.56,
-   "breakout_vol": 18907621,
-   "zanger_vol": 40516332,
+   "breakout_vol": 18908092,
+   "zanger_vol": 40517340,
    "ema21": 30.88,
    "swing_hi": 33.35,
    "pb_low": 31.49,
@@ -1796,8 +1796,8 @@
    "pullback_days": 7,
    "depth_pct": 7.5,
    "dryup": 0.56,
-   "breakout_vol": 1019154,
-   "zanger_vol": 2183901,
+   "breakout_vol": 1019155,
+   "zanger_vol": 2183904,
    "ema21": 114.77,
    "swing_hi": 124.0,
    "pb_low": 111.01,
@@ -1904,20 +1904,20 @@
    "stop": 29.93,
    "r": 2.5,
    "risk_pct": 8.0,
-   "score": 83.5,
+   "score": 83.4,
    "breakdown": {
     "추세": 25.0,
     "상대강도": 24.1,
     "눌림": 15.3,
-    "거래량": 9.0,
+    "거래량": 8.9,
     "변동성": 10.1
    },
    "rs_rank": 97,
    "pullback_days": 7,
    "depth_pct": 4.7,
    "dryup": 0.64,
-   "breakout_vol": 4471805,
-   "zanger_vol": 9582439,
+   "breakout_vol": 4473742,
+   "zanger_vol": 9586590,
    "ema21": 31.3,
    "swing_hi": 33.9,
    "pb_low": 31.34,
@@ -1954,9 +1954,9 @@
      "profit": true
     },
     "fwd": {
-     "per": 23.6,
+     "per": 23.7,
      "loss": false,
-     "analysts": 11
+     "analysts": 12
     },
     "safe": {
      "level": "ok",
@@ -2009,9 +2009,9 @@
   },
   {
    "price": 49.51,
-   "entry": 50.34,
-   "target": 60.4,
-   "stop": 46.31,
+   "entry": 50.41,
+   "target": 60.49,
+   "stop": 46.38,
    "r": 2.5,
    "risk_pct": 8.0,
    "score": 83.4,
@@ -2026,12 +2026,12 @@
    "pullback_days": 6,
    "depth_pct": 5.3,
    "dryup": 0.56,
-   "breakout_vol": 1059288,
-   "zanger_vol": 2269904,
+   "breakout_vol": 1059287,
+   "zanger_vol": 2269902,
    "ema21": 49.39,
    "swing_hi": 52.28,
    "pb_low": 49.05,
-   "low_pct": 2.9,
+   "low_pct": 3.0,
    "exit": "wide",
    "tags": [
     "추세 눌림목",
@@ -2149,11 +2149,11 @@
    "pullback_days": 3,
    "depth_pct": 3.2,
    "dryup": 0.52,
-   "breakout_vol": 4184267,
-   "zanger_vol": 8966287,
+   "breakout_vol": 4184266,
+   "zanger_vol": 8966286,
    "ema21": 59.36,
    "swing_hi": 61.4,
-   "pb_low": 59.06,
+   "pb_low": 59.07,
    "low_pct": 2.0,
    "exit": "wide",
    "tags": [
@@ -2250,8 +2250,8 @@
   },
   {
    "price": 185.14,
-   "entry": 187.16,
-   "target": 224.59,
+   "entry": 187.17,
+   "target": 224.6,
    "stop": 172.19,
    "r": 2.5,
    "risk_pct": 8.0,
@@ -2267,8 +2267,8 @@
    "pullback_days": 3,
    "depth_pct": 6.3,
    "dryup": 0.61,
-   "breakout_vol": 1697762,
-   "zanger_vol": 3638062,
+   "breakout_vol": 1697785,
+   "zanger_vol": 3638112,
    "ema21": 180.81,
    "swing_hi": 197.51,
    "pb_low": 182.21,
@@ -2361,20 +2361,20 @@
    "stop": 161.1,
    "r": 2.5,
    "risk_pct": 8.0,
-   "score": 82.1,
+   "score": 82.0,
    "breakdown": {
     "추세": 25.0,
     "상대강도": 21.8,
     "눌림": 16.7,
-    "거래량": 12.1,
+    "거래량": 12.0,
     "변동성": 6.4
    },
    "rs_rank": 87,
    "pullback_days": 4,
    "depth_pct": 6.7,
-   "dryup": 0.51,
-   "breakout_vol": 16359043,
-   "zanger_vol": 35055093,
+   "dryup": 0.52,
+   "breakout_vol": 16364952,
+   "zanger_vol": 35067756,
    "ema21": 165.71,
    "swing_hi": 184.5,
    "pb_low": 169.3,
@@ -2459,29 +2459,29 @@
   },
   {
    "price": 224.79,
-   "entry": 227.13,
-   "target": 272.55,
-   "stop": 208.96,
+   "entry": 228.35,
+   "target": 274.02,
+   "stop": 210.08,
    "r": 2.5,
    "risk_pct": 8.0,
-   "score": 81.5,
+   "score": 80.9,
    "breakdown": {
     "추세": 25.0,
     "상대강도": 20.1,
-    "눌림": 13.4,
+    "눌림": 13.0,
     "거래량": 10.4,
-    "변동성": 12.6
+    "변동성": 12.4
    },
    "rs_rank": 80,
    "pullback_days": 4,
    "depth_pct": 4.1,
    "dryup": 0.58,
-   "breakout_vol": 573222,
-   "zanger_vol": 1228333,
+   "breakout_vol": 573221,
+   "zanger_vol": 1228332,
    "ema21": 224.0,
    "swing_hi": 234.35,
-   "pb_low": 222.9,
-   "low_pct": 2.1,
+   "pb_low": 222.49,
+   "low_pct": 2.8,
    "exit": "wide",
    "tags": [
     "추세 눌림목",
@@ -2555,209 +2555,13 @@
    }
   },
   {
-   "price": 65.03,
-   "entry": 65.83,
-   "target": 79.0,
-   "stop": 60.56,
-   "r": 2.5,
-   "risk_pct": 8.0,
-   "score": 80.4,
-   "breakdown": {
-    "추세": 25.0,
-    "상대강도": 24.0,
-    "눌림": 18.9,
-    "거래량": 8.3,
-    "변동성": 4.1
-   },
-   "rs_rank": 96,
-   "pullback_days": 7,
-   "depth_pct": 7.0,
-   "dryup": 0.67,
-   "breakout_vol": 2753892,
-   "zanger_vol": 5901198,
-   "ema21": 61.0,
-   "swing_hi": 69.94,
-   "pb_low": 64.6,
-   "low_pct": 2.3,
-   "exit": "wide",
-   "tags": [
-    "추세 눌림목",
-    "추세 템플릿"
-   ],
-   "ticker": "ALKS",
-   "name": "Alkermes plc - Ordinary Shares",
-   "sector": "Healthcare",
-   "index": "US상장",
-   "earnings": "2027-02-24",
-   "fund": {
-    "quarter": "2026-09-30",
-    "per": null,
-    "per_note": "loss",
-    "eps": {
-     "kind": "pct",
-     "pct": -82,
-     "down": true
-    },
-    "rev": {
-     "kind": "pct",
-     "pct": 22,
-     "down": false
-    },
-    "one_off": false,
-    "cash": null,
-    "fwd": {
-     "per": 53.6,
-     "loss": false,
-     "analysts": 4
-    },
-    "safe": {
-     "level": "unknown",
-     "warns": 1,
-     "checked": 2,
-     "margin": {
-      "now": 80.4,
-      "prev": 86.9,
-      "warn": true
-     },
-     "fcf": null,
-     "inventory": {
-      "inv": 37,
-      "rev": 22,
-      "small": false,
-      "warn": false
-     },
-     "capex": null,
-     "debt": null
-    }
-   },
-   "base": {
-    "state": "advance",
-    "stage": 2,
-    "from": "2022-01-03",
-    "history": [
-     {
-      "stage": 1,
-      "date": "2026-05-12",
-      "pivot": 36.6,
-      "weeks": 26
-     },
-     {
-      "stage": 2,
-      "date": "2026-12-16",
-      "pivot": 55.67,
-      "weeks": 23
-     }
-    ]
-   }
-  },
-  {
-   "price": 32.32,
-   "entry": 32.83,
-   "target": 39.4,
-   "stop": 30.21,
-   "r": 2.5,
-   "risk_pct": 8.0,
-   "score": 80.4,
-   "breakdown": {
-    "추세": 25.0,
-    "상대강도": 23.2,
-    "눌림": 14.7,
-    "거래량": 7.4,
-    "변동성": 10.1
-   },
-   "rs_rank": 93,
-   "pullback_days": 9,
-   "depth_pct": 8.1,
-   "dryup": 0.7,
-   "breakout_vol": 3440387,
-   "zanger_vol": 7372258,
-   "ema21": 33.1,
-   "swing_hi": 35.18,
-   "pb_low": 32.14,
-   "low_pct": 2.5,
-   "exit": "wide",
-   "tags": [
-    "추세 눌림목",
-    "추세 템플릿"
-   ],
-   "ticker": "GEO",
-   "name": "Geo Group Inc (The) REIT",
-   "sector": "Industrials",
-   "index": "US상장",
-   "earnings": "2027-02-11",
-   "fund": {
-    "quarter": "2026-09-30",
-    "per": 25.9,
-    "per_note": null,
-    "eps": {
-     "kind": "pct",
-     "pct": -70,
-     "down": true
-    },
-    "rev": {
-     "kind": "pct",
-     "pct": 12,
-     "down": false
-    },
-    "one_off": false,
-    "cash": {
-     "quarter": "2026-09-30",
-     "fcf_neg": false,
-     "ocf_neg": false,
-     "profit": true
-    },
-    "fwd": {
-     "per": 13.7,
-     "loss": false,
-     "analysts": 4
-    },
-    "safe": {
-     "level": "ok",
-     "warns": 0,
-     "checked": 3,
-     "margin": null,
-     "fcf": {
-      "neg": false,
-      "ocf_neg": false,
-      "warn": false
-     },
-     "inventory": null,
-     "capex": {
-      "x": 0.8,
-      "now": 4.5,
-      "prev": 4.8,
-      "heavy": false,
-      "warn": false
-     },
-     "debt": {
-      "net_cash": false,
-      "years": 2.8,
-      "warn": false
-     }
-    }
-   },
-   "base": {
-    "state": "advance",
-    "stage": 1,
-    "from": "2022-01-03",
-    "history": [
-     {
-      "stage": 1,
-      "date": "2026-12-02",
-      "pivot": 33.17,
-      "weeks": 14
-     }
-    ]
-   }
-  },
-  {
    "price": 261.78,
    "entry": 267.09,
    "target": 320.5,
    "stop": 245.72,
    "r": 2.5,
    "risk_pct": 8.0,
-   "score": 80.4,
+   "score": 80.5,
    "breakdown": {
     "추세": 25.0,
     "상대강도": 20.1,
@@ -2765,12 +2569,12 @@
     "거래량": 12.1,
     "변동성": 9.7
    },
-   "rs_rank": 80,
+   "rs_rank": 81,
    "pullback_days": 8,
    "depth_pct": 5.1,
    "dryup": 0.52,
-   "breakout_vol": 7067568,
-   "zanger_vol": 15144789,
+   "breakout_vol": 7067572,
+   "zanger_vol": 15144798,
    "ema21": 262.59,
    "swing_hi": 275.92,
    "pb_low": 257.68,
@@ -2866,10 +2670,206 @@
    }
   },
   {
+   "price": 65.03,
+   "entry": 65.87,
+   "target": 79.04,
+   "stop": 60.6,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 80.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 24.0,
+    "눌림": 18.9,
+    "거래량": 8.3,
+    "변동성": 4.1
+   },
+   "rs_rank": 96,
+   "pullback_days": 7,
+   "depth_pct": 7.0,
+   "dryup": 0.67,
+   "breakout_vol": 2753892,
+   "zanger_vol": 5901198,
+   "ema21": 61.0,
+   "swing_hi": 69.94,
+   "pb_low": 64.6,
+   "low_pct": 2.4,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "ALKS",
+   "name": "Alkermes plc - Ordinary Shares",
+   "sector": "Healthcare",
+   "index": "US상장",
+   "earnings": "2027-02-24",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": -82,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 22,
+     "down": false
+    },
+    "one_off": false,
+    "cash": null,
+    "fwd": {
+     "per": 53.6,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "unknown",
+     "warns": 1,
+     "checked": 2,
+     "margin": {
+      "now": 80.4,
+      "prev": 86.9,
+      "warn": true
+     },
+     "fcf": null,
+     "inventory": {
+      "inv": 37,
+      "rev": 22,
+      "small": false,
+      "warn": false
+     },
+     "capex": null,
+     "debt": null
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 2,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-05-12",
+      "pivot": 36.6,
+      "weeks": 26
+     },
+     {
+      "stage": 2,
+      "date": "2026-12-16",
+      "pivot": 55.67,
+      "weeks": 23
+     }
+    ]
+   }
+  },
+  {
+   "price": 32.32,
+   "entry": 32.83,
+   "target": 39.4,
+   "stop": 30.21,
+   "r": 2.5,
+   "risk_pct": 8.0,
+   "score": 80.4,
+   "breakdown": {
+    "추세": 25.0,
+    "상대강도": 23.3,
+    "눌림": 14.7,
+    "거래량": 7.4,
+    "변동성": 10.1
+   },
+   "rs_rank": 93,
+   "pullback_days": 9,
+   "depth_pct": 8.1,
+   "dryup": 0.7,
+   "breakout_vol": 3440393,
+   "zanger_vol": 7372272,
+   "ema21": 33.1,
+   "swing_hi": 35.18,
+   "pb_low": 32.14,
+   "low_pct": 2.5,
+   "exit": "wide",
+   "tags": [
+    "추세 눌림목",
+    "추세 템플릿"
+   ],
+   "ticker": "GEO",
+   "name": "Geo Group Inc (The) REIT",
+   "sector": "Industrials",
+   "index": "US상장",
+   "earnings": "2027-02-11",
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": 25.9,
+    "per_note": null,
+    "eps": {
+     "kind": "pct",
+     "pct": -70,
+     "down": true
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 12,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": true
+    },
+    "fwd": {
+     "per": 13.7,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "ok",
+     "warns": 0,
+     "checked": 3,
+     "margin": null,
+     "fcf": {
+      "neg": false,
+      "ocf_neg": false,
+      "warn": false
+     },
+     "inventory": null,
+     "capex": {
+      "x": 0.8,
+      "now": 4.5,
+      "prev": 4.8,
+      "heavy": false,
+      "warn": false
+     },
+     "debt": {
+      "net_cash": false,
+      "years": 2.8,
+      "warn": false
+     }
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-02",
+      "pivot": 33.17,
+      "weeks": 14
+     }
+    ]
+   }
+  },
+  {
    "price": 78.41,
-   "entry": 79.41,
-   "target": 95.29,
-   "stop": 73.06,
+   "entry": 79.43,
+   "target": 95.32,
+   "stop": 73.08,
    "r": 2.5,
    "risk_pct": 8.0,
    "score": 80.1,
@@ -2884,8 +2884,8 @@
    "pullback_days": 4,
    "depth_pct": 4.3,
    "dryup": 0.65,
-   "breakout_vol": 2031056,
-   "zanger_vol": 4352263,
+   "breakout_vol": 2031066,
+   "zanger_vol": 4352286,
    "ema21": 76.07,
    "swing_hi": 81.95,
    "pb_low": 77.12,
@@ -2982,9 +2982,9 @@
   },
   {
    "price": 15.85,
-   "entry": 16.11,
-   "target": 19.33,
-   "stop": 14.82,
+   "entry": 16.12,
+   "target": 19.34,
+   "stop": 14.83,
    "r": 2.5,
    "risk_pct": 8.0,
    "score": 79.9,
@@ -2999,8 +2999,8 @@
    "pullback_days": 4,
    "depth_pct": 6.2,
    "dryup": 0.64,
-   "breakout_vol": 2764738,
-   "zanger_vol": 5924439,
+   "breakout_vol": 2764748,
+   "zanger_vol": 5924460,
    "ema21": 16.09,
    "swing_hi": 16.9,
    "pb_low": 15.65,
@@ -3107,8 +3107,8 @@
    "pullback_days": 6,
    "depth_pct": 8.1,
    "dryup": 0.67,
-   "breakout_vol": 2650061,
-   "zanger_vol": 5678703,
+   "breakout_vol": 2650062,
+   "zanger_vol": 5678706,
    "ema21": 16.95,
    "swing_hi": 18.92,
    "pb_low": 17.09,
@@ -3223,7 +3223,7 @@
    "depth_pct": 4.5,
    "dryup": 0.66,
    "breakout_vol": 1933803,
-   "zanger_vol": 4143863,
+   "zanger_vol": 4143864,
    "ema21": 25.76,
    "swing_hi": 27.14,
    "pb_low": 25.72,
@@ -3290,29 +3290,29 @@
   },
   {
    "price": 222.89,
-   "entry": 225.48,
-   "target": 270.58,
-   "stop": 207.44,
+   "entry": 225.59,
+   "target": 270.7,
+   "stop": 207.54,
    "r": 2.5,
    "risk_pct": 8.0,
-   "score": 79.2,
+   "score": 78.9,
    "breakdown": {
     "추세": 25.0,
     "상대강도": 20.7,
-    "눌림": 10.9,
+    "눌림": 10.7,
     "거래량": 10.9,
-    "변동성": 11.7
+    "변동성": 11.6
    },
    "rs_rank": 83,
    "pullback_days": 4,
    "depth_pct": 4.3,
    "dryup": 0.56,
-   "breakout_vol": 1365488,
-   "zanger_vol": 2926047,
+   "breakout_vol": 1365490,
+   "zanger_vol": 2926050,
    "ema21": 224.89,
    "swing_hi": 232.85,
-   "pb_low": 221.14,
-   "low_pct": 2.1,
+   "pb_low": 220.95,
+   "low_pct": 2.3,
    "exit": "wide",
    "tags": [
     "추세 눌림목",
@@ -3429,8 +3429,8 @@
    "pullback_days": 7,
    "depth_pct": 7.3,
    "dryup": 0.87,
-   "breakout_vol": 6683116,
-   "zanger_vol": 14320964,
+   "breakout_vol": 6683140,
+   "zanger_vol": 14321016,
    "ema21": 35.98,
    "swing_hi": 39.34,
    "pb_low": 35.56,
@@ -3882,9 +3882,9 @@
      "profit": true
     },
     "fwd": {
-     "per": 7.2,
+     "per": 7.4,
      "loss": false,
-     "analysts": 8
+     "analysts": 7
     },
     "safe": {
      "level": "mid",
@@ -4380,7 +4380,7 @@
    }
   },
   {
-   "price": 27.27,
+   "price": 27.28,
    "pivot": 27.69,
    "pivot_date": "2026-12-09",
    "vol50": 30175236,
@@ -4577,7 +4577,7 @@
    "pivot_date": "2026-10-30",
    "vol50": 1136608,
    "need_vol": 3409824,
-   "rs_rank": 77,
+   "rs_rank": 78,
    "ema21": 373.51,
    "kind": "watch",
    "gap_pct": 1.5,
@@ -4843,7 +4843,7 @@
    "pivot_date": "2026-12-23",
    "vol50": 2813700,
    "need_vol": 8441100,
-   "rs_rank": 99,
+   "rs_rank": 98,
    "ema21": 19.71,
    "kind": "watch",
    "gap_pct": 1.7,
@@ -4878,7 +4878,7 @@
      "profit": false
     },
     "fwd": {
-     "per": 76.6,
+     "per": 75.7,
      "loss": false,
      "analysts": 3
     },
@@ -5468,7 +5468,7 @@
    "pivot_date": "2026-12-09",
    "vol50": 685326,
    "need_vol": 2055978,
-   "rs_rank": 91,
+   "rs_rank": 92,
    "ema21": 378.61,
    "kind": "watch",
    "gap_pct": 2.0,
@@ -6158,7 +6158,7 @@
    "pivot_date": "2026-12-08",
    "vol50": 2262532,
    "need_vol": 6787596,
-   "rs_rank": 94,
+   "rs_rank": 95,
    "ema21": 104.01,
    "kind": "watch",
    "gap_pct": 2.4,
@@ -6338,7 +6338,7 @@
    "signal_date": "2026-12-31",
    "days": 0,
    "expiry": false,
-   "volume": 1375269,
+   "volume": 1375500,
    "down_max": 1065300,
    "vol_x": 1.29,
    "line": 10,
@@ -6451,9 +6451,9 @@
    "signal_date": "2026-12-31",
    "days": 0,
    "expiry": false,
-   "volume": 7328902,
+   "volume": 7412200,
    "down_max": 3521000,
-   "vol_x": 2.08,
+   "vol_x": 2.11,
    "line": 50,
    "ext_pct": 1.3,
    "sma10": 135.11,
@@ -6541,7 +6541,7 @@
       "stage": 1,
       "date": "2026-01-05",
       "pivot": 95.97,
-      "weeks": 17
+      "weeks": 14
      },
      {
       "stage": 2,
@@ -6752,6 +6752,217 @@
   },
   {
    "kind": "pat",
+   "price": 119.39,
+   "broken": false,
+   "gap_pct": 3.8,
+   "real_pct": 66,
+   "entry": 124.1,
+   "stop": 114.17,
+   "risk_pct": 8.0,
+   "target": 148.92,
+   "r": 2.5,
+   "chart": {
+    "from": "2026-07-07",
+    "x": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     58,
+     59,
+     61,
+     63,
+     65,
+     67,
+     69,
+     71,
+     73,
+     75,
+     77,
+     79,
+     81,
+     83,
+     85,
+     87,
+     89,
+     91,
+     93,
+     95,
+     97,
+     99,
+     101,
+     103,
+     105,
+     107,
+     109,
+     111,
+     113,
+     115,
+     117,
+     119,
+     121,
+     123,
+     125
+    ],
+    "y": [
+     119.95,
+     116.47,
+     118.49,
+     116.12,
+     119.13,
+     116.76,
+     117.7,
+     119.11,
+     125.49,
+     121.11,
+     119.34,
+     118.02,
+     116.3,
+     116.07,
+     120.93,
+     117.87,
+     119.95,
+     121.07,
+     122.84,
+     120.57,
+     119.11,
+     117.55,
+     115.4,
+     112.73,
+     115.78,
+     112.69,
+     111.57,
+     111.59,
+     109.0,
+     110.11,
+     110.13,
+     109.76,
+     109.73,
+     111.03,
+     110.77,
+     113.4,
+     113.18,
+     116.99,
+     118.33,
+     118.75,
+     118.73,
+     109.16,
+     112.21,
+     114.23,
+     120.95,
+     119.22,
+     117.19,
+     117.43,
+     115.82,
+     113.76,
+     113.5,
+     117.25,
+     117.91,
+     120.03,
+     120.83,
+     117.98,
+     117.1,
+     118.37,
+     117.63,
+     117.22,
+     121.29,
+     123.82,
+     122.33,
+     119.39
+    ],
+    "pattern": {
+     "start": 37,
+     "bottom": 58,
+     "right": 75,
+     "breakout": null,
+     "kind": "round",
+     "rim": 123.98,
+     "low": 108.28,
+     "fit_pct": 92,
+     "depth_pct": 13,
+     "weeks": 8,
+     "start_date": "2026-08-26",
+     "days": null
+    }
+   },
+   "ticker": "SUI",
+   "name": "Sun Communities, Inc.",
+   "sector": "Real Estate",
+   "index": "US상장",
+   "rs_rank": 67,
+   "earnings": "2027-02-23",
+   "earnings_soon": false,
+   "fund": {
+    "quarter": "2026-09-30",
+    "per": null,
+    "per_note": "loss",
+    "eps": {
+     "kind": "pct",
+     "pct": 1329,
+     "down": false
+    },
+    "rev": {
+     "kind": "pct",
+     "pct": 0,
+     "down": false
+    },
+    "one_off": false,
+    "cash": {
+     "quarter": "2026-09-30",
+     "fcf_neg": false,
+     "ocf_neg": false,
+     "profit": false
+    },
+    "fwd": {
+     "per": 43.3,
+     "loss": false,
+     "analysts": 4
+    },
+    "safe": {
+     "level": "skip"
+    }
+   },
+   "base": {
+    "state": "advance",
+    "stage": 1,
+    "from": "2022-01-03",
+    "history": [
+     {
+      "stage": 1,
+      "date": "2026-12-24",
+      "pivot": 122.7,
+      "weeks": 7
+     }
+    ]
+   }
+  },
+  {
+   "kind": "pat",
    "price": 114.24,
    "broken": false,
    "gap_pct": 3.9,
@@ -6918,7 +7129,7 @@
    "name": "The Marzetti Company",
    "sector": "Consumer Defensive",
    "index": "US상장",
-   "rs_rank": 59,
+   "rs_rank": 58,
    "earnings": "2027-02-02",
    "earnings_soon": false,
    "fund": {
@@ -7182,217 +7393,6 @@
   },
   {
    "kind": "pat",
-   "price": 119.39,
-   "broken": false,
-   "gap_pct": 4.8,
-   "real_pct": 66,
-   "entry": 125.26,
-   "stop": 115.24,
-   "risk_pct": 8.0,
-   "target": 150.31,
-   "r": 2.5,
-   "chart": {
-    "from": "2026-07-07",
-    "x": [
-     1,
-     3,
-     5,
-     7,
-     9,
-     11,
-     13,
-     15,
-     17,
-     19,
-     21,
-     23,
-     25,
-     27,
-     29,
-     31,
-     33,
-     35,
-     37,
-     39,
-     41,
-     43,
-     45,
-     47,
-     49,
-     51,
-     53,
-     55,
-     57,
-     58,
-     59,
-     61,
-     63,
-     65,
-     67,
-     69,
-     71,
-     73,
-     75,
-     77,
-     79,
-     81,
-     83,
-     85,
-     87,
-     89,
-     91,
-     93,
-     95,
-     97,
-     99,
-     101,
-     103,
-     105,
-     107,
-     109,
-     111,
-     113,
-     115,
-     117,
-     119,
-     121,
-     123,
-     125
-    ],
-    "y": [
-     121.07,
-     117.55,
-     119.59,
-     117.2,
-     120.24,
-     117.85,
-     118.8,
-     120.22,
-     126.66,
-     122.24,
-     120.45,
-     119.12,
-     117.38,
-     117.16,
-     122.06,
-     118.97,
-     121.07,
-     122.19,
-     123.99,
-     121.69,
-     120.22,
-     118.65,
-     116.47,
-     113.78,
-     116.86,
-     113.74,
-     112.61,
-     112.63,
-     110.02,
-     111.14,
-     111.16,
-     110.78,
-     110.75,
-     112.07,
-     111.8,
-     114.46,
-     114.24,
-     118.08,
-     119.43,
-     119.86,
-     119.84,
-     110.18,
-     113.26,
-     115.3,
-     122.08,
-     120.33,
-     118.28,
-     118.52,
-     116.9,
-     114.82,
-     114.56,
-     118.34,
-     119.01,
-     121.15,
-     121.96,
-     119.08,
-     118.19,
-     119.47,
-     118.73,
-     118.31,
-     122.42,
-     124.97,
-     123.47,
-     119.39
-    ],
-    "pattern": {
-     "start": 37,
-     "bottom": 58,
-     "right": 75,
-     "breakout": null,
-     "kind": "round",
-     "rim": 125.13,
-     "low": 109.29,
-     "fit_pct": 92,
-     "depth_pct": 13,
-     "weeks": 8,
-     "start_date": "2026-08-26",
-     "days": null
-    }
-   },
-   "ticker": "SUI",
-   "name": "Sun Communities, Inc.",
-   "sector": "Real Estate",
-   "index": "US상장",
-   "rs_rank": 65,
-   "earnings": "2027-02-23",
-   "earnings_soon": false,
-   "fund": {
-    "quarter": "2026-09-30",
-    "per": null,
-    "per_note": "loss",
-    "eps": {
-     "kind": "pct",
-     "pct": 1329,
-     "down": false
-    },
-    "rev": {
-     "kind": "pct",
-     "pct": 0,
-     "down": false
-    },
-    "one_off": false,
-    "cash": {
-     "quarter": "2026-09-30",
-     "fcf_neg": false,
-     "ocf_neg": false,
-     "profit": false
-    },
-    "fwd": {
-     "per": 43.3,
-     "loss": false,
-     "analysts": 4
-    },
-    "safe": {
-     "level": "skip"
-    }
-   },
-   "base": {
-    "state": "advance",
-    "stage": 1,
-    "from": "2022-01-03",
-    "history": [
-     {
-      "stage": 1,
-      "date": "2026-12-24",
-      "pivot": 123.84,
-      "weeks": 7
-     }
-    ]
-   }
-  },
-  {
-   "kind": "pat",
    "price": 40.86,
    "broken": true,
    "gap_pct": 0.6,
@@ -7557,7 +7557,7 @@
    "name": "NetScout Systems, Inc.",
    "sector": "Technology",
    "index": "US상장",
-   "rs_rank": 81,
+   "rs_rank": 82,
    "earnings": "2027-02-04",
    "earnings_soon": false,
    "fund": {
@@ -8254,7 +8254,7 @@
    "name": "Skyward Specialty Insurance Group, Inc.",
    "sector": "Financial Services",
    "index": "US상장",
-   "rs_rank": 85,
+   "rs_rank": 86,
    "earnings": "2027-02-23",
    "earnings_soon": false,
    "fund": {
@@ -9937,7 +9937,7 @@
    "below_pct": 3.1,
    "vol_x": 0.95,
    "zanger": false,
-   "rs_rank": 76,
+   "rs_rank": 77,
    "listed": false,
    "ticker": "OLLI",
    "name": "Ollie's Bargain Outlet Holdings, Inc.",
@@ -10072,16 +10072,16 @@
   {
    "kind": "fail",
    "price": 89.39,
-   "pivot": 92.17,
+   "pivot": 91.64,
    "pivot_date": "2026-12-07",
    "breakout_date": "2026-12-24",
    "fail_date": "2026-12-30",
    "days": 4,
-   "top": 93.48,
-   "below_pct": 3.0,
+   "top": 92.95,
+   "below_pct": 2.5,
    "vol_x": 0.18,
    "zanger": false,
-   "rs_rank": 73,
+   "rs_rank": 74,
    "listed": false,
    "ticker": "VTR",
    "name": "Ventas",
@@ -10117,7 +10117,7 @@
    "below_pct": 2.2,
    "vol_x": 1.21,
    "zanger": false,
-   "rs_rank": 75,
+   "rs_rank": 76,
    "listed": false,
    "ticker": "MSA",
    "name": "MSA Safety Incorporated",
